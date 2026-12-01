@@ -37,7 +37,8 @@ async function updateCachedAsset(request, response) {
 
 async function fetchAppShellResource(request) {
   try {
-    const response = await fetch(request);
+    // Revalidate the app shell with the network instead of trusting the browser HTTP cache.
+    const response = await fetch(request, { cache: 'no-cache' });
     return await updateCachedAsset(request, response);
   } catch (error) {
     const cache = await caches.open(CACHE_NAME);
