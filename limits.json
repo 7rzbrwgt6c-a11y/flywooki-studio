@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02T20:30:00Z",
+  "governmentPageUpdatedAt": "2026-11-26",
+  "sources": {
+    "guidanceUrl": "https://podatki.gov.pl/poradniki-i-informatory/dzialalnosc-nierejestrowana",
+    "eliApiUrl": "https://api.sejm.gov.pl/eli",
+    "minimumWage2027Url": "https://eli.gov.pl/eli/DU/2026/1213/ogl"
+  },
+  "years": {
+    "2026": {
+      "effectiveFrom": "2026-01-01",
+      "minimumWage": 4806,
+      "multiplier": 2.25,
+      "quarterlyLimit": 10813.5,
+      "currency": "PLN",
+      "legalActUrl": "https://eli.gov.pl/eli/DU/2025/1242/ogl",
+      "legalActLabel": "Dz.U. 2025 poz. 1242"
+    },
+    "2027": {
+      "effectiveFrom": "2027-01-01",
+      "minimumWage": 4950,
+      "multiplier": 2.25,
+      "quarterlyLimit": 11137.5,
+      "currency": "PLN",
+      "legalActUrl": "https://eli.gov.pl/eli/DU/2026/1213/ogl",
+      "legalActLabel": "Dz.U. 2026 poz. 1213"
+    }
+  }
+}
