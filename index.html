@@ -948,7 +948,7 @@ function productForm(id){
  <div class="field full"><label>Nazwa *</label><input name="name" required value="${esc(p?.name||'')}"></div>
  <div><label>Producent / marka</label><input name="brand" value="${esc(p?.brand||'')}"></div>
  <div><label>Kategoria / materiał</label><select name="category" id="productCategory">${categoryOptions(initialType,p?.category|| (initialType==='product'?'Produkt':initialType==='service'?'Usługa':data.categories[0]))}</select></div>
- <div class="product-stock-field"><label>Masa jednej sztuki (g)</label><input name="weight" type="number" min="1" value="${p?.unitWeight||1000}"></div>
+ <div class="product-weight-field"><label>Masa jednej sztuki (g)</label><input name="weight" type="number" min="1" value="${p?.unitWeight||1000}"></div>
  <div><label>Koszt zakupu / jednostkę (PLN)</label><input name="cost" type="number" min="0" step=".01" value="${p?.unitCost||0}"></div>
  <div><label>Cena sprzedaży / jednostkę (PLN)</label><input name="retail" type="number" min="0" step=".01" value="${p?.retailPrice||0}"></div>
  <div class="product-stock-field"><label>Stan początkowy (szt.)</label><input name="stock" type="number" min="0" step="1" value="${p?.stock||0}" ${p?'disabled':''}></div>
@@ -961,7 +961,7 @@ function productForm(id){
   const x=new FormData(f),cn=String(x.get('cn')||'').trim(),name=String(x.get('name')||'').trim(),itemType=p?initialType:String(x.get('itemType')||'filament'),imgFile=f.elements.imageFile.files[0];
   const applyProductSave=imageVal=>{
    if(data.products.some(q=>String(q.cnId||'').toLowerCase()===cn.toLowerCase()&&q.id!==p?.id))return alert('Ten kod CN / SKU już istnieje.');
-   const base={cnId:cn,name,brand:String(x.get('brand')||'').trim()||'Nieznany',category:String(x.get('category')||''),itemType,unitWeight:itemType==='service'?0:(Number(x.get('weight'))||1000),unitCost:Number(x.get('cost'))||0,retailPrice:Number(x.get('retail'))||0,lowThreshold:itemType==='service'?0:(Number(x.get('low'))||1),image:imageVal||'',imageDeleted:(photoInput?.dataset.remove==='1'&&!imageVal)};
+   const base={cnId:cn,name,brand:String(x.get('brand')||'').trim()||'Nieznany',category:String(x.get('category')||''),itemType,unitWeight:itemType==='service'?0:itemType==='product'?Number(p?.unitWeight??1000):(Number(x.get('weight'))||1000),unitCost:Number(x.get('cost'))||0,retailPrice:Number(x.get('retail'))||0,lowThreshold:itemType==='service'?0:(Number(x.get('low'))||1),image:imageVal||'',imageDeleted:(photoInput?.dataset.remove==='1'&&!imageVal)};
    if(p){Object.assign(p,base);}
    else{const q={id:crypto.randomUUID(),...base,stock:itemType==='service'?0:(Number(x.get('stock'))||0),createdAt:new Date().toISOString()};data.products.push(q);if(q.stock)addHistory('Stan początkowy',q,q.stock,'Wprowadzenie początkowego stanu');}
    closeModal();save();
@@ -970,7 +970,7 @@ function productForm(id){
   else applyProductSave(photoInput?.dataset.remove==='1'?'':(p?.image||''));
  });
  const form=document.getElementById('productForm'),photoInput=form.querySelector('[name="imageFile"]'),preview=document.getElementById('productPhotoPreview'),removeBtn=document.getElementById('removePhoto'),typeSelect=form.elements.itemType,categorySelect=form.elements.category;
- const refreshItemType=()=>{const type=typeSelect.value,chosen=type==='filament'?(data.categories.includes(categorySelect.value)?categorySelect.value:data.categories[0]):type==='product'?'Produkt':'Usługa';categorySelect.innerHTML=categoryOptions(type,chosen);form.querySelectorAll('.product-stock-field').forEach(el=>el.classList.toggle('hide',type==='service'));};
+ const refreshItemType=()=>{const type=typeSelect.value,chosen=type==='filament'?(data.categories.includes(categorySelect.value)?categorySelect.value:data.categories[0]):type==='product'?'Produkt':'Usługa';categorySelect.innerHTML=categoryOptions(type,chosen);form.querySelectorAll('.product-weight-field').forEach(el=>el.classList.toggle('hide',type!=='filament'));form.querySelectorAll('.product-stock-field').forEach(el=>el.classList.toggle('hide',type==='service'));};
  if(!p)typeSelect.addEventListener('change',refreshItemType);refreshItemType();
  photoInput.onchange=()=>{const file=photoInput.files[0];if(!file)return;if(file.size>1500000){alert('Zdjęcie jest zbyt duże (limit 1,5 MB).');photoInput.value='';return}const rd=new FileReader();rd.onload=()=>{preview.src=rd.result;preview.classList.remove('hide');removeBtn.textContent='Usuń zdjęcie';photoInput.dataset.remove='0'};rd.readAsDataURL(file)};
  removeBtn.onclick=()=>{if(!preview.classList.contains('hide')){preview.src='';preview.classList.add('hide');photoInput.dataset.remove='1';photoInput.value='';removeBtn.textContent='Dodaj zdjęcie';}else{photoInput.click();}};
