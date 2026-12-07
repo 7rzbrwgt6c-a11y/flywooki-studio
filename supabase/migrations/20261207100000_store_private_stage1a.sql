@@ -185,6 +185,7 @@ create table if not exists store_private.order_items (
   tax_amount numeric(14,2) not null default 0,
   line_total_gross numeric(14,2) not null,
   created_at timestamptz not null default now(),
+  constraint order_items_owner_id_id_uq unique (owner_id, id),
   constraint order_items_quantity_positive check (quantity > 0),
   constraint order_items_amounts_nonnegative check (
     unit_price_net >= 0 and unit_price_gross >= 0
