@@ -150,6 +150,11 @@ create table if not exists store_private.orders (
     items_net >= 0 and items_tax >= 0 and items_gross >= 0
     and delivery_gross >= 0 and discount_gross >= 0 and total_gross >= 0
   ),
+  constraint orders_totals_consistent check (
+    items_gross = items_net + items_tax
+    and discount_gross <= items_gross + delivery_gross
+    and total_gross = items_gross + delivery_gross - discount_gross
+  ),
   constraint orders_customer_snapshot_object check (jsonb_typeof(customer_snapshot) = 'object'),
   constraint orders_billing_snapshot_object check (jsonb_typeof(billing_snapshot) = 'object'),
   constraint orders_delivery_snapshot_object check (jsonb_typeof(delivery_snapshot) = 'object'),
@@ -187,6 +192,9 @@ create table if not exists store_private.order_items (
   created_at timestamptz not null default now(),
   constraint order_items_owner_id_id_uq unique (owner_id, id),
   constraint order_items_quantity_positive check (quantity > 0),
+  constraint order_items_tax_rate_range check (tax_rate is null or (tax_rate >= 0 and tax_rate <= 100)),
+  constraint order_items_name_not_blank check (length(btrim(product_name_snapshot)) > 0),
+  constraint order_items_unit_not_blank check (length(btrim(unit)) > 0),
   constraint order_items_amounts_nonnegative check (
     unit_price_net >= 0 and unit_price_gross >= 0
     and discount_gross >= 0 and tax_amount >= 0 and line_total_gross >= 0
@@ -275,6 +283,7 @@ create table if not exists store_private.payments (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint payments_amount_positive check (amount > 0),
+  constraint payments_idempotency_not_blank check (length(btrim(idempotency_key)) > 0),
   constraint payments_currency_format check (currency ~ '^[A-Z]{3}$'),
   constraint payments_provider_check check (provider in ('tpay')),
   constraint payments_status_check check (
@@ -344,6 +353,7 @@ create table if not exists store_private.order_events (
   new_state jsonb,
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
+  constraint order_events_event_type_not_blank check (length(btrim(event_type)) > 0),
   constraint order_events_actor_type_check
     check (actor_type in ('system', 'customer', 'staff', 'payment_provider', 'shipping_provider')),
   constraint order_events_details_object check (jsonb_typeof(details) = 'object'),
@@ -368,6 +378,9 @@ create table if not exists store_private.webhook_events (
   received_at timestamptz not null default now(),
   processed_at timestamptz,
   processing_error text,
+  constraint webhook_events_provider_event_not_blank check (
+    length(btrim(provider_event_id)) > 0
+  ),
   constraint webhook_events_provider_check check (provider in ('tpay', 'furgonetka')),
   constraint webhook_events_status_check
     check (processing_status in ('received', 'verified', 'processed', 'ignored', 'failed')),
