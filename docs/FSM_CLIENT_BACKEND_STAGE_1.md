@@ -174,3 +174,20 @@ No credentials, access tokens, database passwords or `service_role` keys should 
 ## 10. Current state
 
 This branch contains a backend design document only. No SQL migration, Edge Function, production database mutation, or FSM ADMIN source modification has been performed.
+
+
+## 11. Etap 1A — projekt migracji SQL
+
+Przygotowano roboczą migrację:
+- `supabase/migrations/20261207100000_store_private_stage1a.sql`
+
+Przygotowano również wyłącznie odczytowy preflight:
+- `supabase/verification/verify_stage1a_prerequisites.sql`
+
+Migracja projektuje tabele publikacji produktów, wariantów, galerii, zamówień, pozycji zamówień, rezerwacji, płatności, wysyłek, zdarzeń zamówień i webhooków. Dodaje tenant-safe klucze obce do `fsm.products(owner_id,id)`, indeksy, ograniczenia integralności oraz domyślną odmowę bezpośredniego dostępu przez RLS i brak grantów dla ról klienckich.
+
+**Status:** plik migracji zapisany i ponownie odczytany z gałęzi GitHub. Nie został uruchomiony na żadnej bazie Supabase. Nie zmieniono istniejących triggerów ani tabel FSM.
+
+Przed wykonaniem wymagane są wyniki preflight, weryfikacja wersji PostgreSQL (migracja używa składni kolumnowej `ON DELETE SET NULL` dostępnej od PostgreSQL 15), potwierdzenie, że `store_private` nie istnieje i nie jest wystawiony przez PostgREST, oraz test na środowisku staging.
+
+Funkcje RPC, automatyczne rezerwacje i atomowe wydanie nie są częścią tej migracji — zostaną zaprojektowane po potwierdzeniu rzeczywistego schematu i modelu uprawnień.
