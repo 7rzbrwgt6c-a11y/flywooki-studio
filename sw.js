@@ -106,8 +106,10 @@ self.addEventListener('fetch', (event) => {
 
   // FSM CLIENT is a separate application under /client/. Let its HTML and
   // navigation pass through unchanged; the ADMIN shell must never answer its route.
+  const clientEntryPath = new URL('./client', APP_BASE).pathname;
   const clientBasePath = new URL('./client/', APP_BASE).pathname;
-  if (request.mode === 'navigate' && requestUrl.pathname.startsWith(clientBasePath)) return;
+  if (request.mode === 'navigate' &&
+      (requestUrl.pathname === clientEntryPath || requestUrl.pathname.startsWith(clientBasePath))) return;
 
   // The ADMIN shell handles only its own root entry point, not every route on the origin.
   const adminEntryPaths = new Set([
