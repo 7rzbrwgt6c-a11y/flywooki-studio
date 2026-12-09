@@ -1,21 +1,15 @@
-FLYWOOOKI STUDIO 0.3 PWA – PROTOTYP
+FLYWOOOKI STUDIO — aktualna wersja aplikacji
 
-Co zawiera:
-- bazę danych aplikacji w localStorage na danym urządzeniu/przeglądarce
-- dashboard, ewidencję szpul, faktur, rozchodu zewnętrznego, katalogu i historii (funkcje prototypu 0.2.1)
-- responsywne poprawki dotykowe dla iPhone/iPad
-- manifest PWA, ikonę i service worker (cache aplikacji/offline shell)
-- przycisk „Instalacja PWA” z instrukcją dla iOS
-- eksport i import kopii JSON
+PUNKT WEJŚCIA
+- Aktualna aplikacja jest udostępniana wyłącznie przez index.html.
+- Nie należy uruchamiać plików kopii ani starszych prototypów.
+- Historyczne wersje zostały usunięte z bieżącego drzewa publikacji; pozostają dostępne w historii Git.
 
-INSTALACJA NA IPHONE/IPAD:
-1. Aplikacja musi być opublikowana pod adresem HTTPS (np. hosting statyczny).
-2. Otwórz ten adres w Safari.
-3. Safari: Udostępnij -> Dodaj do ekranu początkowego.
-4. Uruchamiaj aplikację z dodanej ikony.
+PWA
+- manifest.webmanifest definiuje instalację aplikacji.
+- sw.js aktualizuje pamięć podręczną powłoki aplikacji i preferuje pobranie bieżącego index.html z sieci.
+- Po wdrożeniu nowej wersji przeglądarka powinna pobrać aktualny Service Worker. Przy problemach z odświeżeniem należy zamknąć i ponownie uruchomić aplikację lub odświeżyć ją w przeglądarce.
 
-WAŻNE:
-- Ten ZIP sam w sobie nie jest instalatorem; to pakiet źródłowy PWA do hostowania.
-- Dane magazynu są lokalne dla urządzenia/przeglądarki. Nie ma jeszcze automatycznej synchronizacji iCloud między urządzeniami.
-- Aby przenosić dane między urządzeniami, użyj Eksport kopii, a następnie Import kopii na drugim urządzeniu. Eksport/import pliku JSON można przeprowadzić z użyciem aplikacji Pliki/iCloud Drive.
-- Nie używaj tej wersji jako jedynej kopii danych. Regularnie eksportuj backup.
+ZASADA WYDAŃ
+- Do publikacji używaj wyłącznie głównego index.html wraz z zasobami wskazanymi przez aplikację.
+- Nie dodawaj plików typu index-*_backup.html ani alternatywnych plików index*.html do katalogu publikacji.
