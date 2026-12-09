@@ -83,10 +83,9 @@ function closeCart(){ $("cartDrawer").classList.remove("open");$("cartDrawer").s
 $("productGrid").addEventListener("click",(event)=>{
   const button=event.target.closest("[data-add]");if(!button)return;
   const product=demoProducts.find(p=>p.id===button.dataset.add);if(!product)return;
-  if(product.orderNote) showToast(product.orderNote);
   const existing=state.cart.get(product.id);
   state.cart.set(product.id,{product,quantity:(existing?.quantity||0)+1});
-  renderCart();showToast("Dodano do koszyka: "+product.name);
+  renderCart();showToast(product.orderNote || ("Dodano do koszyka: "+product.name));
 });
 $("cartItems").addEventListener("click",(event)=>{
   const remove=event.target.closest("[data-remove]");
