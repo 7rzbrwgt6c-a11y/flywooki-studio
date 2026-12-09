@@ -191,3 +191,22 @@ Migracja projektuje tabele publikacji produktów, wariantów, galerii, zamówie�
 Przed wykonaniem wymagane są wyniki preflight, weryfikacja wersji PostgreSQL (migracja używa składni kolumnowej `ON DELETE SET NULL` dostępnej od PostgreSQL 15), potwierdzenie, że `store_private` nie istnieje i nie jest wystawiony przez PostgREST, oraz test na środowisku staging.
 
 Funkcje RPC, automatyczne rezerwacje i atomowe wydanie nie są częścią tej migracji — zostaną zaprojektowane po potwierdzeniu rzeczywistego schematu i modelu uprawnień.
+
+
+## 12. Etap 1B — wynik preflight Supabase
+
+Wyniki przekazane z SQL Editor:
+- `fsm.products`: 20 rekordów, 0 pustych `owner_id`, 0 duplikatów pary `(owner_id,id)`.
+- Kolumny tabeli `fsm.products` potwierdzone; typy `id` i `owner_id` to UUID, `sale_price` to `numeric(12,2)`, `unit_weight` to `numeric(12,3)`, `item_type` to `text`.
+- Role `anon`, `authenticated`, `postgres`, `service_role` istnieją; `anon` i `authenticated` nie omijają RLS, `service_role` i `postgres` mają BYPASSRLS.
+- `fsm.products` ma RLS włączone, FORCE RLS wyłączone oraz politykę `owner_products` z warunkiem `owner_id = auth.uid()` dla USING i WITH CHECK.
+- Granty `fsm.products`: `authenticated` ma SELECT/INSERT/UPDATE/DELETE; w sprawdzonym widoku nie wykazano grantów dla `anon` ani `service_role`; `postgres` ma uprawnienia administracyjne.
+- PostgreSQL `17.12` — spełnia wymóg PostgreSQL 15+.
+- Schemat `store_private` nie istniał w chwili kontroli.
+- Początkowo brakowało indeksu unikalnego dokładnie na `(owner_id,id)`. Następnie w bazie utworzono i potwierdzono indeks `fsm.products_owner_id_id_uidx`, unikalny i prawidłowy. Istniejący PK `products_pkey(id)` pozostał bez zmian.
+
+**Uwaga o zmianie bazy:** indeks `products_owner_id_id_uidx` został utworzony bezpośrednio w SQL Editor. Jest to jedyna potwierdzona zmiana schematu wynikająca z tej kontroli. Nie uruchomiono migracji `store_private` i nie zmieniono tabel, triggerów ani kodu FSM ADMIN.
+
+Migracja Stage 1A została dostosowana do dokładnej nazwy już istniejącego indeksu i używa `CREATE UNIQUE INDEX IF NOT EXISTS`, aby nie próbować tworzyć drugiego, równoważnego indeksu. Zmiana została zapisana na gałęzi `fsm-client/backend-stage-1`.
+
+**Ograniczenie:** preflight potwierdza tylko sprawdzone elementy. Nie zastępuje pełnego eksportu definicji tabel, widoków, funkcji, triggerów, polityk i grantów wymaganych przed testem integracyjnym. Nie stanowi też wykonania ani walidacji migracji przez silnik PostgreSQL.
