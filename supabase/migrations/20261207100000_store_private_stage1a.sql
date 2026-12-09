@@ -27,7 +27,9 @@ revoke all on schema store_private from public, anon, authenticated, service_rol
 
 -- A composite unique key is needed for tenant-safe foreign keys.
 -- id is already globally unique; this index does not change product identity.
-create unique index if not exists products_owner_id_id_uq
+-- Reuse the preflight-approved index name; IF NOT EXISTS avoids a duplicate
+-- when the index was already created during the read-only verification workflow.
+create unique index if not exists products_owner_id_id_uidx
   on fsm.products (owner_id, id);
 
 create table if not exists store_private.product_publication (
