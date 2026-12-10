@@ -1,0 +1,11 @@
+{
+  "name": "FLYWOOOKI STUDIO — Sklep",
+  "short_name": "FLYWOOOKI",
+  "description": "Sklep FLYWOOOKI STUDIO — filamenty, produkty i usługi druku 3D.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080a0d",
+  "theme_color": "#080a0d",
+  "icons": [{"src":"../icon-512.png","sizes":"217x217","type":"image/png","purpose":"any maskable"}]
+}
