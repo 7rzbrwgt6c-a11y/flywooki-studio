@@ -1,15 +1,17 @@
-FLYWOOOKI STUDIO — aktualna wersja aplikacji
+FLYWOOOKI STUDIO — FSM ADMIN i FSM CLIENT
 
-PUNKT WEJŚCIA
-- Aktualna aplikacja jest udostępniana wyłącznie przez index.html.
-- Nie należy uruchamiać plików kopii ani starszych prototypów.
-- Historyczne wersje zostały usunięte z bieżącego drzewa publikacji; pozostają dostępne w historii Git.
+PUNKTY WEJŚCIA
+- FSM ADMIN: /index.html (adres główny repozytorium).
+- FSM CLIENT: /client/ (plik client/index.html).
+- Nie zastępować głównego index.html stroną sklepu.
+- Publikować katalog główny i katalog client/ razem.
 
 PWA
-- manifest.webmanifest definiuje instalację aplikacji.
-- sw.js aktualizuje pamięć podręczną powłoki aplikacji i preferuje pobranie bieżącego index.html z sieci.
-- Po wdrożeniu nowej wersji przeglądarka powinna pobrać aktualny Service Worker. Przy problemach z odświeżeniem należy zamknąć i ponownie uruchomić aplikację lub odświeżyć ją w przeglądarce.
+- manifest.webmanifest dotyczy FSM ADMIN.
+- client/manifest.webmanifest dotyczy FSM CLIENT.
+- Service Worker FSM ADMIN nie może przechwytywać nawigacji do /client/.
 
 ZASADA WYDAŃ
-- Do publikacji używaj wyłącznie głównego index.html wraz z zasobami wskazanymi przez aplikację.
-- Nie dodawaj plików typu index-*_backup.html ani alternatywnych plików index*.html do katalogu publikacji.
+- Aktualny FSM ADMIN znajduje się w głównym index.html.
+- Aktualny FSM CLIENT znajduje się w client/index.html, client/styles.css i client/app.js.
+- Nie dodawać starych kopii zapasowych jako alternatywnych punktów wejścia.
