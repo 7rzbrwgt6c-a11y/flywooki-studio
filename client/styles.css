@@ -72,13 +72,13 @@
 
 
 /* Reference artwork extracted from the approved storefront mockup. */
-:root{--reference-sprite:url("./assets/storefront-reference-sprite.jpg")}
+:root{--reference-sprite:url("./assets/storefront-reference-sprite.webp")}
 .hero-banner{background:#0b1116}
 .hero-banner:before{
   content:"";position:absolute;inset:0;z-index:1;
   background-image:var(--reference-sprite);
   background-repeat:no-repeat;background-size:100% 100%;background-position:center top;
-  transform:scaleY(1.8);transform-origin:top;opacity:1;
+  transform:scaleY(2.245);transform-origin:top;opacity:1;
 }
 .hero-banner:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,#07101625,transparent 58%,#07101618);pointer-events:none}
 .hero-copy,.hero-scene,.hero-tech-grid,.hero-corner{display:none!important}
@@ -162,6 +162,31 @@
  .hero-banner{height:clamp(205px,58vw,270px);padding:22px 18px;align-items:flex-start}
  .hero-banner:after{background:linear-gradient(90deg,#091117 0%,#091117f5 42%,#091117b8 67%,#09111735 100%)}
  .hero-copy{max-width:76%;padding-top:8px}
+ .hero-kicker{margin-left:8px;font-size:21px}
+ .hero-copy h1{font-size:clamp(39px,11vw,49px)}
+ .hero-sub{font-size:10px;line-height:1.55}
+ .hero-cta{padding:9px 13px;font-size:13px}
+ .hero-dots{left:150px;bottom:-24px}
+}
+
+
+/* Exact reference banner on desktop; adaptive text/image composition on mobile. */
+@media(min-width:900px){
+ .hero-copy{display:none!important}
+ .hero-scene{display:none!important}
+ .hero-banner:after{background:linear-gradient(90deg,transparent 0%,transparent 100%)}
+}
+.category-art{background-position-y:54.1%}
+.product-visual{background-position-y:82.7%}
+@media(max-width:899px){
+ .hero-banner:before{background-size:auto 100%;background-position:right center;transform:none}
+ .hero-banner:after{background:linear-gradient(90deg,#091117 0%,#091117f5 38%,#091117bb 64%,#09111720 100%)}
+ .hero-copy{display:block!important;max-width:62%;min-width:0}
+ .hero-scene{display:none!important}
+}
+@media(max-width:560px){
+ .hero-banner{height:clamp(205px,58vw,270px);padding:22px 18px;align-items:flex-start}
+ .hero-copy{display:block!important;max-width:76%;padding-top:8px}
  .hero-kicker{margin-left:8px;font-size:21px}
  .hero-copy h1{font-size:clamp(39px,11vw,49px)}
  .hero-sub{font-size:10px;line-height:1.55}
