@@ -106,3 +106,14 @@ document.addEventListener("keydown",(event)=>{if(event.key==="Escape")closeCart(
 $("checkoutButton").addEventListener("click",()=>showToast("Etap 3: formularz zamówienia zostanie podłączony później."));
 $("year").textContent=new Date().getFullYear();
 renderProducts();renderCart();
+
+
+// Product carousel controls for the reference storefront layout.
+const productTrack=document.getElementById("productGrid");
+document.getElementById("productsPrev")?.addEventListener("click",()=>productTrack?.scrollBy({left:-productTrack.clientWidth*.82,behavior:"smooth"}));
+document.getElementById("productsNext")?.addEventListener("click",()=>productTrack?.scrollBy({left:productTrack.clientWidth*.82,behavior:"smooth"}));
+document.querySelectorAll(".product-tabs button").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".product-tabs button").forEach(tab=>tab.classList.toggle("selected",tab===button));
+  state.category="all";document.querySelectorAll(".category-card").forEach(card=>card.classList.remove("selected"));
+  renderProducts();
+}));
