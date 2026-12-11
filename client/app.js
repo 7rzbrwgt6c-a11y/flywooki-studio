@@ -45,3 +45,6 @@ $("checkoutButton").addEventListener("click",()=>toast("Formularz zamÃ³wienia bÄ
 document.querySelectorAll(".product-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".product-tabs button").forEach(x=>x.classList.toggle("selected",x===b));state.category="all";document.querySelectorAll(".category-card").forEach(x=>x.classList.remove("selected"));renderProducts()}));
 document.querySelector(".mobile-menu").addEventListener("click",()=>document.querySelector(".category-nav").classList.toggle("mobile-open"));
 $("year").textContent=new Date().getFullYear();renderProducts();renderCart();
+
+$("productsPrev").addEventListener("click",()=>$("productGrid").scrollBy({left:-$("productGrid").clientWidth*.82,behavior:"smooth"}));
+$("productsNext").addEventListener("click",()=>$("productGrid").scrollBy({left:$("productGrid").clientWidth*.82,behavior:"smooth"}));
