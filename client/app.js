@@ -9,12 +9,12 @@ const products=[
  {id:"vase-parametric",name:"Wazon parametryczny",meta:"PLA – gotowy wydruk",price:39,category:"product",tag:"Nowość",rating:"4,8 (28)"},
  {id:"nozzle-04",name:"Dysza mosiężna 0,4 mm",meta:"Części i akcesoria",price:12.5,category:"accessory",tag:"Akcesoria",rating:"4,7 (21)"}
 ];
-const state={category:"all",query:"",cart:new Map()};
+const state={category:"all",filamentType:"",query:"",cart:new Map()};
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(n);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderProducts(){
- const list=products.filter(p=>(state.category==="all"||p.category===state.category)&&(p.name+" "+p.meta).toLocaleLowerCase("pl").includes(state.query));
+ const list=products.filter(p=>(state.category==="all"||p.category===state.category)&&(p.name+" "+p.meta).toLocaleLowerCase("pl").includes(state.query)&&( !state.filamentType || p.name.toLocaleLowerCase("pl").includes(state.filamentType.toLocaleLowerCase("pl")) ));
  $("productGrid").innerHTML=list.map(p=>`
   <article class="product-card">
    <div class="product-visual ${p.spriteX!==undefined?"filament-image":""}" ${p.spriteX!==undefined?`style="--image-x:${p.spriteX};--image-y:${p.spriteY}"`:""}>${p.tag?`<span class="product-tag">${safe(p.tag)}</span>`:""}</div>
@@ -38,8 +38,16 @@ function openCart(){$("cartDrawer").classList.add("open");$("cartDrawer").setAtt
 function closeCart(){$("cartDrawer").classList.remove("open");$("cartDrawer").setAttribute("aria-hidden","true");$("drawerBackdrop").hidden=true;document.body.style.overflow=""}
 $("productGrid").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const old=state.cart.get(p.id);state.cart.set(p.id,{product:p,quantity:(old?.quantity||0)+1});renderCart();toast("Dodano do koszyka: "+p.name)});
 $("cartItems").addEventListener("click",e=>{const r=e.target.closest("[data-remove]"),q=e.target.closest("[data-qty]");if(r)state.cart.delete(r.dataset.remove);if(q){const line=state.cart.get(q.dataset.qty);if(line){line.quantity+=Number(q.dataset.delta);if(line.quantity<=0)state.cart.delete(q.dataset.qty)}}renderCart()});
-document.querySelector(".category-cards").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;document.querySelectorAll(".category-card").forEach(x=>x.classList.toggle("selected",x===b));renderProducts();$("sklep").scrollIntoView({behavior:"smooth",block:"start"})});
-$("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim().toLocaleLowerCase("pl");renderProducts()});
+document.querySelector(".filament-types-grid").addEventListener("click",e=>{
+ const card=e.target.closest("[data-filament-type]");if(!card)return;
+ state.category="filament";state.filamentType=card.dataset.filamentType;state.query="";
+ $("searchInput").value="";
+ document.querySelectorAll(".category-card").forEach(x=>x.classList.toggle("selected",x.dataset.category==="filament"));
+ document.querySelectorAll(".filament-type-card").forEach(x=>x.classList.toggle("selected",x===card));
+ renderProducts();$("sklep").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.querySelector(".category-cards").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;state.filamentType="";document.querySelectorAll(".filament-type-card").forEach(x=>x.classList.remove("selected"));document.querySelectorAll(".category-card").forEach(x=>x.classList.toggle("selected",x===b));renderProducts();$("sklep").scrollIntoView({behavior:"smooth",block:"start"})});
+$("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim().toLocaleLowerCase("pl");state.filamentType="";document.querySelectorAll(".filament-type-card").forEach(x=>x.classList.remove("selected"));renderProducts()});
 $("openCart").addEventListener("click",openCart);$("closeCart").addEventListener("click",closeCart);$("drawerBackdrop").addEventListener("click",closeCart);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 $("checkoutButton").addEventListener("click",()=>toast("Formularz zamówienia będzie dostępny w kolejnym etapie."));
