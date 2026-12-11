@@ -252,3 +252,34 @@
  .filament-type-card:after{width:32px;height:32px}
 }
 @media(max-width:360px){.type-copy em{font-size:7px}.filament-type-card{min-height:148px}}
+
+/* Exact reference artwork: 12 original filament category panels in a 4x3 sprite */
+.filament-types-grid .filament-type-card{
+ display:block;position:relative;min-width:0;min-height:0;
+ aspect-ratio:100 / 80.6;padding:0;border:1px solid #465159;border-radius:12px;
+ background-color:#090d10;background-image:url("./assets/filament-categories.webp");
+ background-repeat:no-repeat;background-size:400% 300%;
+ box-shadow:0 6px 16px #0007;overflow:hidden;
+}
+.filament-types-grid .filament-type-card:before,
+.filament-types-grid .filament-type-card:after{display:none!important}
+.filament-types-grid .filament-type-card:nth-child(1){background-position:0% 0%}
+.filament-types-grid .filament-type-card:nth-child(2){background-position:33.3333% 0%}
+.filament-types-grid .filament-type-card:nth-child(3){background-position:66.6667% 0%}
+.filament-types-grid .filament-type-card:nth-child(4){background-position:100% 0%}
+.filament-types-grid .filament-type-card:nth-child(5){background-position:0% 50%}
+.filament-types-grid .filament-type-card:nth-child(6){background-position:33.3333% 50%}
+.filament-types-grid .filament-type-card:nth-child(7){background-position:66.6667% 50%}
+.filament-types-grid .filament-type-card:nth-child(8){background-position:100% 50%}
+.filament-types-grid .filament-type-card:nth-child(9){background-position:0% 100%}
+.filament-types-grid .filament-type-card:nth-child(10){background-position:33.3333% 100%}
+.filament-types-grid .filament-type-card:nth-child(11){background-position:66.6667% 100%}
+.filament-types-grid .filament-type-card:nth-child(12){background-position:100% 100%}
+.filament-types-grid .filament-type-card .type-spool,
+.filament-types-grid .filament-type-card .type-copy{display:none!important}
+.filament-types-grid .filament-type-card:hover,
+.filament-types-grid .filament-type-card.selected{transform:translateY(-2px);border-color:#f39a16;box-shadow:0 0 0 2px #f39a1666,0 10px 24px #0009}
+@media(max-width:680px){
+ .filament-types-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .filament-types-grid .filament-type-card{border-radius:10px;aspect-ratio:100 / 80.6}
+}
