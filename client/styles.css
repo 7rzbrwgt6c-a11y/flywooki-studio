@@ -195,3 +195,20 @@
 }
 
 @media(max-width:899px){.hero-overlay-link{display:none!important}}
+
+
+/* Dedicated FLYWOOKI filament product photography sprite */
+.product-card .product-visual.filament-image{
+ background-image:url("./assets/filament-catalog.webp") !important;
+ background-size:300% 200% !important;
+ background-position:var(--image-x,0%) var(--image-y,0%) !important;
+ background-repeat:no-repeat !important;
+ background-color:#10171c;
+}
+.product-card .product-visual.filament-image:before{display:none!important}
+.product-card .product-visual.filament-image .product-tag{
+ background:#f39a16;color:#101417;border:1px solid #ffc15a;
+}
+@media(max-width:560px){
+ .product-card .product-visual.filament-image{background-size:300% 200%!important}
+}

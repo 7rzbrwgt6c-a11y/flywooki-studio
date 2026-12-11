@@ -1,12 +1,13 @@
 // FSM CLIENT — storefront prototype using the reference artwork.
 const products=[
- {id:"pla-orange",name:"Filament PLA",meta:"1,75 mm – 1 kg",price:69,category:"filament",tag:"Bestseller",rating:"4,9 (136)",image:0},
- {id:"petg-carbon",name:"PETG Carbon",meta:"1,75 mm – 1 kg",price:89,category:"filament",tag:"",rating:"4,8 (87)",image:1},
- {id:"abs-pro",name:"ABS+ Pro",meta:"1,75 mm – 1 kg",price:79,category:"filament",tag:"",rating:"4,7 (64)",image:2},
- {id:"pla-silk",name:"PLA Silk",meta:"1,75 mm – 1 kg",price:95,category:"filament",tag:"",rating:"4,9 (112)",image:3},
- {id:"vase-parametric",name:"Wazon parametryczny",meta:"PLA – gotowy wydruk",price:39,category:"product",tag:"Nowość",rating:"4,8 (28)",image:4},
- {id:"nozzle-04",name:"Dysza mosiężna 0,4 mm",meta:"Części i akcesoria",price:12.5,category:"accessory",tag:"Akcesoria",rating:"4,7 (21)",image:1},
- {id:"organizer",name:"Organizer warsztatowy",meta:"Gotowy wydruk 3D",price:34,category:"product",tag:"Wydruk 3D",rating:"4,9 (18)",image:4}
+ {id:"pla-orange",name:"Filament PLA",meta:"1,75 mm – 1 kg",price:69,category:"filament",tag:"Bestseller",rating:"4,9 (136)",spriteX:"0%",spriteY:"0%"},
+ {id:"abs-pro",name:"Filament ABS",meta:"1,75 mm – 1 kg",price:79,category:"filament",tag:"",rating:"4,7 (64)",spriteX:"50%",spriteY:"0%"},
+ {id:"petg-clear",name:"Filament PETG",meta:"1,75 mm – 1 kg",price:89,category:"filament",tag:"",rating:"4,8 (87)",spriteX:"100%",spriteY:"0%"},
+ {id:"asa-outdoor",name:"Filament ASA",meta:"1,75 mm – 1 kg",price:99,category:"filament",tag:"Do zastosowań zewnętrznych",rating:"4,8 (42)",spriteX:"0%",spriteY:"100%"},
+ {id:"pla-cf",name:"Filament PLA CF",meta:"1,75 mm – 1 kg • włókno węglowe",price:119,category:"filament",tag:"Techniczny",rating:"4,9 (36)",spriteX:"50%",spriteY:"100%"},
+ {id:"tpu-flex",name:"Filament TPU",meta:"1,75 mm – 0,5 kg • elastyczny",price:109,category:"filament",tag:"Elastyczny",rating:"4,8 (31)",spriteX:"100%",spriteY:"100%"},
+ {id:"vase-parametric",name:"Wazon parametryczny",meta:"PLA – gotowy wydruk",price:39,category:"product",tag:"Nowość",rating:"4,8 (28)"},
+ {id:"nozzle-04",name:"Dysza mosiężna 0,4 mm",meta:"Części i akcesoria",price:12.5,category:"accessory",tag:"Akcesoria",rating:"4,7 (21)"}
 ];
 const state={category:"all",query:"",cart:new Map()};
 const $=id=>document.getElementById(id);
@@ -16,7 +17,7 @@ function renderProducts(){
  const list=products.filter(p=>(state.category==="all"||p.category===state.category)&&(p.name+" "+p.meta).toLocaleLowerCase("pl").includes(state.query));
  $("productGrid").innerHTML=list.map(p=>`
   <article class="product-card">
-   <div class="product-visual image-${p.image}">${p.tag?`<span class="product-tag">${safe(p.tag)}</span>`:""}</div>
+   <div class="product-visual ${p.spriteX!==undefined?"filament-image":""}" ${p.spriteX!==undefined?`style="--image-x:${p.spriteX};--image-y:${p.spriteY}"`:""}>${p.tag?`<span class="product-tag">${safe(p.tag)}</span>`:""}</div>
    <div class="product-info"><h3>${safe(p.name)}</h3><div class="product-meta">${safe(p.meta)}</div>
     <div class="product-rating"><b>★</b> ${safe(p.rating)}</div>
     <div class="product-buy"><div class="product-price">${money(p.price)}</div><button class="add-button" type="button" data-add="${p.id}" aria-label="Dodaj ${safe(p.name)} do koszyka">Dodaj</button></div>
