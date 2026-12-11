@@ -1,4 +1,4 @@
-name: Publish FSM CLIENT demo to GitHub Pages
+name: Publish FSM ADMIN + CLIENT to GitHub Pages
 
 on:
   push:
@@ -18,20 +18,55 @@ permissions:
 
 concurrency:
   group: "github-pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout storefront branch
+      - name: Checkout FSM ADMIN main
         uses: actions/checkout@v4
-      - name: Prepare static site
+        with:
+          ref: main
+          path: source-main
+
+      - name: Checkout FSM CLIENT storefront
+        uses: actions/checkout@v4
+        with:
+          ref: fsm-client/stage-1-storefront
+          path: source-client
+
+      - name: Prepare combined static site
         run: |
           mkdir -p _site
-          cp -R client/. _site/
-          cp logo-flywooki.png icon-512.png _site/
+
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            source-main/ _site/
+
+          rm -rf _site/client
+          mkdir -p _site/client
+          cp -R source-client/client/. _site/client/
+
+          # CLIENT uses relative paths for its logo and icon.
+          cp -f source-client/logo-flywooki.png _site/client/
+          cp -f source-client/icon-512.png _site/client/
+
           touch _site/.nojekyll
+
+      - name: Verify ADMIN and CLIENT entry points
+        run: |
+          test -s _site/index.html
+          test -s _site/client/index.html
+          test -s _site/client/styles.css
+          test -s _site/client/app.js
+          test -s _site/logo-flywooki.png
+          test -s _site/icon-512.png
+          test -s _site/client/logo-flywooki.png
+          test -s _site/client/icon-512.png
+          echo "FSM ADMIN and FSM CLIENT are ready for deployment."
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
