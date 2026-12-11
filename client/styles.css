@@ -150,7 +150,7 @@
 }
 .hero-copy{display:block!important;z-index:5;min-width:430px}
 .hero-scene{display:none!important}
-.hero-overlay-link{display:none!important}
+.hero-overlay-link{position:absolute;z-index:5;left:7.2%;top:68%;width:215px;height:48px;display:block;border-radius:8px}
 @media(max-width:899px){
  .hero-banner:after{background:linear-gradient(90deg,#091117 0%,#091117f2 32%,#091117b8 53%,#09111730 100%)}
  .hero-copy{display:block!important;min-width:0;max-width:62%;padding-top:12px}
@@ -193,3 +193,5 @@
  .hero-cta{padding:9px 13px;font-size:13px}
  .hero-dots{left:150px;bottom:-24px}
 }
+
+@media(max-width:899px){.hero-overlay-link{display:none!important}}
