@@ -3,77 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080a0d">
-  <meta name="description" content="FLYWOOKI STUDIO — sklep z filamentami i produktami 3D.">
-  <title>FLYWOOKI STUDIO — sklep</title>
+  <meta name="theme-color" content="#11161a">
+  <meta name="description" content="FLYWOO KI STUDIO — filamenty, części, akcesoria i produkty do druku 3D.">
+  <title>FLYWOO KI STUDIO — sklep 3D</title>
   <link rel="icon" href="./icon-512.png">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div class="announcement">TECHNOLOGIA DRUKU 3D • FLYWOOKI STUDIO</div>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Flywooki Studio — strona główna">
       <img src="./logo-flywooki.png" alt="Flywooki Studio">
       <span class="brand-divider"></span>
-      <span class="brand-caption">3D PRINTING<br><b>SUPPLY STORE</b></span>
+      <span class="brand-caption">FSM CLIENT<br><b>SKLEP 3D</b></span>
     </a>
     <nav class="main-nav" aria-label="Nawigacja główna">
-      <a class="active" href="#sklep">SKLEP</a>
+      <a class="active" href="#top">STRONA GŁÓWNA</a>
       <a href="#kategorie">KATEGORIE</a>
+      <a href="#sklep">PRODUKTY</a>
       <a href="#about">O NAS</a>
     </nav>
     <div class="header-actions">
-      <label class="header-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Szukaj produktu..." aria-label="Szukaj produktu"></label>
+      <label class="header-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Szukaj produktów, filamentów, części..." aria-label="Szukaj produktu"></label>
       <button class="cart-button" id="openCart" type="button" aria-label="Otwórz koszyk">
         <span class="cart-icon" aria-hidden="true">▱</span><span class="cart-label">KOSZYK</span><span class="cart-count" id="cartCount">0</span>
       </button>
     </div>
   </header>
-  <main>
+  <main id="top">
     <section class="hero">
       <div class="hero-circuit circuit-one"></div><div class="hero-circuit circuit-two"></div>
       <div class="hero-content">
-        <p class="eyebrow"><span></span> FLYWOOKI STUDIO / STORE</p>
-        <h1>TWÓJ POMYSŁ.<br><em>NASZ MATERIAŁ.</em></h1>
-        <p class="hero-copy">Filamenty, akcesoria i rozwiązania do druku 3D.<br>Wybierz materiał. Zbuduj coś wyjątkowego.</p>
-        <a class="primary-link" href="#sklep">PRZEGLĄDAJ PRODUKTY <span>↗</span></a>
+        <p class="eyebrow"><span></span> FLYWOOKI STUDIO / FSM CLIENT</p>
+        <h1>WSZYSTKO DO<br><em>DRUKU 3D</em></h1>
+        <p class="hero-copy">Filamenty • Części • Elektronika • Drukarki • Wydruki<br>Komponenty i materiały dla Twojego warsztatu.</p>
+        <a class="primary-link" href="#sklep">ZOBACZ OFERTĘ <span>→</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="spool spool-large"><div class="spool-core"></div><div class="spool-label">FLYWOOKI<br><small>ENGINEERED FILAMENT</small></div></div>
-        <div class="hero-art-tag"><span class="tag-dot"></span> MATERIALS / 3D / TECH</div>
+        <div class="spool spool-large"><div class="spool-core"></div><div class="spool-label">FLYWOO KI<br><small>3D PRINT FILAMENT</small></div></div>
+        <div class="printer-frame">
+          <div class="printer-top"></div><div class="printer-side"></div>
+          <div class="printer-rail"></div><div class="printer-head"><i></i></div>
+          <div class="printer-bed"></div><div class="printed-vase"></div>
+        </div>
+        <div class="hero-art-tag"><span class="tag-dot"></span> 3D PRINTING / PARTS / MATERIALS</div>
       </div>
-      <div class="hero-bottom"><span>01 — MATERIAŁY</span><span>PRECYZJA • JAKOŚĆ • MOŻLIWOŚCI</span><span>SCROLL TO EXPLORE ↓</span></div>
+      <div class="hero-bottom"><span>01 — DRUK 3D</span><span>FILAMENTY • CZĘŚCI • AKCESORIA</span><span>FLYWOO KI STUDIO</span></div>
+    </section>
+    <section class="service-strip" aria-label="Informacje o sklepie">
+      <div><span class="service-icon">↗</span><p><b>Szybka wysyłka</b><small>Sprawna realizacja zamówień</small></p></div>
+      <div><span class="service-icon">◇</span><p><b>Bezpieczne zakupy</b><small>Bezpieczna obsługa zamówień</small></p></div>
+      <div><span class="service-icon">▦</span><p><b>Szeroki asortyment</b><small>Materiały i części do druku 3D</small></p></div>
+      <div><span class="service-icon">⚙</span><p><b>Wsparcie techniczne</b><small>Pomoc w doborze produktów</small></p></div>
     </section>
     <section class="category-section" id="kategorie">
       <div class="section-heading">
-        <div><p class="eyebrow">01 / WYBIERZ OBSZAR</p><h2>KATEGORIE <em>PRODUKTÓW</em></h2></div>
-        <p class="section-note">Znajdź materiał lub produkt<br>dopasowany do Twojego projektu.</p>
+        <div><p class="eyebrow">01 / WYBIERZ OBSZAR</p><h2>POPULARNE <em>KATEGORIE</em></h2></div>
+        <p class="section-note">Wybierz kategorię i znajdź<br>elementy do swojego projektu.</p>
       </div>
       <div class="category-grid" id="categoryGrid">
-        <button class="category-tile selected" data-category="all"><span class="category-index">00</span><span class="category-symbol">⌘</span><b>WSZYSTKIE</b><small>PEŁNA OFERTA</small></button>
-        <button class="category-tile" data-category="filament"><span class="category-index">01</span><span class="category-symbol">◉</span><b>FILAMENTY</b><small>PLA • PETG • ASA</small></button>
-        <button class="category-tile" data-category="product"><span class="category-index">02</span><span class="category-symbol">⬡</span><b>PRODUKTY 3D</b><small>GOTOWE ROZWIĄZANIA</small></button>
-        <button class="category-tile" data-category="accessory"><span class="category-index">03</span><span class="category-symbol">⌁</span><b>AKCESORIA</b><small>DO DRUKU I WARSZTATU</small></button>
+        <button class="category-tile selected" data-category="filament"><span class="category-index">01</span><span class="category-symbol">◉</span><b>FILAMENTY</b><small>PLA • PETG • ASA</small></button>
+        <button class="category-tile" data-category="accessory"><span class="category-index">02</span><span class="category-symbol">⚙</span><b>CZĘŚCI I AKCESORIA</b><small>DYSZE • NARZĘDZIA • MODUŁY</small></button>
+        <button class="category-tile" data-category="accessory"><span class="category-index">03</span><span class="category-symbol">▦</span><b>ELEKTRONIKA</b><small>STEROWANIE • PODZESPOŁY</small></button>
+        <button class="category-tile" data-category="product"><span class="category-index">04</span><span class="category-symbol">⬡</span><b>GOTOWE WYDRUKI</b><small>FUNKCJONALNE • DEKORACYJNE</small></button>
+        <button class="category-tile" data-category="accessory"><span class="category-index">05</span><span class="category-symbol">▤</span><b>ZESTAWY I DRUKARKI</b><small>SPRZĘT • ZESTAWY</small></button>
       </div>
     </section>
     <section class="products-section" id="sklep">
       <div class="section-heading products-heading">
-        <div><p class="eyebrow">02 / KATALOG</p><h2>WYBRANE <em>PRODUKTY</em></h2></div>
+        <div><p class="eyebrow">02 / KATALOG</p><h2>POLECANE <em>PRODUKTY</em></h2></div>
         <div class="catalog-tools"><span id="resultCount">0 produktów</span><select id="sortSelect" aria-label="Sortowanie produktów"><option value="featured">Polecane</option><option value="price-asc">Cena: rosnąco</option><option value="price-desc">Cena: malejąco</option><option value="name">Nazwa A–Z</option></select></div>
       </div>
-      <div class="demo-notice"><span>i</span><div><b>WERSJA PREZENTACYJNA</b><small>Widoczne produkty i ceny są przykładowe. Po podłączeniu bezpiecznego katalogu Supabase zostaną zastąpione rzeczywistą ofertą FSM.</small></div></div>
+      <div class="demo-notice"><span>i</span><div><b>WERSJA PREZENTACYJNA</b><small>Widoczne produkty i ceny są przykładowe. Katalog demonstracyjny nie wykonuje operacji magazynowych ani zakupowych.</small></div></div>
       <div class="product-grid" id="productGrid" aria-live="polite"></div>
       <div class="empty-state" id="emptyState" hidden>Nie znaleziono produktów. Zmień kryteria wyszukiwania.</div>
     </section>
     <section class="about-strip" id="about">
       <div class="about-mark">FW<span>.</span></div>
       <div><p class="eyebrow">03 / FLYWOOKI STUDIO</p><h2>TECHNOLOGIA, KTÓRA<br><em>PRACUJE NA TWÓJ POMYSŁ.</em></h2></div>
-      <p>Materiały i rozwiązania dla ludzi, którzy projektują, testują i tworzą. Sklep jest częścią ekosystemu FSM.</p>
+      <p>Materiały, części i rozwiązania dla ludzi, którzy projektują, testują i tworzą. Sklep jest częścią ekosystemu FSM.</p>
     </section>
   </main>
-  <footer class="site-footer"><span>© <span id="year"></span> FLYWOOKI STUDIO</span><span>POWERED BY FSM</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">DO GÓRY ↑</a></footer>
+  <footer class="site-footer"><span>© <span id="year"></span> FLYWOOKI STUDIO</span><span>POWERED BY FSM</span><a href="#top">DO GÓRY ↑</a></footer>
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Koszyk" aria-hidden="true">
     <div class="drawer-head"><div><p class="eyebrow">TWOJE ZAMÓWIENIE</p><h2>KOSZYK <em>SHOPPING CART</em></h2></div><button class="close-drawer" id="closeCart" aria-label="Zamknij koszyk">×</button></div>
