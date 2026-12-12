@@ -318,3 +318,22 @@
  .category-cards{gap:10px}
  .category-card{min-height:120px}
 }
+
+
+/* FSM CLIENT — four customer-facing category cards */
+.category-cards-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.category-cards-four .category-card{min-height:230px}
+.category-cards-four .category-art{
+ display:block;position:absolute;inset:0;
+ background-repeat:no-repeat;background-size:cover;background-position:center;
+}
+.category-cards-four .category-card:nth-child(1) .category-art{background-image:url("./assets/category-filaments.webp")}
+.category-cards-four .category-card:nth-child(2) .category-art{background-image:url("./assets/category-order-print.webp")}
+.category-cards-four .category-card:nth-child(3) .category-art{background-image:url("./assets/category-keychains.webp")}
+.category-cards-four .category-card:nth-child(4) .category-art{background-image:url("./assets/category-figurines.webp")}
+.category-cards-four .category-card:before{background:linear-gradient(180deg,transparent 28%,#05090d12 46%,#05090de8 100%)}
+.category-cards-four .category-label{left:0;right:0;bottom:0;padding:13px 15px;background:linear-gradient(90deg,#080d12e8,#080d1288)}
+.category-cards-four .category-label b{color:#f39a16}
+.category-cards-four .category-card:hover .category-art{filter:brightness(1.12);transform:scale(1.025);transition:transform .25s ease,filter .25s ease}
+@media(max-width:899px){.category-cards-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.category-cards-four .category-card{min-height:190px}}
+@media(max-width:560px){.category-cards-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-cards-four .category-card{min-height:165px}.category-cards-four .category-label{font-size:12px;padding:10px}}
