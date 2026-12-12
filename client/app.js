@@ -201,9 +201,10 @@ function trustedPartnerHref(value){
 }
 function renderTrustedPartnerTiles(remoteRows){
  const track=$("trustedBrandsTrack");if(!track)return;
+ const hasRemoteRows=Array.isArray(remoteRows)&&remoteRows.length>0;
  const rows=TRUSTED_PARTNERS_DEFAULTS.filter(base=>{
   const remote=(remoteRows||[]).find(x=>x.id===base.id);
-  return !remote||remote.enabled!==false;
+  return !hasRemoteRows||(!!remote&&remote.enabled!==false);
  }).map(base=>{
   const remote=(remoteRows||[]).find(x=>x.id===base.id)||{};
   return {...base,name:remote.name||base.name,website_url:trustedPartnerHref(remote.website_url)};
