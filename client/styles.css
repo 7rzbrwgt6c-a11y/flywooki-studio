@@ -539,3 +539,7 @@ html{scroll-padding-top:96px}
  .category-card,.product-card{transition:none!important}
  .category-card:hover,.product-card:hover{transform:none!important}
 }
+
+/* PROMOCJE and MYSTERY BOX category artwork already contains its label. */
+.category-cards-six .category-card:nth-child(5) .category-label,
+.category-cards-six .category-card:nth-child(6) .category-label{display:none!important}

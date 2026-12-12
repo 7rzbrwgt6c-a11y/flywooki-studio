@@ -157,7 +157,6 @@ productGrid.addEventListener("touchstart",()=>touchPaused=true,{passive:true});
 productGrid.addEventListener("touchend",()=>{touchPaused=false;pauseAutoplay(2500)},{passive:true});
 productGrid.addEventListener("pointerdown",()=>{touchPaused=true});
 productGrid.addEventListener("pointerup",()=>{touchPaused=false;pauseAutoplay(2400)});
-productGrid.addEventListener("scroll",()=>pauseAutoplay(1800),{passive:true});
 $("productsPrev").addEventListener("click",()=>{productGrid.scrollBy({left:-productGrid.clientWidth*.82,behavior:"smooth"});pauseAutoplay(2800)});
 $("productsNext").addEventListener("click",()=>{productGrid.scrollBy({left:productGrid.clientWidth*.82,behavior:"smooth"});pauseAutoplay(2800)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pauseAutoplay(500)});
