@@ -337,3 +337,34 @@
 .category-cards-four .category-card:hover .category-art{filter:brightness(1.12);transform:scale(1.025);transition:transform .25s ease,filter .25s ease}
 @media(max-width:899px){.category-cards-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.category-cards-four .category-card{min-height:190px}}
 @media(max-width:560px){.category-cards-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-cards-four .category-card{min-height:165px}.category-cards-four .category-label{font-size:12px;padding:10px}}
+
+
+/* FIX 2026-12-12: bind the four new category images and hero asset explicitly.
+   The older five-category sprite rules used !important and pointed to removed files. */
+.hero-banner{
+  background:#080d11 url("./assets/storefront-hero.webp") center center / cover no-repeat !important;
+  min-height:clamp(245px,17.1vw,360px) !important;
+}
+.category-cards-four .category-card:nth-child(1) .category-art{
+  background-image:url("./assets/category-filaments.webp") !important;
+}
+.category-cards-four .category-card:nth-child(2) .category-art{
+  background-image:url("./assets/category-order-print.webp") !important;
+}
+.category-cards-four .category-card:nth-child(3) .category-art{
+  background-image:url("./assets/category-keychains.webp") !important;
+}
+.category-cards-four .category-card:nth-child(4) .category-art{
+  background-image:url("./assets/category-figurines.webp") !important;
+}
+.category-cards-four .category-card .category-art{
+  background-size:cover !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+}
+.category-cards-four .category-card .category-label{
+  display:flex !important;
+}
+@media(max-width:899px){
+  .hero-banner{background-position:center !important;background-size:cover !important}
+}
