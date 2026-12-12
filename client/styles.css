@@ -603,3 +603,49 @@ html{scroll-padding-top:96px}
 @media(max-width:899px){.trusted-brands-slot{grid-column:1/-1;min-height:54px}.trusted-brands-window{max-width:100%}}
 @media(max-width:560px){.trusted-brands-slot{gap:7px}.trusted-brand-tile{flex-basis:82px;width:82px;height:44px}}
 @media(prefers-reduced-motion:reduce){.trusted-brands-window{overflow-x:auto}.trusted-brands-track{animation:none;will-change:auto}.trusted-brands-group[aria-hidden="true"]{display:none}}
+
+
+/* Trusted partners — glass honeycomb logo lens tiles, FSM orange hover. */
+.about-strip{
+ grid-template-columns:64px minmax(240px,1fr) minmax(360px,1.35fr) minmax(190px,.85fr) auto;
+ gap:16px;
+}
+.trusted-brands-slot{min-width:0;min-height:110px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;overflow:hidden}
+.trusted-brands-caption{color:#ffad24;font-size:9px;font-weight:900;letter-spacing:1.6px;line-height:1;text-align:left;white-space:nowrap}
+.trusted-brands-window{width:100%;min-width:0;overflow:hidden;position:relative}
+.trusted-brands-track{display:flex;width:max-content;align-items:center;animation:trustedBrandsMarquee 64s linear infinite;will-change:transform}
+.trusted-brands-slot:hover .trusted-brands-track,.trusted-brands-slot:focus-within .trusted-brands-track{animation-play-state:paused}
+.trusted-brands-group{display:flex;flex:none;align-items:center;gap:4px;padding-right:4px}
+.trusted-brand-tile{
+ position:relative;display:block;flex:0 0 106px;width:106px;height:88px;
+ background-image:url("./assets/trusted-brands-glass-sprite.webp");
+ background-repeat:no-repeat;background-size:500% 300%;
+ background-position:var(--brand-x,0%) var(--brand-y,0%);
+ border:0;border-radius:0;filter:drop-shadow(0 3px 6px #000b);
+ transition:filter .22s ease,transform .22s ease;
+}
+a.trusted-brand-tile{cursor:pointer}
+a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
+ filter:drop-shadow(0 0 5px #ff941d) drop-shadow(0 0 13px #ff7a0a);
+ transform:translateY(-3px) scale(1.055);outline:none;
+}
+.trusted-brand-tile:focus-visible{filter:drop-shadow(0 0 5px #ff941d) drop-shadow(0 0 13px #ff7a0a)}
+@media(max-width:1500px) and (min-width:900px){
+ .about-strip{grid-template-columns:56px minmax(210px,.95fr) minmax(310px,1.25fr) minmax(180px,.8fr) auto;gap:12px}
+ .trusted-brand-tile{flex-basis:92px;width:92px;height:77px}
+}
+@media(max-width:899px){
+ .about-strip{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:27px 18px}
+ .trusted-brands-slot{grid-column:1/-1;min-height:96px}
+ .trusted-brands-window{max-width:100%}
+}
+@media(max-width:560px){
+ .about-strip{grid-template-columns:44px minmax(0,1fr);padding:22px 14px}
+ .trusted-brands-slot{grid-column:1/-1;min-height:90px}
+ .trusted-brand-tile{flex-basis:92px;width:92px;height:76px}
+}
+@media(prefers-reduced-motion:reduce){
+ .trusted-brands-window{overflow-x:auto}
+ .trusted-brands-track{animation:none;will-change:auto}
+ .trusted-brands-group[aria-hidden="true"]{display:none}
+}
