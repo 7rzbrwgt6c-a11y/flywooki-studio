@@ -177,21 +177,21 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)pauseAutop
 
 /* Trusted partner tiles: original logo artwork, URLs managed from FSM ADMIN. */
 const TRUSTED_PARTNERS_DEFAULTS=[
- {id:"pink-dog",name:"PINK DOG",x:"0%",y:"0%",sort_order:1},
- {id:"gold-you",name:"GOLD YOU",x:"25%",y:"0%",sort_order:2},
- {id:"trzcinica-team",name:"TRZCINICA TEAM",x:"50%",y:"0%",sort_order:3},
- {id:"yuma-team",name:"YUMA TEAM",x:"75%",y:"0%",sort_order:4},
- {id:"adm-chorzow",name:"ADM CHORZÓW",x:"100%",y:"0%",sort_order:5},
- {id:"aleksandra-photography",name:"ALEKSANDRA PHOTOGRAPHY",x:"0%",y:"50%",sort_order:6},
- {id:"migdalszyk-racing-team",name:"MIGDALSZYK RACING TEAM",x:"25%",y:"50%",sort_order:7},
- {id:"dmuchance-leszno",name:"DMUCHAŃCE LESZNO",x:"50%",y:"50%",sort_order:8},
- {id:"extreme-sports-association",name:"STOWARZYSZENIE SPORTÓW EXTREMALNYCH",x:"75%",y:"50%",sort_order:9},
- {id:"auto-serwis-gucio",name:"AUTO SERWIS GUCIO",x:"100%",y:"50%",sort_order:10},
- {id:"kenny-customs",name:"KENNY CUSTOMS",x:"0%",y:"100%",sort_order:11},
- {id:"sky-kriss-service",name:"SKY KRISS SERVICE",x:"25%",y:"100%",sort_order:12},
- {id:"mencel-racing",name:"MENCEL RACING",x:"50%",y:"100%",sort_order:13},
- {id:"mx-zaborowo",name:"MX ZABOROWO",x:"75%",y:"100%",sort_order:14},
- {id:"nell-studio",name:"NELL STUDIO",x:"100%",y:"100%",sort_order:15}
+ {id:"pink-dog",name:"PINK DOG",sort_order:1,x:"0%",y:"0%",logo_scale:100},
+ {id:"gold-you",name:"GOLD YOU",sort_order:2,x:"25%",y:"0%",logo_scale:100},
+ {id:"trzcinica-team",name:"TRZCINICA TEAM",sort_order:3,x:"50%",y:"0%",logo_scale:100},
+ {id:"yuma-team",name:"YUMA TEAM",sort_order:4,x:"75%",y:"0%",logo_scale:100},
+ {id:"adm-chorzow",name:"ADM CHORZÓW",sort_order:5,x:"100%",y:"0%",logo_scale:100},
+ {id:"aleksandra-photography",name:"ALEKSANDRA PHOTOGRAPHY",sort_order:6,x:"0%",y:"50%",logo_scale:100},
+ {id:"migdalszyk-racing-team",name:"MIGDALCZYK RACING TEAM",sort_order:7,x:"25%",y:"50%",logo_scale:100},
+ {id:"dmuchance-leszno",name:"DMUCHAŃCE LESZNO",sort_order:8,x:"50%",y:"50%",logo_scale:100},
+ {id:"extreme-sports-association",name:"STOWARZYSZENIE SPORTÓW EXTREMALNYCH",sort_order:9,x:"75%",y:"50%",logo_scale:100},
+ {id:"auto-serwis-gucio",name:"AUTO SERWIS GUCIO",sort_order:10,x:"100%",y:"50%",logo_scale:100},
+ {id:"kenny-customs",name:"KENNY CUSTOMS",sort_order:11,x:"0%",y:"100%",logo_scale:100},
+ {id:"sky-kriss-service",name:"SKY KRISS SERVICE",sort_order:12,x:"25%",y:"100%",logo_scale:100},
+ {id:"mencel-racing",name:"MENCEL RACING",sort_order:13,x:"50%",y:"100%",logo_scale:100},
+ {id:"mx-zaborowo",name:"MX ZABOROWO",sort_order:14,x:"75%",y:"100%",logo_scale:100},
+ {id:"nell-studio",name:"NELL STUDIO",sort_order:15,x:"100%",y:"100%",logo_scale:100}
 ];
 const TRUSTED_PARTNERS_SUPABASE_URL="https://cgjmsdoeiohzefucxrev.supabase.co";
 const TRUSTED_PARTNERS_PUBLISHABLE_KEY="sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
@@ -205,37 +205,34 @@ function trustedPartnerLogoUrl(path){
 }
 function renderTrustedPartnerTiles(remoteRows){
  const track=$("trustedBrandsTrack");if(!track)return;
- const remote=Array.isArray(remoteRows)?remoteRows:[];
- const hasRemoteRows=remote.length>0;
- let rows;
- if(hasRemoteRows){
-  rows=remote.filter(p=>p&&p.enabled!==false).map(p=>{
-   const base=TRUSTED_PARTNERS_DEFAULTS.find(item=>item.id===p.id)||{};
-   return {...base,...p,name:p.name||base.name||"PARTNER",website_url:trustedPartnerHref(p.website_url),sort_order:Number(p.sort_order)||base.sort_order||9999};
-  });
-  rows.sort((a,b)=>(a.sort_order||9999)-(b.sort_order||9999));
- }else{
-  rows=TRUSTED_PARTNERS_DEFAULTS.map(p=>({...p,website_url:"",logo_path:null}));
- }
- const makeTile=(p,clone=false)=>{
-  const logo=p.logo_path?trustedPartnerLogoUrl(p.logo_path):"";
-  const customClass=logo?" trusted-brand-tile--custom":"";
-  const label=safe(p.name);
-  const inner=logo?'<img class="trusted-brand-custom-logo" src="'+safe(logo)+'" alt="" loading="lazy" decoding="async">':"";
-  const attrs='class="trusted-brand-tile'+customClass+'" style="--brand-x:'+safe(p.x||"0%")+';--brand-y:'+safe(p.y||"0%")+'" aria-label="'+label+'"';
-  const content=inner;
-  if(p.website_url){
-   return '<a '+attrs+' href="'+safe(p.website_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Otwórz stronę: '+label+'"'+(clone?' tabindex="-1"':'')+'>'+content+'</a>';
-  }
+ const fromCloud=Array.isArray(remoteRows);
+ const source=fromCloud?remoteRows:TRUSTED_PARTNERS_DEFAULTS;
+ const rows=source.filter(p=>p&&p.enabled!==false).map(p=>{
+  const base=TRUSTED_PARTNERS_DEFAULTS.find(item=>item.id===p.id)||{};
+  return {...base,...p,name:p.name||base.name||"PARTNER",website_url:trustedPartnerHref(p.website_url),sort_order:Number(p.sort_order)||base.sort_order||9999,logo_scale:Math.min(130,Math.max(65,Number(p.logo_scale)||Number(base.logo_scale)||100))};
+ }).sort((a,b)=>(a.sort_order||9999)-(b.sort_order||9999));
+ const makeTile=(p,index)=>{
+  const label=safe(p.name),scale=(Number(p.logo_scale)||100)/100;
+  const inner=p.logo_path
+   ? '<img class="trusted-brand-custom-logo" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="'+label+'" loading="lazy" decoding="async" style="--logo-scale:'+scale+'">'
+   : '<span class="trusted-brand-static-logo" aria-hidden="true" style="--brand-x:'+safe(p.x||"0%")+';--brand-y:'+safe(p.y||"0%")+';--logo-scale:'+scale+'"></span>';
+  const content='<span class="trusted-hex-surface" aria-hidden="true"></span>'+inner+'<span class="trusted-hex-glass" aria-hidden="true"></span>';
+  const attrs='class="trusted-brand-tile" style="--tile-index:'+index+'" aria-label="'+label+'"';
+  if(p.website_url)return '<a '+attrs+' href="'+safe(p.website_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Otwórz stronę: '+label+'">'+content+'</a>';
   return '<span '+attrs+' role="img">'+content+'</span>';
  };
- const group=(clone=false)=>'<div class="trusted-brands-group"'+(clone?' aria-hidden="true"':'')+'>'+rows.map(p=>makeTile(p,clone)).join('')+'</div>';
- track.innerHTML=rows.length?group(false)+group(true):'<div class="trusted-brands-empty">WKRÓTCE NOWI PARTNERZY</div>';
+ const rowClasses=["trusted-hex-row trusted-hex-row-1","trusted-hex-row trusted-hex-row-2","trusted-hex-row trusted-hex-row-3"];
+ const groups=[];
+ for(let start=0;start<rows.length;start+=5){
+  const rowIndex=Math.floor(start/5);
+  groups.push('<div class="'+rowClasses[Math.min(rowIndex,2)]+'">'+rows.slice(start,start+5).map((p,i)=>makeTile(p,start+i)).join("")+'</div>');
+ }
+ track.innerHTML=rows.length?'<div class="trusted-hex-grid">'+groups.join("")+'</div>':'<div class="trusted-brands-empty">WKRÓTCE DOŁĄCZĄ NOWI PARTNERZY</div>';
 }
 async function loadTrustedPartnerTiles(){
  renderTrustedPartnerTiles(TRUSTED_PARTNERS_DEFAULTS);
  try{
-  const response=await fetch(TRUSTED_PARTNERS_SUPABASE_URL+'/rest/v1/trusted_partners?select=id,name,website_url,logo_path,enabled,sort_order&enabled=eq.true&order=sort_order.asc',{
+  const response=await fetch(TRUSTED_PARTNERS_SUPABASE_URL+'/rest/v1/trusted_partners?select=id,name,website_url,logo_path,logo_scale,enabled,sort_order&enabled=eq.true&order=sort_order.asc',{
    headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,'Accept-Profile':'fsm'},
    cache:'no-store'
   });
