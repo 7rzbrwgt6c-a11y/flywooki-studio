@@ -1541,7 +1541,7 @@ async function syncCatalogToCloud(ctx){
   }else{
    if(!p.unitWeight&&rp.unit_weight){p.unitWeight=Number(rp.unit_weight);changed=true;}
    if(!p.lowThreshold&&rp.low_threshold){p.lowThreshold=Number(rp.low_threshold);changed=true;}
-   if(!p.cnId&&rp.cn_code){p.cnId=rp.cn_code;changed=true;}if(!p.itemType&&rp.item_type){p.itemType=rp.item_type;changed=true;}if(labelsCloudEnabled){p.storefrontBestseller=!!rp.storefront_bestseller;p.storefrontNew=!!rp.storefront_new;p.storefrontPromotion=!!rp.storefront_promotion;}
+   if(!p.cnId&&rp.cn_code){p.cnId=rp.cn_code;changed=true;}if(!p.itemType&&rp.item_type){p.itemType=rp.item_type;changed=true;}if(labelsCloudEnabled){const bestseller=!!rp.storefront_bestseller,isNew=!!rp.storefront_new,promotion=!!rp.storefront_promotion;if(p.storefrontBestseller!==bestseller||p.storefrontNew!==isNew||p.storefrontPromotion!==promotion)changed=true;p.storefrontBestseller=bestseller;p.storefrontNew=isNew;p.storefrontPromotion=promotion;}
   }
  }
  if(changed)localStorage.setItem(KEY,JSON.stringify(data));
