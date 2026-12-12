@@ -55,10 +55,24 @@ function renderProducts(){
   (!state.filamentType||(p.name+" "+p.meta).toLocaleLowerCase("pl").includes(state.filamentType.toLocaleLowerCase("pl")))&&
   productMatchesFilter(p)
  );
+ const grid=$("productGrid");
  const primary=list.map(p=>productCard(p,false)).join("");
- const duplicate=list.map(p=>productCard(p,true)).join("");
- $("productGrid").innerHTML=primary+duplicate;
- $("productGrid").scrollLeft=0;
+ grid.innerHTML=primary;
+ grid.scrollLeft=0;
+ if(list.length){
+  const first=grid.querySelector(".product-card");
+  const width=first?first.getBoundingClientRect().width:260;
+  const styles=window.getComputedStyle(grid);
+  const gap=parseFloat(styles.columnGap)||16;
+  const cycleWidth=list.length*(width+gap);
+  const copies=Math.max(2,Math.ceil((grid.clientWidth+cycleWidth)/cycleWidth)+1);
+  let allCards="";
+  for(let i=0;i<copies;i++)allCards+=list.map(p=>productCard(p,i>0)).join("");
+  grid.innerHTML=allCards;
+  grid.dataset.loopWidth=String(cycleWidth);
+ }else{
+  grid.dataset.loopWidth="0";
+ }
  $("emptyState").hidden=list.length>0;
  $("emptyState").textContent=list.length?"":"Brak produktów w wybranej kategorii i filtrze.";
  updateSelections();
@@ -139,9 +153,9 @@ const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motio
 function pauseAutoplay(ms=2200){pauseUntil=Date.now()+ms}
 function autoplayFrameLoop(timestamp){
  const delta=lastFrameTime?Math.min(timestamp-lastFrameTime,48):16;
- const loopWidth=productGrid.scrollWidth/2;
+ const loopWidth=Number(productGrid.dataset.loopWidth||0);
  const paused=document.hidden||hoverPaused||focusPaused||touchPaused||Date.now()<pauseUntil||reducedMotion;
- if(!paused&&loopWidth>productGrid.clientWidth+8){
+ if(!paused&&loopWidth>0&&productGrid.scrollWidth>productGrid.clientWidth+8){
   productGrid.scrollLeft+=delta*0.024;
   if(productGrid.scrollLeft>=loopWidth)productGrid.scrollLeft-=loopWidth;
  }
