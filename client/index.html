@@ -12,8 +12,8 @@
 <body>
 <header class="store-header">
   <div class="topbar">
-    <button class="mobile-menu" type="button" aria-label="Otwórz menu">☰</button>
-    <a class="brand" href="#top"><img src="../logo-flywooki.png" alt="FLYWOOKI STUDIO"><span>FSM CLIENT <i>|</i> SKLEP 3D</span></a>
+    
+    <a class="brand" href="#top" aria-label="FLYWOOKI STUDIO — strona główna"><img src="../logo-flywooki.png" alt="FLYWOOKI STUDIO"></a>
     <label class="searchbox"><input id="searchInput" type="search" placeholder="Szukaj produktów, filamentów, części, wydruków..." aria-label="Szukaj produktów"><span>⌕</span></label>
     <div class="quick-actions">
       <a href="#konto"><b>♙</b><span>Konto</span></a>
@@ -21,40 +21,9 @@
       <button id="openCart" type="button" aria-label="Otwórz koszyk"><b>🛒</b><span>Koszyk</span><em class="cart-count" id="cartCount">0</em></button>
     </div>
   </div>
-  <nav class="category-nav" aria-label="Kategorie sklepu">
-    <a class="active" href="#top"><b>⌂</b> Strona główna</a>
-    <a href="#kategorie"><b>▤</b> FILAMENTY</a>
-    <a href="#kategorie"><b>▣</b> ZAMÓW WYDRUK</a>
-    <a href="#kategorie"><b>◇</b> BRELOKI</a>
-    <a href="#kategorie"><b>◆</b> FIGURKI</a>
-    <a href="#sklep"><b>◇</b> Promocje</a>
-  </nav>
-</header>
+/header>
 <main id="top">
-  <section class="hero-banner">
-    <div class="hero-tech-grid"></div>
-    <div class="hero-copy">
-      <p class="hero-kicker"><span></span> Wszystko do</p>
-      <h1>DRUKU <strong>3D</strong></h1>
-      <p class="hero-sub">Filamenty <i>•</i> Zamów wydruk <i>•</i> Breloki <i>•</i> Figurki</p>
-      <a class="hero-cta" href="#sklep">Zobacz ofertę <b>→</b></a>
-      <div class="hero-dots"><span class="on"></span><span></span><span></span><span></span></div>
-    </div>
-    <a class="hero-overlay-link" href="#sklep" aria-label="Zobacz ofertę"></a>
-    <div class="hero-scene" aria-hidden="true">
-      <div class="pegboard"></div>
-      <div class="tool tool-one"></div><div class="tool tool-two"></div>
-      <div class="filament-roll roll-orange"><i></i></div><div class="filament-roll roll-black"><i></i></div><div class="filament-roll roll-white"><i></i></div>
-      <div class="printer">
-        <div class="printer-rail rail-x"></div><div class="printer-rail rail-z"></div>
-        <div class="printer-cross"></div><div class="extruder"><span></span><i></i></div>
-        <div class="printer-bed"></div><div class="printed-model"></div>
-        <div class="printer-foot"></div>
-      </div>
-    </div>
-    <div class="hero-corner corner-left"></div><div class="hero-corner corner-right"></div>
-  </section>
-  <section class="benefit-bar">
+  <section class="hero-banner" role="img" aria-label="Pracownia druku 3D FLYWOOKI STUDIO — drukarka, filamenty i wydruki"></section>  <section class="benefit-bar">
     <div><b class="benefit-icon">⇢</b><p><strong>Szybka wysyłka</strong><span>1–2 dni robocze</span></p></div>
     <div><b class="benefit-icon">⬡</b><p><strong>Bezpieczne zakupy</strong><span>Szyfrowane płatności</span></p></div>
     <div><b class="benefit-icon">◇</b><p><strong>Szeroki asortyment</strong><span>Sprawdzone produkty</span></p></div>
@@ -62,11 +31,13 @@
   </section>
   <section class="categories-section" id="kategorie">
     <div class="section-bar"><h2><i></i>Kategorie</h2><a href="#kategorie">Zobacz wszystkie kategorie <b>→</b></a></div>
-    <div class="category-cards category-cards-four">
-      <button class="category-card cat-filament" data-category="filament"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>▤</b> FILAMENTY</span><em></em></button>
-      <button class="category-card cat-custom-print" data-category="product"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>▣</b> ZAMÓW WYDRUK</span><em></em></button>
-      <button class="category-card cat-keychains" data-category="product"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>◇</b> BRELOKI</span><em></em></button>
-      <button class="category-card cat-figures" data-category="product"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>◆</b> FIGURKI</span><em></em></button>
+    <div class="category-cards category-cards-six">
+      <button class="category-card cat-filament" data-category="filament" data-category-key="filaments" type="button"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>▤</b> FILAMENTY</span><em></em></button>
+      <button class="category-card cat-custom-print" data-category="custom-print" data-category-key="custom-print" type="button"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>▣</b> ZAMÓW WYDRUK</span><em></em></button>
+      <button class="category-card cat-keychains" data-category="keychains" data-category-key="keychains" type="button"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>◇</b> BRELOKI</span><em></em></button>
+      <button class="category-card cat-figures" data-category="figures" data-category-key="figures" type="button"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>◆</b> FIGURKI</span><em></em></button>
+      <button class="category-card cat-promotions" data-category="all" data-filter="promotion" data-category-key="promotions" type="button"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>％</b> PROMOCJE</span><em></em></button>
+      <button class="category-card cat-mystery" data-category="mystery" data-category-key="mystery" type="button"><span class="category-art" aria-hidden="true"></span><span class="category-label"><b>✧</b> MYSTERY BOX</span><em></em></button>
     </div>
   </section>
 
@@ -91,9 +62,9 @@
     <div class="section-bar featured-heading">
       <h2><i></i>Polecane produkty</h2>
       <div class="product-tabs">
-        <button class="selected" data-category="all">☆ Bestsellery</button>
-        <button data-category="all">◉ Nowości</button>
-        <button data-category="all">％ Promocje</button>
+        <button class="selected" data-filter="bestseller" aria-pressed="true">☆ Bestsellery</button>
+        <button data-filter="new" aria-pressed="false">◉ Nowości</button>
+        <button data-filter="promotion" aria-pressed="false">％ Promocje</button>
       </div>
       <a class="all-products" href="#sklep">Zobacz wszystkie <b>→</b></a>
     </div>
