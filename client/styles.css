@@ -589,3 +589,17 @@ html{scroll-padding-top:96px}
 }
 
 /* Rebuild combined GitHub Pages deployment with latest FSM ADMIN from main. */
+
+
+/* FLYWOOKI STUDIO — compact trusted partner logo tiles */
+.trusted-brands-slot{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;overflow:hidden}
+.trusted-brands-caption{color:#ffad24;font-size:8px;font-weight:900;letter-spacing:1.55px;line-height:1;text-align:left;white-space:nowrap}
+.trusted-brands-window{width:100%;min-width:0;overflow:hidden;position:relative}
+.trusted-brands-track{display:flex;width:max-content;align-items:center;animation:trustedBrandsMarquee 58s linear infinite;will-change:transform}
+.trusted-brands-slot:hover .trusted-brands-track{animation-play-state:paused}
+.trusted-brands-group{display:flex;flex:none;align-items:center;gap:7px;padding-right:7px}
+.trusted-brand-tile{flex:0 0 74px;width:74px;height:40px;display:block;border:1px solid #48565e;border-radius:6px;background-color:#f4f6f7;background-image:url("./assets/trusted-brands-sprite.webp");background-repeat:no-repeat;background-size:500% 300%;background-position:var(--brand-x,0%) var(--brand-y,0%);box-shadow:inset 0 1px 0 #fff,0 2px 6px #0005}
+@keyframes trustedBrandsMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:899px){.trusted-brands-slot{grid-column:1/-1;min-height:54px}.trusted-brands-window{max-width:100%}}
+@media(max-width:560px){.trusted-brands-slot{gap:7px}.trusted-brand-tile{flex-basis:82px;width:82px;height:44px}}
+@media(prefers-reduced-motion:reduce){.trusted-brands-window{overflow-x:auto}.trusted-brands-track{animation:none;will-change:auto}.trusted-brands-group[aria-hidden="true"]{display:none}}
