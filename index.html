@@ -850,8 +850,8 @@ function render(){nav();document.getElementById('app').innerHTML=({dashboard,inv
 function trustedPartnerTileStyle(p){return 'background-position:'+(p.x||'0%')+' '+(p.y||'0%')}
 const TRUSTED_PARTNER_SUPABASE_URL='https://cgjmsdoeiohzefucxrev.supabase.co';
 const TRUSTED_PARTNER_MAX_BYTES=2*1024*1024;
-const TRUSTED_PARTNER_MAX_WIDTH=1200;
-const TRUSTED_PARTNER_MAX_HEIGHT=800;
+const TRUSTED_PARTNER_MAX_WIDTH=2500;
+const TRUSTED_PARTNER_MAX_HEIGHT=2500;
 function trustedPartnerPublicLogoUrl(path){
  if(!path)return '';
  return TRUSTED_PARTNER_SUPABASE_URL+'/storage/v1/object/public/fsm-partner-logos/'+String(path).split('/').map(encodeURIComponent).join('/');
@@ -872,7 +872,7 @@ function partners(){
    '<button type="button" class="partner-admin-tile" data-partner-edit="'+esc(p.id)+'">'+trustedPartnerArt(p)+'<span class="partner-admin-copy"><b>'+esc(p.name)+'</b><small>'+(p.website_url?esc(p.website_url):'BRAK ADRESU WWW')+'</small><em>'+(p.enabled===false?'UKRYTY':'AKTYWNY')+'</em></span></button>'+
    '<div class="partner-admin-actions"><button type="button" data-partner-toggle="'+esc(p.id)+'">'+(p.enabled===false?'POKAŻ W SKLEPIE':'UKRYJ W SKLEPIE')+'</button><button type="button" class="danger" data-partner-delete="'+esc(p.id)+'">USUŃ</button></div>'+
   '</article>').join(''):'<p class="small">Brak partnerów. Użyj przycisku „DODAJ PARTNERA”, aby utworzyć pierwszy kafelek.</p>')+'</div>'+
-  '<p class="small partners-help">Logo: PNG / JPG / WebP, maksymalnie 1200 × 800 px i 2 MB. Dopasowanie zachowuje proporcje. Skalę ustawisz suwakiem w formularzu. Ukrycie nie usuwa danych; trwałe usunięcie wymaga potwierdzenia.</p>'+
+  '<p class="small partners-help">Logo: PNG / JPG / WebP, maksymalnie 2500 × 2500 px (bez minimalnego wymiaru) i 2 MB. Dopasowanie zachowuje proporcje. Skalę ustawisz suwakiem w formularzu. Ukrycie nie usuwa danych; trwałe usunięcie wymaga potwierdzenia.</p>'+
  '</section>';
 }
 async function loadTrustedPartnersFromCloud(){
@@ -913,7 +913,7 @@ async function validatePartnerLogoFile(file){
    image.src=objectUrl;
   });
   if(dimensions.width>TRUSTED_PARTNER_MAX_WIDTH||dimensions.height>TRUSTED_PARTNER_MAX_HEIGHT){
-   throw new Error('Maksymalne wymiary logo to 1200 × 800 px. Wgrany plik ma '+dimensions.width+' × '+dimensions.height+' px.');
+   throw new Error('Maksymalne wymiary logo to 2500 × 2500 px. Nie ma minimalnego wymiaru — możesz wgrać również bardzo mały obraz. Wgrany plik ma '+dimensions.width+' × '+dimensions.height+' px.');
   }
   return dimensions;
  }finally{URL.revokeObjectURL(objectUrl)}
@@ -985,7 +985,7 @@ function partnerForm(id){
   '<div class="partner-form-grid">'+
    '<div class="full"><label>Nazwa partnera *</label><input name="partnerName" type="text" maxlength="80" required placeholder="Nazwa marki / firmy" value="'+esc(p?.name||'')+'"></div>'+
    '<div class="full"><label>Adres strony WWW</label><input name="websiteUrl" type="url" inputmode="url" placeholder="https://przyklad.pl" value="'+esc(p?.website_url||'')+'" autocomplete="url"></div>'+
-   '<div class="full"><label>Logotyp '+(!p?'*':'')+'</label><input name="logoFile" id="partnerLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" '+(!p?'required':'')+'><p class="small">PNG / JPG / WebP · maks. 1200 × 800 px · maks. 2 MB. Logo zachowa proporcje i nie zostanie przycięte.</p></div>'+
+   '<div class="full"><label>Logotyp '+(!p?'*':'')+'</label><input name="logoFile" id="partnerLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" '+(!p?'required':'')+'><p class="small">PNG / JPG / WebP · maks. 2500 × 2500 px · bez minimalnego wymiaru · maks. 2 MB. Logo zachowa proporcje i nie zostanie przycięte.</p></div>'+
    '<div class="full partner-logo-scale-field"><label for="partnerLogoScale">Wielkość logotypu w sześciokącie</label><div class="partner-logo-scale-line"><input id="partnerLogoScale" name="logoScale" type="range" min="65" max="130" step="1" value="'+(Math.min(130,Math.max(65,Number(p?.logo_scale)||100)))+'"><output id="partnerLogoScaleValue">'+(Math.min(130,Math.max(65,Number(p?.logo_scale)||100)))+'%</output></div><p class="small">Reguluje wyłącznie rozmiar grafiki. Ramka i szkło pozostają bez zmian.</p></div>'+
    '<div><label>Kolejność wyświetlania</label><input name="sortOrder" type="number" min="1" step="1" value="'+(Number(p?.sort_order)||nextOrder)+'"></div>'+
    '<div class="partner-enabled-field"><label><input name="enabled" type="checkbox" '+(p?.enabled===false?'':'checked')+'> Widoczny w FSM CLIENT</label></div>'+
