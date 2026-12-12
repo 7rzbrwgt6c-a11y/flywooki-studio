@@ -283,3 +283,38 @@
  .filament-types-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .filament-types-grid .filament-type-card{border-radius:10px;aspect-ratio:100 / 80.6}
 }
+
+
+/* FSM CLIENT — refreshed hero banner and five dedicated category artworks */
+.hero-banner{
+  background:#080d11 url("./assets/storefront-hero.webp") center center / 100% 100% no-repeat !important;
+  overflow:hidden;
+}
+.hero-banner:before,.hero-banner:after{display:none!important;content:none!important}
+.hero-copy,.hero-scene,.hero-tech-grid,.hero-corner,.hero-overlay-link{display:none!important}
+.hero-banner{height:clamp(245px,17.1vw,360px)!important;padding:0!important}
+.category-card{overflow:hidden;background:#0a0f13!important;border:1px solid #465159!important}
+.category-card:before,.category-card>em{display:none!important}
+.category-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:block!important;background-repeat:no-repeat!important;background-position:center!important;
+  background-size:cover!important;filter:none!important;
+}
+.category-card:nth-child(1) .category-art{background-image:url("./assets/category-filaments.webp")!important}
+.category-card:nth-child(2) .category-art{background-image:url("./assets/category-parts-accessories.webp")!important}
+.category-card:nth-child(3) .category-art{background-image:url("./assets/category-electronics.webp")!important}
+.category-card:nth-child(4) .category-art{background-image:url("./assets/category-printed-products.webp")!important}
+.category-card:nth-child(5) .category-art{background-image:url("./assets/category-printers-kits.webp")!important}
+.category-art>*{display:none!important}
+.category-card .category-label{display:none!important}
+.category-card:hover .category-art{filter:brightness(1.12)!important}
+@media(max-width:899px){
+ .hero-banner{height:clamp(180px,30vw,260px)!important;background-size:cover!important;background-position:center!important}
+ .category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .category-card:last-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .hero-banner{height:clamp(150px,48vw,205px)!important;background-position:55% center!important}
+ .category-cards{gap:10px}
+ .category-card{min-height:120px}
+}
