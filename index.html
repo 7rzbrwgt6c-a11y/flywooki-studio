@@ -592,7 +592,33 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 .partner-enabled-field label{display:flex;align-items:center;gap:8px;color:#dbe3e7;font-size:11px;font-weight:800}
 .partner-enabled-field input{accent-color:#ff941d}
 @media(max-width:600px){.partner-form-grid{grid-template-columns:1fr}.partner-form-grid .full{grid-column:auto}.partner-add-button{padding:9px!important;font-size:9px!important}.partner-form-preview{align-items:flex-start}}
-</style></head>
+</style>
+<style id="fsm-trusted-partners-glass-hex">
+/* FSM ADMIN — partner management cards and true logo contain preview */
+.partner-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.partner-admin-card{min-width:0;border:1px solid #33414a;border-radius:12px;padding:10px;background:linear-gradient(150deg,#141d23,#090e12);display:grid;gap:10px}
+.partner-admin-tile{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent!important;color:#eef3f6!important;border:0!important;padding:0!important;min-width:0}
+.partner-admin-tile:hover{transform:none;box-shadow:none}
+.partner-admin-art{width:104px;height:94px;flex:0 0 104px;display:grid;place-items:center;position:relative;overflow:hidden;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);background:linear-gradient(145deg,#d9e8ef,#50616a 10%,#10171d 30%,#05080b 80%,#e8881c);filter:drop-shadow(0 0 4px #ff8a1825)}
+.partner-admin-art::before{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);background:radial-gradient(ellipse at 42% 18%,#34434d 0%,#111920 50%,#06090c 100%);box-shadow:inset 0 0 18px #fff2}
+.partner-admin-art img{position:relative;z-index:1;display:block;width:74%;height:62%;object-fit:contain;object-position:center;transform:scale(var(--logo-scale,1))}
+.partner-admin-art-uploaded{background:none!important}
+.partner-admin-copy{display:grid;gap:5px;min-width:0}.partner-admin-copy b{font-size:14px}.partner-admin-copy small{color:#8f9ea8;overflow-wrap:anywhere}.partner-admin-copy em{font-size:10px;color:#ffad28;font-style:normal;font-weight:800;letter-spacing:.8px}
+.partner-admin-actions{display:flex;gap:8px;justify-content:flex-end}
+.partner-admin-actions button{background:#1b2730!important;border:1px solid #45535d!important;color:#eaf0f3!important;border-radius:7px;padding:8px 11px;font-size:10px;font-weight:800}
+.partner-admin-actions button.danger{color:#ff7373!important;border-color:#833d3d!important}
+.partner-admin-card.is-disabled{opacity:.68}
+.partner-admin-card.is-disabled .partner-admin-copy em{color:#9aa3a8}
+.partner-form-logo-preview{width:142px;height:126px;display:grid;place-items:center;background:#10171d;border-radius:12px}
+.partner-form-logo-preview .partner-admin-art{width:122px;height:110px;flex:none}
+.partner-logo-preview-image{width:74%;height:62%;object-fit:contain;object-position:center;transform:scale(var(--logo-scale,1));position:relative;z-index:1}
+.partner-logo-scale-field{grid-column:1/-1}
+.partner-logo-scale-line{display:flex;align-items:center;gap:12px}
+.partner-logo-scale-line input{flex:1;accent-color:#ff941d}
+.partner-logo-scale-line output{min-width:48px;color:#ffb13b;font-weight:900;text-align:right}
+@media(max-width:600px){.partner-admin-grid{grid-template-columns:1fr}.partner-admin-actions button{flex:1}.partner-form-logo-preview{width:120px}}
+</style>
+</head>
 <body class="fui-mode">
 <div id="fsmLoginGate" class="fsm-login-gate" role="main" aria-label="Logowanie do Flywooki Studio">
   <section class="fsm-login-card">
@@ -745,7 +771,7 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 <script>
 (()=>{
 const KEY='flywooki-studio-v04',OLD='flywooki-studio-v02',LEGACY='filamentstock-v01',DEVICE_KEY='fsm-device-id';
-const DEFAULT_TRUSTED_PARTNERS=[{"id":"pink-dog","name":"PINK DOG","sort_order":1,"x":"0%","y":"0%"},{"id":"gold-you","name":"GOLD YOU","sort_order":2,"x":"25%","y":"0%"},{"id":"trzcinica-team","name":"TRZCINICA TEAM","sort_order":3,"x":"50%","y":"0%"},{"id":"yuma-team","name":"YUMA TEAM","sort_order":4,"x":"75%","y":"0%"},{"id":"adm-chorzow","name":"ADM CHORZÓW","sort_order":5,"x":"100%","y":"0%"},{"id":"aleksandra-photography","name":"ALEKSANDRA PHOTOGRAPHY","sort_order":6,"x":"0%","y":"50%"},{"id":"migdalszyk-racing-team","name":"MIGDALSZYK RACING TEAM","sort_order":7,"x":"25%","y":"50%"},{"id":"dmuchance-leszno","name":"DMUCHAŃCE LESZNO","sort_order":8,"x":"50%","y":"50%"},{"id":"extreme-sports-association","name":"STOWARZYSZENIE SPORTÓW EXTREMALNYCH","sort_order":9,"x":"75%","y":"50%"},{"id":"auto-serwis-gucio","name":"AUTO SERWIS GUCIO","sort_order":10,"x":"100%","y":"50%"},{"id":"kenny-customs","name":"KENNY CUSTOMS","sort_order":11,"x":"0%","y":"100%"},{"id":"sky-kriss-service","name":"SKY KRISS SERVICE","sort_order":12,"x":"25%","y":"100%"},{"id":"mencel-racing","name":"MENCEL RACING","sort_order":13,"x":"50%","y":"100%"},{"id":"mx-zaborowo","name":"MX ZABOROWO","sort_order":14,"x":"75%","y":"100%"},{"id":"nell-studio","name":"NELL STUDIO","sort_order":15,"x":"100%","y":"100%"}];
+const DEFAULT_TRUSTED_PARTNERS=[{"id":"pink-dog","name":"PINK DOG","sort_order":1,"logo_asset":"./client/assets/partners/pink-dog.webp","logo_scale":100},{"id":"gold-you","name":"GOLD YOU","sort_order":2,"logo_asset":"./client/assets/partners/gold-you.webp","logo_scale":100},{"id":"trzcinica-team","name":"TRZCINICA TEAM","sort_order":3,"logo_asset":"./client/assets/partners/trzcinica-team.webp","logo_scale":100},{"id":"yuma-team","name":"YUMA TEAM","sort_order":4,"logo_asset":"./client/assets/partners/yuma-team.webp","logo_scale":100},{"id":"adm-chorzow","name":"ADM CHORZÓW","sort_order":5,"logo_asset":"./client/assets/partners/adm-chorzow.webp","logo_scale":100},{"id":"aleksandra-photography","name":"ALEKSANDRA PHOTOGRAPHY","sort_order":6,"logo_asset":"./client/assets/partners/aleksandra-photography.webp","logo_scale":100},{"id":"migdalszyk-racing-team","name":"MIGDALCZYK RACING TEAM","sort_order":7,"logo_asset":"./client/assets/partners/migdalszyk-racing-team.webp","logo_scale":100},{"id":"dmuchance-leszno","name":"DMUCHAŃCE LESZNO","sort_order":8,"logo_asset":"./client/assets/partners/dmuchance-leszno.webp","logo_scale":100},{"id":"extreme-sports-association","name":"STOWARZYSZENIE SPORTÓW EXTREMALNYCH","sort_order":9,"logo_asset":"./client/assets/partners/extreme-sports-association.webp","logo_scale":100},{"id":"auto-serwis-gucio","name":"AUTO SERWIS GUCIO","sort_order":10,"logo_asset":"./client/assets/partners/auto-serwis-gucio.webp","logo_scale":100},{"id":"kenny-customs","name":"KENNY CUSTOMS","sort_order":11,"logo_asset":"./client/assets/partners/kenny-customs.webp","logo_scale":100},{"id":"sky-kriss-service","name":"SKY KRISS SERVICE","sort_order":12,"logo_asset":"./client/assets/partners/sky-kriss-service.webp","logo_scale":100},{"id":"mencel-racing","name":"MENCEL RACING","sort_order":13,"logo_asset":"./client/assets/partners/mencel-racing.webp","logo_scale":100},{"id":"mx-zaborowo","name":"MX ZABOROWO","sort_order":14,"logo_asset":"./client/assets/partners/mx-zaborowo.webp","logo_scale":100},{"id":"nell-studio","name":"NELL STUDIO","sort_order":15,"logo_asset":"./client/assets/partners/nell-studio.webp","logo_scale":100}];
 
 let deviceId=localStorage.getItem(DEVICE_KEY);if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,deviceId)}
 let data=load(),tab='dashboard',filter='',summaryPeriod='month',historyFilter='all';
@@ -831,23 +857,22 @@ function trustedPartnerPublicLogoUrl(path){
  return TRUSTED_PARTNER_SUPABASE_URL+'/storage/v1/object/public/fsm-partner-logos/'+String(path).split('/').map(encodeURIComponent).join('/');
 }
 function trustedPartnerArt(p){
- if(p.logo_path){
-  const url=trustedPartnerPublicLogoUrl(p.logo_path);
-  return '<span class="partner-admin-art partner-admin-art-uploaded" style="background-image:linear-gradient(145deg,rgba(255,255,255,.10),rgba(0,0,0,.20)),url(&quot;'+esc(url)+'&quot;);background-size:cover,contain;background-position:center;background-repeat:no-repeat" aria-hidden="true"></span>';
- }
- return '<span class="partner-admin-art" style="'+trustedPartnerTileStyle(p)+'" aria-hidden="true"></span>';
+ const url=p.logo_path?trustedPartnerPublicLogoUrl(p.logo_path):(p.logo_asset||'');
+ const scale=Math.min(1.3,Math.max(.65,(Number(p.logo_scale)||100)/100));
+ if(url)return '<span class="partner-admin-art partner-admin-art-hex" aria-hidden="true"><img src="'+esc(url)+'" alt="" style="--logo-scale:'+scale+'"></span>';
+ return '<span class="partner-admin-art partner-admin-art-hex" style="'+trustedPartnerTileStyle(p)+'" aria-hidden="true"></span>';
 }
 function partners(){
  const rows=(Array.isArray(data.trustedPartners)?data.trustedPartners:DEFAULT_TRUSTED_PARTNERS).slice().sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
  const online=cloudConnected();
  return '<section class="panel partners-page">'+
-  '<div class="fui-panel-head"><div><h2>PARTNERZY / ZAUFALI NAM</h2><p class="subtle">Dodawaj partnerów, wgrywaj ich oryginalne logotypy i zarządzaj kolejnością wyświetlania w FSM CLIENT.</p></div><button type="button" class="partner-add-button" id="addTrustedPartner">＋ DODAJ PARTNERA</button></div>'+
+  '<div class="fui-panel-head"><div><h2>PARTNERZY / ZAUFALI NAM</h2><p class="subtle">Dodawaj, edytuj, ukrywaj i usuwaj partnerów. Oryginalne logo dopasuje się do szklanego sześciokąta bez przycinania.</p></div><button type="button" class="partner-add-button" id="addTrustedPartner">＋ DODAJ PARTNERA</button></div>'+
   '<div class="partners-status '+(online?'connected':'')+'" id="partnersCloudStatus">'+(online?'POŁĄCZENIE SUPABASE AKTYWNE':'POŁĄCZ FSM Z SUPABASE, ABY DODAWAĆ I ZAPISYWAĆ PARTNERÓW')+'</div>'+
-  '<div class="partner-admin-grid">'+rows.map(p=>'<button type="button" class="partner-admin-tile '+(p.enabled===false?'is-disabled':'')+'" data-partner-edit="'+esc(p.id)+'">'+
-   trustedPartnerArt(p)+
-   '<b>'+esc(p.name)+'</b><small>'+(p.website_url?esc(p.website_url):'KLIKNIJ, ABY EDYTOWAĆ')+'</small><em>'+(p.enabled===false?'UKRYTY':'AKTYWNY')+'</em>'+
-  '</button>').join('')+'</div>'+
-  '<p class="small partners-help">Nowy partner otrzymuje własny kafelek w sekcji „Zaufali nam”. Możesz wgrać logo PNG, JPG lub WebP (maks. 1200 × 800 px i 2 MB), ustawić adres WWW, kolejność i widoczność. Oryginalny plik logo jest przechowywany w Supabase Storage.</p>'+
+  '<div class="partner-admin-grid">'+(rows.length?rows.map(p=>'<article class="partner-admin-card '+(p.enabled===false?'is-disabled':'')+'">'+
+   '<button type="button" class="partner-admin-tile" data-partner-edit="'+esc(p.id)+'">'+trustedPartnerArt(p)+'<span class="partner-admin-copy"><b>'+esc(p.name)+'</b><small>'+(p.website_url?esc(p.website_url):'BRAK ADRESU WWW')+'</small><em>'+(p.enabled===false?'UKRYTY':'AKTYWNY')+'</em></span></button>'+
+   '<div class="partner-admin-actions"><button type="button" data-partner-toggle="'+esc(p.id)+'">'+(p.enabled===false?'POKAŻ W SKLEPIE':'UKRYJ W SKLEPIE')+'</button><button type="button" class="danger" data-partner-delete="'+esc(p.id)+'">USUŃ</button></div>'+
+  '</article>').join(''):'<p class="small">Brak partnerów. Użyj przycisku „DODAJ PARTNERA”, aby utworzyć pierwszy kafelek.</p>')+'</div>'+
+  '<p class="small partners-help">Logo: PNG / JPG / WebP, maksymalnie 1200 × 800 px i 2 MB. Dopasowanie zachowuje proporcje. Skalę ustawisz suwakiem w formularzu. Ukrycie nie usuwa danych; trwałe usunięcie wymaga potwierdzenia.</p>'+
  '</section>';
 }
 async function loadTrustedPartnersFromCloud(){
@@ -856,12 +881,12 @@ async function loadTrustedPartnersFromCloud(){
  try{
   if(status)status.textContent='POBIERANIE PARTNERÓW Z SUPABASE…';
   const ctx=await cloudApiContext();
-  const remote=await ctx.getAll('trusted_partners?select=id,name,website_url,logo_path,enabled,sort_order&order=sort_order.asc','Odczyt partnerów');
-  const remoteById=new Map(remote.map(row=>[String(row.id),row]));
-  data.trustedPartners=[
-   ...DEFAULT_TRUSTED_PARTNERS.map(base=>{const row=remoteById.get(String(base.id))||{};return{...base,...row,name:row.name||base.name,website_url:row.website_url||null,logo_path:row.logo_path||null,sort_order:Number(row.sort_order??base.sort_order),enabled:row.enabled!==false}}),
-   ...remote.filter(row=>!DEFAULT_TRUSTED_PARTNERS.some(base=>String(base.id)===String(row.id))).map(row=>({...row,website_url:row.website_url||null,logo_path:row.logo_path||null,sort_order:Number(row.sort_order)||9999,enabled:row.enabled!==false}))
-  ].sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
+  const remote=await ctx.getAll('trusted_partners?select=id,name,website_url,logo_path,logo_scale,enabled,sort_order&order=sort_order.asc','Odczyt partnerów');
+  const baseById=new Map(DEFAULT_TRUSTED_PARTNERS.map(row=>[String(row.id),row]));
+  data.trustedPartners=remote.map(row=>{
+   const base=baseById.get(String(row.id))||{};
+   return {...base,...row,website_url:row.website_url||null,logo_path:row.logo_path||null,logo_scale:Math.min(130,Math.max(65,Number(row.logo_scale)||Number(base.logo_scale)||100)),sort_order:Number(row.sort_order)||Number(base.sort_order)||9999,enabled:row.enabled!==false};
+  }).sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
   localStorage.setItem(KEY,JSON.stringify(data));
   if(tab==='partners')render();
   return true;
@@ -913,6 +938,43 @@ async function deleteTrustedPartnerLogo(ctx,path){
  const body=await response.text();
  if(!response.ok)throw new Error('Usuwanie poprzedniego logotypu · HTTP '+response.status+' · '+body.slice(0,240));
 }
+async function patchTrustedPartner(id,patch){
+ if(!cloudConnected())throw new Error('Połącz FSM ADMIN z Supabase, aby zmienić partnera.');
+ const ctx=await cloudApiContext();
+ const response=await fetch(ctx.url+'/rest/v1/trusted_partners?id=eq.'+encodeURIComponent(id),{
+  method:'PATCH',
+  headers:{apikey:ctx.key,Authorization:'Bearer '+ctx.token,'Content-Type':'application/json','Accept-Profile':'fsm','Content-Profile':'fsm','Prefer':'return=minimal'},
+  body:JSON.stringify({...patch,updated_at:new Date().toISOString()})
+ });
+ const body=await response.text();
+ if(!response.ok)throw new Error('Aktualizacja partnera · HTTP '+response.status+' · '+body.slice(0,260));
+}
+async function toggleTrustedPartner(id){
+ const p=data.trustedPartners.find(x=>String(x.id)===String(id));if(!p)return;
+ const next=p.enabled===false;
+ try{
+  await patchTrustedPartner(id,{enabled:next});
+  p.enabled=next;localStorage.setItem(KEY,JSON.stringify(data));render();
+ }catch(error){alert('Nie udało się zmienić widoczności partnera: '+(error?.message||String(error)))}
+}
+async function permanentlyDeleteTrustedPartner(id){
+ const p=data.trustedPartners.find(x=>String(x.id)===String(id));if(!p)return;
+ if(!confirm('Usunąć partnera „'+p.name+'” na stałe?\\n\\nRekord zostanie usunięty z Supabase, a przesłany logotyp ze Storage. Tej operacji nie można cofnąć.'))return;
+ if(!cloudConnected())return alert('Połącz FSM ADMIN z Supabase, aby usunąć partnera.');
+ try{
+  const ctx=await cloudApiContext();
+  const response=await fetch(ctx.url+'/rest/v1/trusted_partners?id=eq.'+encodeURIComponent(id),{
+   method:'DELETE',
+   headers:{apikey:ctx.key,Authorization:'Bearer '+ctx.token,'Accept-Profile':'fsm','Content-Profile':'fsm','Prefer':'return=minimal'}
+  });
+  const body=await response.text();
+  if(!response.ok)throw new Error('Usuwanie partnera · HTTP '+response.status+' · '+body.slice(0,260));
+  data.trustedPartners=data.trustedPartners.filter(x=>String(x.id)!==String(id));
+  localStorage.setItem(KEY,JSON.stringify(data));
+  render();
+  if(p.logo_path){try{await deleteTrustedPartnerLogo(ctx,p.logo_path)}catch(error){alert('Partner usunięty, ale nie udało się usunąć pliku logo: '+(error?.message||String(error)))}}
+ }catch(error){alert('Nie udało się usunąć partnera: '+(error?.message||String(error)))}
+}
 function partnerForm(id){
  const p=id?data.trustedPartners.find(x=>String(x.id)===String(id)):null;
  if(id&&!p)return;
@@ -923,7 +985,8 @@ function partnerForm(id){
   '<div class="partner-form-grid">'+
    '<div class="full"><label>Nazwa partnera *</label><input name="partnerName" type="text" maxlength="80" required placeholder="Nazwa marki / firmy" value="'+esc(p?.name||'')+'"></div>'+
    '<div class="full"><label>Adres strony WWW</label><input name="websiteUrl" type="url" inputmode="url" placeholder="https://przyklad.pl" value="'+esc(p?.website_url||'')+'" autocomplete="url"></div>'+
-   '<div class="full"><label>Logotyp '+(!p?'*':'')+'</label><input name="logoFile" id="partnerLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" '+(!p?'required':'')+'><p class="small">PNG / JPG / WebP · maksymalnie 1200 × 800 px · maksymalny rozmiar 2 MB. Obraz zostanie dopasowany w kafelku bez rozciągania.</p></div>'+
+   '<div class="full"><label>Logotyp '+(!p?'*':'')+'</label><input name="logoFile" id="partnerLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" '+(!p?'required':'')+'><p class="small">PNG / JPG / WebP · maks. 1200 × 800 px · maks. 2 MB. Logo zachowa proporcje i nie zostanie przycięte.</p></div>'+
+   '<div class="full partner-logo-scale-field"><label for="partnerLogoScale">Wielkość logotypu w sześciokącie</label><div class="partner-logo-scale-line"><input id="partnerLogoScale" name="logoScale" type="range" min="65" max="130" step="1" value="'+(Math.min(130,Math.max(65,Number(p?.logo_scale)||100)))+'"><output id="partnerLogoScaleValue">'+(Math.min(130,Math.max(65,Number(p?.logo_scale)||100)))+'%</output></div><p class="small">Reguluje wyłącznie rozmiar grafiki. Ramka i szkło pozostają bez zmian.</p></div>'+
    '<div><label>Kolejność wyświetlania</label><input name="sortOrder" type="number" min="1" step="1" value="'+(Number(p?.sort_order)||nextOrder)+'"></div>'+
    '<div class="partner-enabled-field"><label><input name="enabled" type="checkbox" '+(p?.enabled===false?'':'checked')+'> Widoczny w FSM CLIENT</label></div>'+
   '</div>'+
@@ -956,6 +1019,7 @@ function partnerForm(id){
    }
    const partnerRow={
     id:partnerId,name,website_url:websiteUrl,logo_path:logoPath,
+    logo_scale:Math.min(130,Math.max(65,Number(fd.get('logoScale'))||100)),
     sort_order:Math.max(1,Number(fd.get('sortOrder'))||nextOrder),
     enabled:fd.get('enabled')==='on',
     updated_at:new Date().toISOString()
@@ -981,8 +1045,17 @@ function partnerForm(id){
    await validatePartnerLogoFile(file);
    const preview=document.getElementById('partnerLogoPreview');
    const url=URL.createObjectURL(file);
-   preview.innerHTML='<img class="partner-logo-preview-image" src="'+url+'" alt="Podgląd nowego logotypu">';
+   const scale=Math.min(1.3,Math.max(.65,(Number(document.getElementById('partnerLogoScale')?.value)||100)/100));
+   preview.innerHTML='<span class="partner-admin-art partner-admin-art-hex"><img class="partner-logo-preview-image" src="'+url+'" alt="Podgląd nowego logotypu" style="--logo-scale:'+scale+'"></span>';
   }catch(error){fileInput.value='';alert(error.message||String(error))}
+ });
+ const scaleInput=document.getElementById('partnerLogoScale');
+ scaleInput?.addEventListener('input',()=>{
+  const value=Math.min(130,Math.max(65,Number(scaleInput.value)||100));
+  const output=document.getElementById('partnerLogoScaleValue');
+  if(output)output.textContent=value+'%';
+  const image=document.querySelector('#partnerLogoPreview img');
+  if(image)image.style.setProperty('--logo-scale',String(value/100));
  });
 }
 
@@ -1507,7 +1580,7 @@ function wireCatalogFilters(){
  catalogPanel?.addEventListener('pointerleave',()=>apply(catalogPinnedCategory));
  bar.addEventListener('focusout',event=>{if(!bar.contains(event.relatedTarget))apply(catalogPinnedCategory)});
 }
-function wire(){wireCatalogFilters();document.getElementById('addTrustedPartner')?.addEventListener('click',()=>partnerForm(null));document.querySelectorAll('[data-partner-edit]').forEach(b=>b.addEventListener('click',()=>partnerForm(b.dataset.partnerEdit)));document.querySelectorAll('[data-doc-preview]').forEach(b=>b.addEventListener('click',()=>openDocumentPreview(b.dataset.docPreview,b.dataset.docId)));document.querySelectorAll('[data-purchase-receipt]').forEach(b=>b.addEventListener('click',()=>{const doc=data.invoices.find(x=>String(x.id)===String(b.dataset.purchaseReceipt));if(doc)downloadPurchaseReceiptPdf(doc)}));document.querySelectorAll('[data-sales-doc-index]').forEach(b=>b.addEventListener('click',()=>openSalesDocument(b.dataset.salesDocIndex,b.dataset.salesDocDashboard==='1')));document.querySelectorAll('[data-limit-quarter]').forEach(row=>{const selectQuarter=()=>{salesLimitQuarter=Number(row.dataset.limitQuarter)||1;render()};row.addEventListener('click',selectQuarter);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectQuarter()}})});document.getElementById('salesLimitRegister')?.addEventListener('click',()=>document.getElementById('salesDocumentRegister')?.scrollIntoView({behavior:'smooth',block:'start'}));document.querySelectorAll('[data-summary-period]').forEach(b=>b.addEventListener('click',()=>{summaryPeriod=b.dataset.summaryPeriod;render()}));document.getElementById('syncCollapseBtn')&&(document.getElementById('syncCollapseBtn').onclick=()=>setSyncPanelCollapsed(true));document.getElementById('syncCompact')&&(document.getElementById('syncCompact').onclick=()=>setSyncPanelCollapsed(false));document.getElementById('syncAllBtn')&&(document.getElementById('syncAllBtn').onclick=()=>syncAllToCloud({automatic:false}));document.getElementById('syncDisconnect')&&(document.getElementById('syncDisconnect').onclick=disconnectCloud);document.getElementById('addProduct')?.addEventListener('click',()=>productForm());document.getElementById('addInvoice')?.addEventListener('click',()=>invoiceForm());document.getElementById('addExpense')?.addEventListener('click',()=>expenseForm());document.getElementById('addSale')?.addEventListener('click',()=>document.getElementById('salesDocMenu')?.classList.toggle('hide'));document.querySelectorAll('[data-sale-doc-type]').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.saleDocType;document.getElementById('salesDocMenu')?.classList.add('hide');salesDocumentForm(type)}));document.getElementById('goInvoices')?.addEventListener('click',()=>{tab='invoices';render()});document.getElementById('goSales')?.addEventListener('click',()=>{tab='sales';render()});let search=document.getElementById('search');if(search)search.oninput=e=>{filter=e.target.value;let pos=e.target.selectionStart;render();let n=document.getElementById('search');n.focus();n.setSelectionRange(pos,pos)};document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete));document.getElementById('addCategory')?.addEventListener('click',()=>{let c=document.getElementById('newCategory').value.trim();if(c&&!data.categories.includes(c)){data.categories.push(c);save()}else if(!c)alert('Wpisz nazwę kategorii.');});document.querySelectorAll('[data-category-image-input]').forEach(inp=>inp.onchange=()=>{let f=inp.files[0],c=inp.dataset.categoryImageInput;if(!f)return;if(f.size>1500000){alert('Miniaturka jest zbyt duża (limit 1,5 MB).');inp.value='';return}let r=new FileReader();r.onload=()=>{data.categoryImages[c]=r.result;save()};r.readAsDataURL(f)});document.querySelectorAll('[data-category-image-action]').forEach(b=>b.onclick=()=>{const c=b.dataset.category;if(b.dataset.categoryImageAction==='add'){const input=[...document.querySelectorAll('[data-category-image-input]')].find(x=>x.dataset.categoryImageInput===c);input?.click();}else{delete data.categoryImages[c];save();}});document.querySelectorAll('[data-history-filter]').forEach(b=>b.onclick=()=>{historyFilter=b.dataset.historyFilter;render()})}
+function wire(){wireCatalogFilters();document.getElementById('addTrustedPartner')?.addEventListener('click',()=>partnerForm(null));document.querySelectorAll('[data-partner-edit]').forEach(b=>b.addEventListener('click',()=>partnerForm(b.dataset.partnerEdit)));document.querySelectorAll('[data-partner-toggle]').forEach(b=>b.addEventListener('click',()=>toggleTrustedPartner(b.dataset.partnerToggle)));document.querySelectorAll('[data-partner-delete]').forEach(b=>b.addEventListener('click',()=>permanentlyDeleteTrustedPartner(b.dataset.partnerDelete)));document.querySelectorAll('[data-doc-preview]').forEach(b=>b.addEventListener('click',()=>openDocumentPreview(b.dataset.docPreview,b.dataset.docId)));document.querySelectorAll('[data-purchase-receipt]').forEach(b=>b.addEventListener('click',()=>{const doc=data.invoices.find(x=>String(x.id)===String(b.dataset.purchaseReceipt));if(doc)downloadPurchaseReceiptPdf(doc)}));document.querySelectorAll('[data-sales-doc-index]').forEach(b=>b.addEventListener('click',()=>openSalesDocument(b.dataset.salesDocIndex,b.dataset.salesDocDashboard==='1')));document.querySelectorAll('[data-limit-quarter]').forEach(row=>{const selectQuarter=()=>{salesLimitQuarter=Number(row.dataset.limitQuarter)||1;render()};row.addEventListener('click',selectQuarter);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectQuarter()}})});document.getElementById('salesLimitRegister')?.addEventListener('click',()=>document.getElementById('salesDocumentRegister')?.scrollIntoView({behavior:'smooth',block:'start'}));document.querySelectorAll('[data-summary-period]').forEach(b=>b.addEventListener('click',()=>{summaryPeriod=b.dataset.summaryPeriod;render()}));document.getElementById('syncCollapseBtn')&&(document.getElementById('syncCollapseBtn').onclick=()=>setSyncPanelCollapsed(true));document.getElementById('syncCompact')&&(document.getElementById('syncCompact').onclick=()=>setSyncPanelCollapsed(false));document.getElementById('syncAllBtn')&&(document.getElementById('syncAllBtn').onclick=()=>syncAllToCloud({automatic:false}));document.getElementById('syncDisconnect')&&(document.getElementById('syncDisconnect').onclick=disconnectCloud);document.getElementById('addProduct')?.addEventListener('click',()=>productForm());document.getElementById('addInvoice')?.addEventListener('click',()=>invoiceForm());document.getElementById('addExpense')?.addEventListener('click',()=>expenseForm());document.getElementById('addSale')?.addEventListener('click',()=>document.getElementById('salesDocMenu')?.classList.toggle('hide'));document.querySelectorAll('[data-sale-doc-type]').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.saleDocType;document.getElementById('salesDocMenu')?.classList.add('hide');salesDocumentForm(type)}));document.getElementById('goInvoices')?.addEventListener('click',()=>{tab='invoices';render()});document.getElementById('goSales')?.addEventListener('click',()=>{tab='sales';render()});let search=document.getElementById('search');if(search)search.oninput=e=>{filter=e.target.value;let pos=e.target.selectionStart;render();let n=document.getElementById('search');n.focus();n.setSelectionRange(pos,pos)};document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete));document.getElementById('addCategory')?.addEventListener('click',()=>{let c=document.getElementById('newCategory').value.trim();if(c&&!data.categories.includes(c)){data.categories.push(c);save()}else if(!c)alert('Wpisz nazwę kategorii.');});document.querySelectorAll('[data-category-image-input]').forEach(inp=>inp.onchange=()=>{let f=inp.files[0],c=inp.dataset.categoryImageInput;if(!f)return;if(f.size>1500000){alert('Miniaturka jest zbyt duża (limit 1,5 MB).');inp.value='';return}let r=new FileReader();r.onload=()=>{data.categoryImages[c]=r.result;save()};r.readAsDataURL(f)});document.querySelectorAll('[data-category-image-action]').forEach(b=>b.onclick=()=>{const c=b.dataset.category;if(b.dataset.categoryImageAction==='add'){const input=[...document.querySelectorAll('[data-category-image-input]')].find(x=>x.dataset.categoryImageInput===c);input?.click();}else{delete data.categoryImages[c];save();}});document.querySelectorAll('[data-history-filter]').forEach(b=>b.onclick=()=>{historyFilter=b.dataset.historyFilter;render()})}
 function exportData(){let blob=new Blob([JSON.stringify({version:5,app:'Flywooki Studio',exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flywooki-studio-backup-'+dateNow()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function deleteProduct(id){let p=data.products.find(q=>q.id===id);if(!p)return;if(p.stock>0)return alert('Nie można usunąć produktu ze stanem większym niż 0. Wystaw dokument RW lub sprzedaży, aby rozliczyć stan.');if((data.sales||[]).some(s=>String(s.productId)===String(p.id)))return alert('Nie można usunąć kartoteki występującej na dokumentach sprzedaży/RW.');if(!confirm(`Usunąć produkt „${p.name}” (${p.cnId})? Historia operacji pozostanie zachowana.`))return;addHistory('Usunięcie produktu',p,0,'Produkt usunięty z ewidencji; wcześniejsza historia pozostaje.');data.products=data.products.filter(q=>q.id!==id);save()}
