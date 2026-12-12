@@ -602,8 +602,6 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 .partner-admin-art{width:104px;height:94px;flex:0 0 104px;display:grid;place-items:center;position:relative;overflow:hidden;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);background:linear-gradient(145deg,#d9e8ef,#50616a 10%,#10171d 30%,#05080b 80%,#e8881c);filter:drop-shadow(0 0 4px #ff8a1825)}
 .partner-admin-art::before{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);background:radial-gradient(ellipse at 42% 18%,#34434d 0%,#111920 50%,#06090c 100%);box-shadow:inset 0 0 18px #fff2}
 .partner-admin-art img{position:relative;z-index:1;display:block;width:74%;height:62%;object-fit:contain;object-position:center;transform:scale(var(--logo-scale,1))}
-.partner-admin-art-static{background-image:url("./client/assets/trusted-partners-logo-sprite.webp");background-repeat:no-repeat;background-size:500% 300%;background-position:var(--brand-x,0%) var(--brand-y,0%);transform:scale(var(--logo-scale,1))}
-.partner-admin-art-static::before{opacity:0}
 .partner-admin-art-uploaded{background:none!important}
 .partner-admin-copy{display:grid;gap:5px;min-width:0}.partner-admin-copy b{font-size:14px}.partner-admin-copy small{color:#8f9ea8;overflow-wrap:anywhere}.partner-admin-copy em{font-size:10px;color:#ffad28;font-style:normal;font-weight:800;letter-spacing:.8px}
 .partner-admin-actions{display:flex;gap:8px;justify-content:flex-end}
@@ -612,7 +610,7 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 .partner-admin-card.is-disabled{opacity:.68}
 .partner-admin-card.is-disabled .partner-admin-copy em{color:#9aa3a8}
 .partner-form-logo-preview{width:142px;height:126px;display:grid;place-items:center;background:#10171d;border-radius:12px}
-.partner-form-logo-preview .partner-admin-art{width:122px;height:110px;flex:none}.partner-form-logo-preview .partner-admin-art-static{background-size:500% 300%}
+.partner-form-logo-preview .partner-admin-art{width:122px;height:110px;flex:none}
 .partner-logo-preview-image{width:74%;height:62%;object-fit:contain;object-position:center;transform:scale(var(--logo-scale,1));position:relative;z-index:1}
 .partner-logo-scale-field{grid-column:1/-1}
 .partner-logo-scale-line{display:flex;align-items:center;gap:12px}
@@ -773,7 +771,7 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 <script>
 (()=>{
 const KEY='flywooki-studio-v04',OLD='flywooki-studio-v02',LEGACY='filamentstock-v01',DEVICE_KEY='fsm-device-id';
-const DEFAULT_TRUSTED_PARTNERS=[{"id":"pink-dog","name":"PINK DOG","sort_order":1,"x":"0%","y":"0%","logo_scale":100},{"id":"gold-you","name":"GOLD YOU","sort_order":2,"x":"25%","y":"0%","logo_scale":100},{"id":"trzcinica-team","name":"TRZCINICA TEAM","sort_order":3,"x":"50%","y":"0%","logo_scale":100},{"id":"yuma-team","name":"YUMA TEAM","sort_order":4,"x":"75%","y":"0%","logo_scale":100},{"id":"adm-chorzow","name":"ADM CHORZÓW","sort_order":5,"x":"100%","y":"0%","logo_scale":100},{"id":"aleksandra-photography","name":"ALEKSANDRA PHOTOGRAPHY","sort_order":6,"x":"0%","y":"50%","logo_scale":100},{"id":"migdalszyk-racing-team","name":"MIGDALCZYK RACING TEAM","sort_order":7,"x":"25%","y":"50%","logo_scale":100},{"id":"dmuchance-leszno","name":"DMUCHAŃCE LESZNO","sort_order":8,"x":"50%","y":"50%","logo_scale":100},{"id":"extreme-sports-association","name":"STOWARZYSZENIE SPORTÓW EXTREMALNYCH","sort_order":9,"x":"75%","y":"50%","logo_scale":100},{"id":"auto-serwis-gucio","name":"AUTO SERWIS GUCIO","sort_order":10,"x":"100%","y":"50%","logo_scale":100},{"id":"kenny-customs","name":"KENNY CUSTOMS","sort_order":11,"x":"0%","y":"100%","logo_scale":100},{"id":"sky-kriss-service","name":"SKY KRISS SERVICE","sort_order":12,"x":"25%","y":"100%","logo_scale":100},{"id":"mencel-racing","name":"MENCEL RACING","sort_order":13,"x":"50%","y":"100%","logo_scale":100},{"id":"mx-zaborowo","name":"MX ZABOROWO","sort_order":14,"x":"75%","y":"100%","logo_scale":100},{"id":"nell-studio","name":"NELL STUDIO","sort_order":15,"x":"100%","y":"100%","logo_scale":100}];
+const DEFAULT_TRUSTED_PARTNERS=[{"id":"pink-dog","name":"PINK DOG","sort_order":1,"logo_asset":"./client/assets/partners/pink-dog.webp","logo_scale":100},{"id":"gold-you","name":"GOLD YOU","sort_order":2,"logo_asset":"./client/assets/partners/gold-you.webp","logo_scale":100},{"id":"trzcinica-team","name":"TRZCINICA TEAM","sort_order":3,"logo_asset":"./client/assets/partners/trzcinica-team.webp","logo_scale":100},{"id":"yuma-team","name":"YUMA TEAM","sort_order":4,"logo_asset":"./client/assets/partners/yuma-team.webp","logo_scale":100},{"id":"adm-chorzow","name":"ADM CHORZÓW","sort_order":5,"logo_asset":"./client/assets/partners/adm-chorzow.webp","logo_scale":100},{"id":"aleksandra-photography","name":"ALEKSANDRA PHOTOGRAPHY","sort_order":6,"logo_asset":"./client/assets/partners/aleksandra-photography.webp","logo_scale":100},{"id":"migdalszyk-racing-team","name":"MIGDALCZYK RACING TEAM","sort_order":7,"logo_asset":"./client/assets/partners/migdalszyk-racing-team.webp","logo_scale":100},{"id":"dmuchance-leszno","name":"DMUCHAŃCE LESZNO","sort_order":8,"logo_asset":"./client/assets/partners/dmuchance-leszno.webp","logo_scale":100},{"id":"extreme-sports-association","name":"STOWARZYSZENIE SPORTÓW EXTREMALNYCH","sort_order":9,"logo_asset":"./client/assets/partners/extreme-sports-association.webp","logo_scale":100},{"id":"auto-serwis-gucio","name":"AUTO SERWIS GUCIO","sort_order":10,"logo_asset":"./client/assets/partners/auto-serwis-gucio.webp","logo_scale":100},{"id":"kenny-customs","name":"KENNY CUSTOMS","sort_order":11,"logo_asset":"./client/assets/partners/kenny-customs.webp","logo_scale":100},{"id":"sky-kriss-service","name":"SKY KRISS SERVICE","sort_order":12,"logo_asset":"./client/assets/partners/sky-kriss-service.webp","logo_scale":100},{"id":"mencel-racing","name":"MENCEL RACING","sort_order":13,"logo_asset":"./client/assets/partners/mencel-racing.webp","logo_scale":100},{"id":"mx-zaborowo","name":"MX ZABOROWO","sort_order":14,"logo_asset":"./client/assets/partners/mx-zaborowo.webp","logo_scale":100},{"id":"nell-studio","name":"NELL STUDIO","sort_order":15,"logo_asset":"./client/assets/partners/nell-studio.webp","logo_scale":100}];
 
 let deviceId=localStorage.getItem(DEVICE_KEY);if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,deviceId)}
 let data=load(),tab='dashboard',filter='',summaryPeriod='month',historyFilter='all';
@@ -859,12 +857,10 @@ function trustedPartnerPublicLogoUrl(path){
  return TRUSTED_PARTNER_SUPABASE_URL+'/storage/v1/object/public/fsm-partner-logos/'+String(path).split('/').map(encodeURIComponent).join('/');
 }
 function trustedPartnerArt(p){
+ const url=p.logo_path?trustedPartnerPublicLogoUrl(p.logo_path):(p.logo_asset||'');
  const scale=Math.min(1.3,Math.max(.65,(Number(p.logo_scale)||100)/100));
- if(p.logo_path){
-  const url=trustedPartnerPublicLogoUrl(p.logo_path);
-  return '<span class="partner-admin-art partner-admin-art-hex partner-admin-art-uploaded" aria-hidden="true"><img src="'+esc(url)+'" alt="" style="--logo-scale:'+scale+'"></span>';
- }
- return '<span class="partner-admin-art partner-admin-art-hex partner-admin-art-static" style="--brand-x:'+(p.x||'0%')+';--brand-y:'+(p.y||'0%')+';--logo-scale:'+scale+'" aria-hidden="true"></span>';
+ if(url)return '<span class="partner-admin-art partner-admin-art-hex" aria-hidden="true"><img src="'+esc(url)+'" alt="" style="--logo-scale:'+scale+'"></span>';
+ return '<span class="partner-admin-art partner-admin-art-hex" aria-hidden="true"></span>';
 }
 function partners(){
  const rows=(Array.isArray(data.trustedPartners)?data.trustedPartners:DEFAULT_TRUSTED_PARTNERS).slice().sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
