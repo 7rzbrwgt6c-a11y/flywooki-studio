@@ -216,8 +216,8 @@ function renderTrustedPartnerTiles(remoteRows){
   const position=p.logo_sprite_position||"";
   const fallback=position?'<span class="trusted-brand-default-logo" aria-hidden="true" style="--sprite-position:'+safe(position)+'"></span>':'';
   // If a Storage object is missing or not public, remove only that img and keep the original sprite/label fallback.
-  const remote=p.logo_path?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="'+label+'" loading="lazy" decoding="async">':'';
-  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(p.logo_asset)+'" alt="'+label+'" loading="lazy" decoding="async">':'';
+  const remote=p.logo_path?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.remove()">':'';
+  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(p.logo_asset)+'" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.remove()">':'';
   const empty=(!fallback&&!remote&&!legacy)?'<span class="trusted-brand-no-logo">'+label+'</span>':'';
   const inner='<span class="trusted-brand-logo-wrap" style="--logo-scale:'+scale+'">'+fallback+remote+legacy+empty+'</span>';
   const attrs='class="trusted-brand-tile" style="--tile-index:'+index+'" aria-label="'+label+'"';

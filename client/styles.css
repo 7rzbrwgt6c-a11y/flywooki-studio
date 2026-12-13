@@ -867,3 +867,16 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 @media(min-width:1400px){.trusted-hex-grid{--tile-width:clamp(54px,3.9vw,82px)}}
 @media(min-width:681px) and (max-width:1399px){.trusted-hex-grid{--tile-width:clamp(46px,4vw,56px)}}
 @media(max-width:680px){.trusted-hex-grid{--tile-width:clamp(42px,8.2vw,56px)}}
+
+
+/* Final refinement: compact pointy-top honeycomb and tight interlocking rows. */
+.trusted-hex-grid{gap:0!important;overflow:visible!important}
+.trusted-hex-row{gap:0!important;margin-left:0!important;margin-right:0!important;overflow:visible!important}
+.trusted-hex-row + .trusted-hex-row{margin-top:calc(var(--tile-width) * -.288675)!important}
+.trusted-hex-row-1,.trusted-hex-row-3{transform:translateX(calc(var(--tile-width) * -.25))!important}
+.trusted-hex-row-2{transform:translateX(calc(var(--tile-width) * .25))!important}
+.trusted-brand-tile{margin:0!important;padding:0!important}
+@media(min-width:1400px){.trusted-hex-grid{--tile-width:clamp(52px,3.65vw,76px)!important}}
+@media(min-width:681px) and (max-width:1399px){.trusted-hex-grid{--tile-width:clamp(44px,3.9vw,54px)!important}}
+@media(max-width:680px){.trusted-hex-grid{--tile-width:clamp(40px,7.8vw,52px)!important;gap:0!important}.trusted-hex-row + .trusted-hex-row{margin-top:calc(var(--tile-width) * -.288675)!important}}
+@media(prefers-reduced-motion:reduce){.trusted-brand-tile,.trusted-brand-tile::after{animation:none!important;transition:none!important}}
