@@ -959,7 +959,7 @@ function fuiRecentSalesPanel(){
  return `<section class="panel fui-panel fui-sales-panel"><div class="fui-panel-head"><h2>OSTATNIE DOKUMENTY SPRZEDAŻY</h2><span class="fui-panel-code">SALES / ${String(allDocs.length).padStart(2,'0')}</span></div>${rows?`<div class="fui-sales-doc-list">${rows}</div>`:`<div class="fui-empty">Brak dokumentów sprzedaży. Zarejestrowane rachunki i faktury pojawią się tutaj.</div>`}<div class="fui-sales-panel-foot"><span>REJESTR SPRZEDAŻY · OSTATNIE 5 DOKUMENTÓW</span><button type="button" class="fui-sales-all-btn" id="goSales">OTWÓRZ MODUŁ SPRZEDAŻY ↗</button></div></section>`;
 }
 function addHistory(action,p,qty,note='',extra={}){data.history.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),action,productName:p?.name||'—',cnId:p?.cnId||'—',qty,note,...extra})}
-function nav(){document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.onclick=()=>{tab=b.dataset.tab;render();if(tab==='siteManagement'){loadTrustedPartnersFromCloud();loadCatalogCategoriesFromCloud()}else if(tab==='catalog'){loadCatalogCategoriesFromCloud()}}})}
+function nav(){document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.onclick=()=>{tab=b.dataset.tab;render();if(tab==='siteManagement'){loadTrustedPartnersFromCloud();loadCatalogCategoriesFromCloud()}else if(tab==='catalog'||tab==='inventory'){loadCatalogCategoriesFromCloud()}}})}
 function applyFuiFrames(root){if(!root)return;root.querySelectorAll('.panel,.metric,.categoryCard,.dialog,.syncDetails').forEach(el=>{if(el.firstElementChild?.classList.contains('fui-frame'))return;el.classList.add('fui-framed');el.insertAdjacentHTML('afterbegin','<svg class="fui-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="frame-outline" d="M8 0.8 H90 L99.2 10 V91 L91 99.2 H0.8 V9 Z"/><path class="frame-inner" d="M10 4 H88 L96 12 V89 L89 96 H4 V11 Z"/><path class="frame-accent" d="M8 0.8 H25 M0.8 18 V37 M75 99.2 H91 L99.2 91 V73"/><path class="frame-tick" d="M82 4 h8 m-4 0 4 4 M4 78 v10 h10"/></svg>')})}
 function render(){nav();document.getElementById('app').innerHTML=({dashboard,inventory,invoices,sales,catalog,history,siteManagement}[tab]||dashboard)();applyFuiFrames(document.getElementById('app'));wire();updateCloudDock()}
 
@@ -1460,16 +1460,19 @@ function categoryForm(scope,parentId,id){
   const parent=newParent?data.catalogCategories.find(c=>String(c.id)===newParent):null;
   if(parent&&(parent.scope!==targetScope||parent.parentId))return alert("Podkategorię można przypisać tylko do kategorii głównej w tym samym obszarze.");
   if(existing&&parent&&String(parent.id)===String(existing.id))return alert("Kategoria nie może być własną podkategorią.");
-  const duplicate=data.catalogCategories.find(c=>c.enabled!==false&&c.scope===targetScope&&(c.parentId||null)===(newParent||null)&&c.name.toLocaleLowerCase("pl-PL")===name.toLocaleLowerCase("pl-PL")&&String(c.id)!==String(existing?.id||""));
+  const duplicate=data.catalogCategories.find(c=>c.enabled!==false&&c.scope===targetScope&&c.name.toLocaleLowerCase("pl-PL")===name.toLocaleLowerCase("pl-PL")&&String(c.id)!==String(existing?.id||""));
   if(duplicate)return alert("Kategoria o tej nazwie już istnieje w wybranym miejscu.");
   if(existing&&hasChildren&&newParent)return alert("Najpierw przenieś istniejące podkategorie. Kategoria z podkategoriami musi pozostać kategorią główną.");
   const oldName=existing?.name||"",node={...(existing||{}),id:existing?.id||catalogCategoryId(targetScope,newParent,name)+"-"+crypto.randomUUID().slice(0,6),scope:targetScope,name,parentId:newParent,sortOrder:Math.max(1,Number(fd.get("sortOrder"))||10),enabled:true,updatedAt:new Date().toISOString()};
   if(existing){
    const index=data.catalogCategories.findIndex(c=>String(c.id)===String(existing.id));data.catalogCategories[index]=node;
-   if(oldName!==name){
-    data.products.forEach(p=>{if(String(p.subcategoryId||"")===String(node.id)){p.category=name;}else if(String(p.categoryId||"")===String(node.id)&&!p.subcategoryId){p.category=name;}});
-    if(targetScope==="filament"&&data.categoryImages?.[oldName]){data.categoryImages[name]=data.categoryImages[oldName];delete data.categoryImages[oldName];}
-   }
+   data.products.forEach(p=>{
+    const assignedToNode=String(p.subcategoryId||"")===String(node.id)||(String(p.categoryId||"")===String(node.id)&&!p.subcategoryId);
+    if(!assignedToNode)return;
+    if(!hasChildren&&(existing.parentId||null)!==(newParent||null)){p.categoryId=newParent||node.id;p.subcategoryId=newParent?node.id:null;}
+    if(oldName!==name)p.category=name;
+   });
+   if(oldName!==name&&targetScope==="filament"&&data.categoryImages?.[oldName]){data.categoryImages[name]=data.categoryImages[oldName];delete data.categoryImages[oldName];}
   }else data.catalogCategories.push(node);
   syncFilamentCategoryList();
   const cloud=await writeCatalogCategoryCloud(node);
