@@ -205,7 +205,7 @@ function trustedPartnerLogoUrl(path){
 }
 function renderTrustedPartnerTiles(remoteRows){
  const track=$("trustedBrandsTrack");if(!track)return;
- const fromCloud=Array.isArray(remoteRows);
+ const fromCloud=Array.isArray(remoteRows)&&remoteRows.length>0;
  const source=fromCloud?remoteRows:TRUSTED_PARTNERS_DEFAULTS;
  const rows=source.filter(p=>p&&p.enabled!==false).map(p=>{
   const base=TRUSTED_PARTNERS_DEFAULTS.find(item=>item.id===p.id)||{};
