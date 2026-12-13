@@ -626,6 +626,15 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 .partner-admin-art-hex{filter:drop-shadow(0 4px 8px #000b) drop-shadow(0 0 4px #ff8a1835)}
 .partner-admin-art-hex:hover{filter:drop-shadow(0 5px 10px #000d) drop-shadow(0 0 9px #ff8a18aa)}
 </style>
+
+<style id="fsm-partner-logo-scale-parity-fix">
+/* Keep ADMIN preview/list scale identical to CLIENT. Hide remote images until decoded. */
+.partner-admin-art{--logo-scale:1}
+.partner-admin-art .partner-admin-default-logo{transform:scale(var(--logo-scale,1));transform-origin:center}
+.partner-admin-art img{transform:scale(var(--logo-scale,1))!important;transform-origin:center!important;visibility:hidden}
+.partner-admin-logo-fallback-text{position:absolute;z-index:1;left:13%;top:20%;width:74%;height:58%;display:grid;place-items:center;overflow:hidden;padding:4px;color:#e9f0f3;font-size:10px;font-weight:800;text-align:center;overflow-wrap:anywhere;opacity:1;transition:opacity .18s ease}
+.partner-form-logo-preview .partner-admin-art{--logo-scale:1}
+</style>
 </head>
 <body class="fui-mode">
 <div id="fsmLoginGate" class="fsm-login-gate" role="main" aria-label="Logowanie do Flywooki Studio">
@@ -871,11 +880,13 @@ function trustedPartnerPublicLogoUrl(path){
 }
 function trustedPartnerArt(p){
  const position=p.logo_sprite_position||"";
+ const scale=Math.min(2.5,Math.max(.65,(Number(p.logo_scale)||100)/100));
  const fallback=position?'<span class="partner-admin-default-logo" aria-hidden="true" style="--sprite-position:'+esc(position)+'"></span>':'';
- // Keep the local sprite visible until a custom Storage logo loads. Remove failed images instead of showing browser broken-image icons.
- const remote=p.logo_path?'<img class="partner-admin-logo-image" src="'+esc(trustedPartnerPublicLogoUrl(p.logo_path))+'" alt="" loading="lazy" decoding="async">':'';
- const legacy=p.logo_asset?'<img class="partner-admin-logo-image" src="'+esc(p.logo_asset)+'" alt="" loading="lazy" decoding="async">':'';
- return '<span class="partner-admin-art partner-admin-art-hex" aria-hidden="true">'+fallback+remote+legacy+'</span>';
+ const fallbackText=!position?'<span class="partner-admin-logo-fallback-text" aria-hidden="true">'+esc(p.name||"LOGO")+'</span>':'';
+ // Logo images start hidden; on failure the hex frame/fallback remains, never a browser broken-image glyph.
+ const remote=p.logo_path?'<img class="partner-admin-logo-image" src="'+esc(trustedPartnerPublicLogoUrl(p.logo_path))+'" alt="" loading="lazy" decoding="async" style="visibility:hidden">':'';
+ const legacy=p.logo_asset?'<img class="partner-admin-logo-image" src="'+esc(p.logo_asset)+'" alt="" loading="lazy" decoding="async" style="visibility:hidden">':'';
+ return '<span class="partner-admin-art partner-admin-art-hex" aria-hidden="true" style="--logo-scale:'+scale+'">'+fallback+fallbackText+remote+legacy+'</span>';
 }
 function partners(){
  const rows=(Array.isArray(data.trustedPartners)?data.trustedPartners:DEFAULT_TRUSTED_PARTNERS).slice().sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
@@ -1083,7 +1094,11 @@ function partnerForm(id){
    const preview=document.getElementById('partnerLogoPreview');
    const url=URL.createObjectURL(file);
    const scale=Math.min(2.5,Math.max(.65,(Number(document.getElementById('partnerLogoScale')?.value)||100)/100));
-   preview.innerHTML='<span class="partner-admin-art partner-admin-art-hex"><img class="partner-logo-preview-image" src="'+url+'" alt="Podgląd nowego logotypu" style="--logo-scale:'+scale+'"></span>';
+   const fallbackName=String(document.querySelector('#trustedPartnerForm [name="partnerName"]')?.value||'PODGLĄD');
+   preview.innerHTML='<span class="partner-admin-art partner-admin-art-hex" style="--logo-scale:'+scale+'"><span class="partner-admin-logo-fallback-text">'+esc(fallbackName)+'</span><img class="partner-logo-preview-image" src="'+url+'" alt="" style="--logo-scale:'+scale+';visibility:hidden"></span>';
+   const previewImage=preview.querySelector('img');
+   previewImage?.addEventListener('load',()=>{previewImage.style.visibility='visible';const fallback=preview.querySelector('.partner-admin-logo-fallback-text');if(fallback)fallback.style.opacity='0';URL.revokeObjectURL(url);},{once:true});
+   previewImage?.addEventListener('error',()=>{previewImage.remove();const fallback=preview.querySelector('.partner-admin-logo-fallback-text');if(fallback)fallback.style.opacity='1';URL.revokeObjectURL(url);},{once:true});
   }catch(error){fileInput.value='';alert(error.message||String(error))}
  });
  const scaleInput=document.getElementById('partnerLogoScale');
@@ -1091,6 +1106,8 @@ function partnerForm(id){
   const value=Math.min(250,Math.max(65,Number(scaleInput.value)||100));
   const output=document.getElementById('partnerLogoScaleValue');
   if(output)output.textContent=value+'%';
+  const previewArt=document.querySelector('#partnerLogoPreview .partner-admin-art');
+  if(previewArt)previewArt.style.setProperty('--logo-scale',String(value/100));
   const image=document.querySelector('#partnerLogoPreview img');
   if(image)image.style.setProperty('--logo-scale',String(value/100));
  });
@@ -1621,8 +1638,23 @@ function wire(){
  wireCatalogFilters();
  // Resolve partner logo loads in JS (not inline handlers, so this also works with a stricter CSP).
  document.querySelectorAll('.partner-admin-art img').forEach(img=>{
-  img.addEventListener('load',()=>{const fallback=img.parentElement?.querySelector('.partner-admin-default-logo');if(fallback)fallback.style.opacity='0';},{once:true});
-  img.addEventListener('error',()=>img.remove(),{once:true});
+  const art=img.parentElement;
+  const reveal=()=>{
+   img.style.visibility='visible';
+   const fallback=art?.querySelector('.partner-admin-default-logo');
+   const fallbackText=art?.querySelector('.partner-admin-logo-fallback-text');
+   if(fallback)fallback.style.opacity='0';
+   if(fallbackText)fallbackText.style.opacity='0';
+  };
+  const failed=()=>{
+   img.remove();
+   const fallback=art?.querySelector('.partner-admin-default-logo');
+   const fallbackText=art?.querySelector('.partner-admin-logo-fallback-text');
+   if(!art?.querySelector('.partner-admin-art img')&&!fallback&&fallbackText)fallbackText.style.opacity='1';
+  };
+  img.addEventListener('load',reveal,{once:true});
+  img.addEventListener('error',failed,{once:true});
+  if(img.complete){if(img.naturalWidth>0)reveal();else failed();}
  });
 document.getElementById('addTrustedPartner')?.addEventListener('click',()=>partnerForm(null));document.querySelectorAll('[data-partner-edit]').forEach(b=>b.addEventListener('click',()=>partnerForm(b.dataset.partnerEdit)));document.querySelectorAll('[data-partner-toggle]').forEach(b=>b.addEventListener('click',()=>toggleTrustedPartner(b.dataset.partnerToggle)));document.querySelectorAll('[data-partner-delete]').forEach(b=>b.addEventListener('click',()=>permanentlyDeleteTrustedPartner(b.dataset.partnerDelete)));document.querySelectorAll('[data-doc-preview]').forEach(b=>b.addEventListener('click',()=>openDocumentPreview(b.dataset.docPreview,b.dataset.docId)));document.querySelectorAll('[data-purchase-receipt]').forEach(b=>b.addEventListener('click',()=>{const doc=data.invoices.find(x=>String(x.id)===String(b.dataset.purchaseReceipt));if(doc)downloadPurchaseReceiptPdf(doc)}));document.querySelectorAll('[data-sales-doc-index]').forEach(b=>b.addEventListener('click',()=>openSalesDocument(b.dataset.salesDocIndex,b.dataset.salesDocDashboard==='1')));document.querySelectorAll('[data-limit-quarter]').forEach(row=>{const selectQuarter=()=>{salesLimitQuarter=Number(row.dataset.limitQuarter)||1;render()};row.addEventListener('click',selectQuarter);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectQuarter()}})});document.getElementById('salesLimitRegister')?.addEventListener('click',()=>document.getElementById('salesDocumentRegister')?.scrollIntoView({behavior:'smooth',block:'start'}));document.querySelectorAll('[data-summary-period]').forEach(b=>b.addEventListener('click',()=>{summaryPeriod=b.dataset.summaryPeriod;render()}));document.getElementById('syncCollapseBtn')&&(document.getElementById('syncCollapseBtn').onclick=()=>setSyncPanelCollapsed(true));document.getElementById('syncCompact')&&(document.getElementById('syncCompact').onclick=()=>setSyncPanelCollapsed(false));document.getElementById('syncAllBtn')&&(document.getElementById('syncAllBtn').onclick=()=>syncAllToCloud({automatic:false}));document.getElementById('syncDisconnect')&&(document.getElementById('syncDisconnect').onclick=disconnectCloud);document.getElementById('addProduct')?.addEventListener('click',()=>productForm());document.getElementById('addInvoice')?.addEventListener('click',()=>invoiceForm());document.getElementById('addExpense')?.addEventListener('click',()=>expenseForm());document.getElementById('addSale')?.addEventListener('click',()=>document.getElementById('salesDocMenu')?.classList.toggle('hide'));document.querySelectorAll('[data-sale-doc-type]').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.saleDocType;document.getElementById('salesDocMenu')?.classList.add('hide');salesDocumentForm(type)}));document.getElementById('goInvoices')?.addEventListener('click',()=>{tab='invoices';render()});document.getElementById('goSales')?.addEventListener('click',()=>{tab='sales';render()});let search=document.getElementById('search');if(search)search.oninput=e=>{filter=e.target.value;let pos=e.target.selectionStart;render();let n=document.getElementById('search');n.focus();n.setSelectionRange(pos,pos)};document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteProduct(b.dataset.delete));document.getElementById('addCategory')?.addEventListener('click',()=>{let c=document.getElementById('newCategory').value.trim();if(c&&!data.categories.includes(c)){data.categories.push(c);save()}else if(!c)alert('Wpisz nazwę kategorii.');});document.querySelectorAll('[data-category-image-input]').forEach(inp=>inp.onchange=()=>{let f=inp.files[0],c=inp.dataset.categoryImageInput;if(!f)return;if(f.size>1500000){alert('Miniaturka jest zbyt duża (limit 1,5 MB).');inp.value='';return}let r=new FileReader();r.onload=()=>{data.categoryImages[c]=r.result;save()};r.readAsDataURL(f)});document.querySelectorAll('[data-category-image-action]').forEach(b=>b.onclick=()=>{const c=b.dataset.category;if(b.dataset.categoryImageAction==='add'){const input=[...document.querySelectorAll('[data-category-image-input]')].find(x=>x.dataset.categoryImageInput===c);input?.click();}else{delete data.categoryImages[c];save();}});document.querySelectorAll('[data-history-filter]').forEach(b=>b.onclick=()=>{historyFilter=b.dataset.historyFilter;render()})}
 function exportData(){let blob=new Blob([JSON.stringify({version:5,app:'Flywooki Studio',exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flywooki-studio-backup-'+dateNow()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
