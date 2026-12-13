@@ -1085,6 +1085,26 @@ function partnerForm(id){
    alert('Nie udało się zapisać partnera. Sprawdź migracje trusted_partner_logos i trusted_partner_logo_scale w Supabase. Szczegóły: '+(error?.message||String(error)));
   }
  },true);
+ // The edit modal is inserted after the main page wiring; initialise its existing logo preview here too.
+ document.querySelectorAll('#partnerLogoPreview .partner-admin-art img').forEach(img=>{
+  const art=img.parentElement;
+  const reveal=()=>{
+   img.style.visibility='visible';
+   const fallback=art?.querySelector('.partner-admin-default-logo');
+   const fallbackText=art?.querySelector('.partner-admin-logo-fallback-text');
+   if(fallback)fallback.style.opacity='0';
+   if(fallbackText)fallbackText.style.opacity='0';
+  };
+  const failed=()=>{
+   img.remove();
+   const fallback=art?.querySelector('.partner-admin-default-logo');
+   const fallbackText=art?.querySelector('.partner-admin-logo-fallback-text');
+   if(!art?.querySelector('#partnerLogoPreview .partner-admin-art img')&&!fallback&&fallbackText)fallbackText.style.opacity='1';
+  };
+  img.addEventListener('load',reveal,{once:true});
+  img.addEventListener('error',failed,{once:true});
+  if(img.complete){if(img.naturalWidth>0)reveal();else failed();}
+ });
  const fileInput=document.getElementById('partnerLogoFile');
  fileInput?.addEventListener('change',async()=>{
   const file=fileInput.files?.[0];
