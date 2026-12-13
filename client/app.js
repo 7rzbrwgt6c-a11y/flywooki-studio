@@ -209,7 +209,7 @@ function renderTrustedPartnerTiles(remoteRows){
  const source=fromCloud?remoteRows:TRUSTED_PARTNERS_DEFAULTS;
  const rows=source.filter(p=>p&&p.enabled!==false).map(p=>{
   const base=TRUSTED_PARTNERS_DEFAULTS.find(item=>item.id===p.id)||{};
-  return {...base,...p,name:p.name||base.name||"PARTNER",website_url:trustedPartnerHref(p.website_url),sort_order:Number(p.sort_order)||base.sort_order||9999,logo_scale:Math.min(130,Math.max(65,Number(p.logo_scale)||Number(base.logo_scale)||100))};
+  return {...base,...p,name:p.name||base.name||"PARTNER",website_url:trustedPartnerHref(p.website_url),sort_order:Number(p.sort_order)||base.sort_order||9999,logo_scale:Math.min(250,Math.max(65,Number(p.logo_scale)||Number(base.logo_scale)||100))};
  }).sort((a,b)=>(a.sort_order||9999)-(b.sort_order||9999));
  const makeTile=(p,index)=>{
   const label=safe(p.name),scale=(Number(p.logo_scale)||100)/100;
