@@ -884,7 +884,7 @@ function partners(){
  return '<section class="panel partners-page">'+
   '<div class="fui-panel-head"><div><h2>PARTNERZY / ZAUFALI NAM</h2><p class="subtle">Dodawaj, edytuj, ukrywaj i usuwaj partnerów. Oryginalne logo dopasuje się do szklanego sześciokąta bez przycinania.</p></div><button type="button" class="partner-add-button" id="addTrustedPartner">＋ DODAJ PARTNERA</button></div>'+
   '<div class="partners-status '+(online?'connected':'')+'" id="partnersCloudStatus">'+(online?'POŁĄCZENIE SUPABASE AKTYWNE':'POŁĄCZ FSM Z SUPABASE, ABY DODAWAĆ I ZAPISYWAĆ PARTNERÓW')+'</div>'+
-  (scaleWarning?'<div role="status" style="margin:8px 0;padding:10px 12px;border:1px solid #a76b22;border-left:3px solid #f59b22;border-radius:6px;background:#21190e;color:#ffd18b;font-size:11px;line-height:1.55"><b>BRAKUJE KOLUMNY logo_scale W SUPABASE.</b> Lista partnerów i przesyłanie logotypów działają w trybie zgodności, ale skala z suwaka nie zostanie zapisana w chmurze do czasu wykonania migracji <code>20261212220000_fsm_trusted_partner_logo_scale.sql</code>.</div>':'')+
+  (scaleWarning?'<div role="status" style="margin:8px 0;padding:10px 12px;border:1px solid #a76b22;border-left:3px solid #f59b22;border-radius:6px;background:#21190e;color:#ffd18b;font-size:11px;line-height:1.55"><b>BRAKUJE KOLUMNY logo_scale W SUPABASE.</b> Lista partnerów i przesyłanie logotypów działają w trybie zgodności, ale skala z suwaka nie zostanie zapisana w chmurze do czasu wykonania migracji <code>20261213150500_fsm_trusted_partner_logo_scale_250.sql</code>.</div>':'')+
   '<div class="partner-admin-grid">'+(rows.length?rows.map(p=>'<article class="partner-admin-card '+(p.enabled===false?'is-disabled':'')+'">'+
    '<button type="button" class="partner-admin-tile" data-partner-edit="'+esc(p.id)+'">'+trustedPartnerArt(p)+'<span class="partner-admin-copy"><b>'+esc(p.name)+'</b><small>'+(p.website_url?esc(p.website_url):'BRAK ADRESU WWW')+'</small><em>'+(p.enabled===false?'UKRYTY':'AKTYWNY')+'</em></span></button>'+
    '<div class="partner-admin-actions"><button type="button" data-partner-toggle="'+esc(p.id)+'">'+(p.enabled===false?'POKAŻ W SKLEPIE':'UKRYJ W SKLEPIE')+'</button><button type="button" class="danger" data-partner-delete="'+esc(p.id)+'">USUŃ</button></div>'+
@@ -914,7 +914,7 @@ async function loadTrustedPartnersFromCloud(){
    const base=baseById.get(String(row.id))||{};
    const local=localById.get(String(row.id))||{};
    const savedScale=row.logo_scale??local.logo_scale??base.logo_scale??100;
-   return {...base,...local,...row,website_url:row.website_url||null,logo_path:row.logo_path||null,logo_scale:Math.min(130,Math.max(65,Number(savedScale)||100)),sort_order:Number(row.sort_order)||Number(base.sort_order)||Number(local.sort_order)||9999,enabled:row.enabled!==false};
+   return {...base,...local,...row,website_url:row.website_url||null,logo_path:row.logo_path||null,logo_scale:Math.min(250,Math.max(65,Number(savedScale)||100)),sort_order:Number(row.sort_order)||Number(base.sort_order)||Number(local.sort_order)||9999,enabled:row.enabled!==false};
   }).sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
   localStorage.setItem(KEY,JSON.stringify(data));
   if(tab==='partners')render();
@@ -1015,7 +1015,7 @@ function partnerForm(id){
    '<div class="full"><label>Nazwa partnera *</label><input name="partnerName" type="text" maxlength="80" required placeholder="Nazwa marki / firmy" value="'+esc(p?.name||'')+'"></div>'+
    '<div class="full"><label>Adres strony WWW</label><input name="websiteUrl" type="url" inputmode="url" placeholder="https://przyklad.pl" value="'+esc(p?.website_url||'')+'" autocomplete="url"></div>'+
    '<div class="full"><label>Logotyp '+(!p?'*':'')+'</label><input name="logoFile" id="partnerLogoFile" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" '+(!p?'required':'')+'><p class="small">PNG / JPG / WebP · maks. 2500 × 2500 px · bez minimalnego wymiaru · maks. 2 MB. Logo zachowa proporcje i nie zostanie przycięte.</p></div>'+
-   '<div class="full partner-logo-scale-field"><label for="partnerLogoScale">Wielkość logotypu w sześciokącie</label><div class="partner-logo-scale-line"><input id="partnerLogoScale" name="logoScale" type="range" min="65" max="130" step="1" value="'+(Math.min(130,Math.max(65,Number(p?.logo_scale)||100)))+'"><output id="partnerLogoScaleValue">'+(Math.min(130,Math.max(65,Number(p?.logo_scale)||100)))+'%</output></div><p class="small">Reguluje wyłącznie rozmiar grafiki. Ramka i szkło pozostają bez zmian.</p></div>'+
+   '<div class="full partner-logo-scale-field"><label for="partnerLogoScale">Wielkość logotypu w sześciokącie</label><div class="partner-logo-scale-line"><input id="partnerLogoScale" name="logoScale" type="range" min="65" max="250" step="1" value="'+(Math.min(250,Math.max(65,Number(p?.logo_scale)||100)))+'"><output id="partnerLogoScaleValue">'+(Math.min(250,Math.max(65,Number(p?.logo_scale)||100)))+'%</output></div><p class="small">Reguluje wyłącznie rozmiar grafiki. Ramka i szkło pozostają bez zmian.</p></div>'+
    '<div><label>Kolejność wyświetlania</label><input name="sortOrder" type="number" min="1" step="1" value="'+(Number(p?.sort_order)||nextOrder)+'"></div>'+
    '<div class="partner-enabled-field"><label><input name="enabled" type="checkbox" '+(p?.enabled===false?'':'checked')+'> Widoczny w FSM CLIENT</label></div>'+
   '</div>'+
@@ -1048,7 +1048,7 @@ function partnerForm(id){
    }
    const partnerRow={
     id:partnerId,name,website_url:websiteUrl,logo_path:logoPath,
-    logo_scale:Math.min(130,Math.max(65,Number(fd.get('logoScale'))||100)),
+    logo_scale:Math.min(250,Math.max(65,Number(fd.get('logoScale'))||100)),
     sort_order:Math.max(1,Number(fd.get('sortOrder'))||nextOrder),
     enabled:fd.get('enabled')==='on',
     updated_at:new Date().toISOString()
@@ -1082,13 +1082,13 @@ function partnerForm(id){
    await validatePartnerLogoFile(file);
    const preview=document.getElementById('partnerLogoPreview');
    const url=URL.createObjectURL(file);
-   const scale=Math.min(1.3,Math.max(.65,(Number(document.getElementById('partnerLogoScale')?.value)||100)/100));
+   const scale=Math.min(2.5,Math.max(.65,(Number(document.getElementById('partnerLogoScale')?.value)||100)/100));
    preview.innerHTML='<span class="partner-admin-art partner-admin-art-hex"><img class="partner-logo-preview-image" src="'+url+'" alt="Podgląd nowego logotypu" style="--logo-scale:'+scale+'"></span>';
   }catch(error){fileInput.value='';alert(error.message||String(error))}
  });
  const scaleInput=document.getElementById('partnerLogoScale');
  scaleInput?.addEventListener('input',()=>{
-  const value=Math.min(130,Math.max(65,Number(scaleInput.value)||100));
+  const value=Math.min(250,Math.max(65,Number(scaleInput.value)||100));
   const output=document.getElementById('partnerLogoScaleValue');
   if(output)output.textContent=value+'%';
   const image=document.querySelector('#partnerLogoPreview img');
