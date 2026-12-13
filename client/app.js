@@ -215,10 +215,10 @@ function renderTrustedPartnerTiles(remoteRows){
   const label=safe(p.name),scale=(Number(p.logo_scale)||100)/100;
   const position=p.logo_sprite_position||"";
   const fallback=position?'<span class="trusted-brand-default-logo" aria-hidden="true" style="--sprite-position:'+safe(position)+'"></span>':'';
-  // If a Storage object is missing or not public, remove only that img and keep the original sprite/label fallback.
-  const remote=p.logo_path?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.remove()">':'';
-  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(p.logo_asset)+'" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.remove()">':'';
-  const empty=(!fallback&&!remote&&!legacy)?'<span class="trusted-brand-no-logo">'+label+'</span>':'';
+  // Keep failed/slow remote logos hidden; a default sprite or text fallback is shown instead.
+  const remote=p.logo_path?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="" aria-hidden="true" loading="eager" decoding="async" style="visibility:hidden">':'';
+  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(p.logo_asset)+'" alt="" aria-hidden="true" loading="eager" decoding="async" style="visibility:hidden">':'';
+  const empty=!fallback?'<span class="trusted-brand-no-logo" style="opacity:'+(remote||legacy?'0':'1')+'">'+label+'</span>':'';
   const inner='<span class="trusted-brand-logo-wrap" style="--logo-scale:'+scale+'">'+fallback+remote+legacy+empty+'</span>';
   const attrs='class="trusted-brand-tile" style="--tile-index:'+index+'" aria-label="'+label+'"';
   if(p.website_url)return '<a '+attrs+' href="'+safe(p.website_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Otwórz stronę: '+label+'">'+inner+'</a>';
@@ -232,11 +232,24 @@ function renderTrustedPartnerTiles(remoteRows){
  }
  track.innerHTML=rows.length?'<div class="trusted-hex-grid">'+groups.join("")+'</div>':'<div class="trusted-brands-empty">WKRÓTCE DOŁĄCZĄ NOWI PARTNERZY</div>';
  track.querySelectorAll("img.trusted-partner-source").forEach(img=>{
-  img.addEventListener("load",()=>{
-   const fallback=img.parentElement?.querySelector(".trusted-brand-default-logo");
+  const wrap=img.parentElement;
+  const reveal=()=>{
+   img.style.visibility="visible";
+   const fallback=wrap?.querySelector(".trusted-brand-default-logo");
+   const fallbackText=wrap?.querySelector(".trusted-brand-no-logo");
    if(fallback)fallback.style.opacity="0";
-  },{once:true});
-  img.addEventListener("error",()=>img.remove(),{once:true});
+   if(fallbackText)fallbackText.style.opacity="0";
+  };
+  const failed=()=>{
+   img.remove();
+   if(!wrap?.querySelector("img.trusted-partner-source")){
+    const fallbackText=wrap?.querySelector(".trusted-brand-no-logo");
+    if(fallbackText)fallbackText.style.opacity="1";
+   }
+  };
+  img.addEventListener("load",reveal,{once:true});
+  img.addEventListener("error",failed,{once:true});
+  if(img.complete){if(img.naturalWidth>0)reveal();else failed();}
  });
 }
 async function loadTrustedPartnerTiles(){
