@@ -860,6 +860,11 @@ const TRUSTED_PARTNER_SUPABASE_URL='https://cgjmsdoeiohzefucxrev.supabase.co';
 const TRUSTED_PARTNER_MAX_BYTES=2*1024*1024;
 const TRUSTED_PARTNER_MAX_WIDTH=2500;
 const TRUSTED_PARTNER_MAX_HEIGHT=2500;
+let TRUSTED_PARTNER_LOGO_SCALE_COLUMN_AVAILABLE=true;
+function isMissingTrustedPartnerColumn(error,column){
+ const message=String(error?.message||error||'');
+ return message.includes(column)&&/(42703|does not exist|could not find|schema cache)/i.test(message);
+}
 function trustedPartnerPublicLogoUrl(path){
  if(!path)return '';
  return TRUSTED_PARTNER_SUPABASE_URL+'/storage/v1/object/public/fsm-partner-logos/'+String(path).split('/').map(encodeURIComponent).join('/');
@@ -867,16 +872,19 @@ function trustedPartnerPublicLogoUrl(path){
 function trustedPartnerArt(p){
  const position=p.logo_sprite_position||"";
  const fallback=position?'<span class="partner-admin-default-logo" aria-hidden="true" style="--sprite-position:'+esc(position)+'"></span>':'';
- const remote=p.logo_path?'<img src="'+esc(trustedPartnerPublicLogoUrl(p.logo_path))+'" alt="" loading="lazy" decoding="async" onload="if(this.previousElementSibling)this.previousElementSibling.style.opacity=0" onerror="this.style.display=\'none\'">':'';
- const legacy=p.logo_asset?'<img src="'+esc(p.logo_asset)+'" alt="" loading="lazy" decoding="async">':'';
+ // Keep the local sprite visible until a custom Storage logo loads. Remove failed images instead of showing browser broken-image icons.
+ const remote=p.logo_path?'<img class="partner-admin-logo-image" src="'+esc(trustedPartnerPublicLogoUrl(p.logo_path))+'" alt="" loading="lazy" decoding="async" onload="if(this.previousElementSibling)this.previousElementSibling.style.opacity=0" onerror="this.remove()">':'';
+ const legacy=p.logo_asset?'<img class="partner-admin-logo-image" src="'+esc(p.logo_asset)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'';
  return '<span class="partner-admin-art partner-admin-art-hex" aria-hidden="true">'+fallback+remote+legacy+'</span>';
 }
 function partners(){
  const rows=(Array.isArray(data.trustedPartners)?data.trustedPartners:DEFAULT_TRUSTED_PARTNERS).slice().sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
  const online=cloudConnected();
+ const scaleWarning=!TRUSTED_PARTNER_LOGO_SCALE_COLUMN_AVAILABLE;
  return '<section class="panel partners-page">'+
   '<div class="fui-panel-head"><div><h2>PARTNERZY / ZAUFALI NAM</h2><p class="subtle">Dodawaj, edytuj, ukrywaj i usuwaj partnerów. Oryginalne logo dopasuje się do szklanego sześciokąta bez przycinania.</p></div><button type="button" class="partner-add-button" id="addTrustedPartner">＋ DODAJ PARTNERA</button></div>'+
   '<div class="partners-status '+(online?'connected':'')+'" id="partnersCloudStatus">'+(online?'POŁĄCZENIE SUPABASE AKTYWNE':'POŁĄCZ FSM Z SUPABASE, ABY DODAWAĆ I ZAPISYWAĆ PARTNERÓW')+'</div>'+
+  (scaleWarning?'<div role="status" style="margin:8px 0;padding:10px 12px;border:1px solid #a76b22;border-left:3px solid #f59b22;border-radius:6px;background:#21190e;color:#ffd18b;font-size:11px;line-height:1.55"><b>BRAKUJE KOLUMNY logo_scale W SUPABASE.</b> Lista partnerów i przesyłanie logotypów działają w trybie zgodności, ale skala z suwaka nie zostanie zapisana w chmurze do czasu wykonania migracji <code>20261212220000_fsm_trusted_partner_logo_scale.sql</code>.</div>':'')+
   '<div class="partner-admin-grid">'+(rows.length?rows.map(p=>'<article class="partner-admin-card '+(p.enabled===false?'is-disabled':'')+'">'+
    '<button type="button" class="partner-admin-tile" data-partner-edit="'+esc(p.id)+'">'+trustedPartnerArt(p)+'<span class="partner-admin-copy"><b>'+esc(p.name)+'</b><small>'+(p.website_url?esc(p.website_url):'BRAK ADRESU WWW')+'</small><em>'+(p.enabled===false?'UKRYTY':'AKTYWNY')+'</em></span></button>'+
    '<div class="partner-admin-actions"><button type="button" data-partner-toggle="'+esc(p.id)+'">'+(p.enabled===false?'POKAŻ W SKLEPIE':'UKRYJ W SKLEPIE')+'</button><button type="button" class="danger" data-partner-delete="'+esc(p.id)+'">USUŃ</button></div>'+
@@ -890,17 +898,29 @@ async function loadTrustedPartnersFromCloud(){
  try{
   if(status)status.textContent='POBIERANIE PARTNERÓW Z SUPABASE…';
   const ctx=await cloudApiContext();
-  const remote=await ctx.getAll('trusted_partners?select=id,name,website_url,logo_path,logo_scale,enabled,sort_order&order=sort_order.asc','Odczyt partnerów');
+  let remote;
+  try{
+   remote=await ctx.getAll('trusted_partners?select=id,name,website_url,logo_path,logo_scale,enabled,sort_order&order=sort_order.asc','Odczyt partnerów');
+   TRUSTED_PARTNER_LOGO_SCALE_COLUMN_AVAILABLE=true;
+  }catch(scaleError){
+   if(!isMissingTrustedPartnerColumn(scaleError,'logo_scale'))throw scaleError;
+   // Backward compatibility: a missing optional scale column must not block partner loading or logo uploads.
+   TRUSTED_PARTNER_LOGO_SCALE_COLUMN_AVAILABLE=false;
+   remote=await ctx.getAll('trusted_partners?select=id,name,website_url,logo_path,enabled,sort_order&order=sort_order.asc','Odczyt partnerów bez pola logo_scale');
+  }
   const baseById=new Map(DEFAULT_TRUSTED_PARTNERS.map(row=>[String(row.id),row]));
+  const localById=new Map((Array.isArray(data.trustedPartners)?data.trustedPartners:[]).map(row=>[String(row.id),row]));
   data.trustedPartners=remote.map(row=>{
    const base=baseById.get(String(row.id))||{};
-   return {...base,...row,website_url:row.website_url||null,logo_path:row.logo_path||null,logo_scale:Math.min(130,Math.max(65,Number(row.logo_scale)||Number(base.logo_scale)||100)),sort_order:Number(row.sort_order)||Number(base.sort_order)||9999,enabled:row.enabled!==false};
+   const local=localById.get(String(row.id))||{};
+   const savedScale=row.logo_scale??local.logo_scale??base.logo_scale??100;
+   return {...base,...local,...row,website_url:row.website_url||null,logo_path:row.logo_path||null,logo_scale:Math.min(130,Math.max(65,Number(savedScale)||100)),sort_order:Number(row.sort_order)||Number(base.sort_order)||Number(local.sort_order)||9999,enabled:row.enabled!==false};
   }).sort((a,b)=>(Number(a.sort_order)||9999)-(Number(b.sort_order)||9999));
   localStorage.setItem(KEY,JSON.stringify(data));
   if(tab==='partners')render();
   return true;
  }catch(error){
-  if(status)status.textContent='Nie udało się odczytać partnerów: '+(error?.message||String(error))+' · Sprawdź migrację trusted partner logos w Supabase.';
+  if(status)status.textContent='Nie udało się odczytać partnerów: '+(error?.message||String(error));
   console.warn('Trusted partners load failed',error);return false;
  }
 }
@@ -1033,7 +1053,15 @@ function partnerForm(id){
     enabled:fd.get('enabled')==='on',
     updated_at:new Date().toISOString()
    };
-   await ctx.postRows('trusted_partners',[partnerRow],false);
+   try{
+    await ctx.postRows('trusted_partners',[partnerRow],false);
+    TRUSTED_PARTNER_LOGO_SCALE_COLUMN_AVAILABLE=true;
+   }catch(scaleError){
+    if(!isMissingTrustedPartnerColumn(scaleError,'logo_scale'))throw scaleError;
+    TRUSTED_PARTNER_LOGO_SCALE_COLUMN_AVAILABLE=false;
+    const compatibleRow={...partnerRow};delete compatibleRow.logo_scale;
+    await ctx.postRows('trusted_partners',[compatibleRow],false);
+   }
    const updated={...(p||{}),...partnerRow};
    const existingIndex=data.trustedPartners.findIndex(x=>String(x.id)===String(partnerId));
    if(existingIndex>=0)data.trustedPartners[existingIndex]=updated;else data.trustedPartners.push(updated);
@@ -1043,7 +1071,7 @@ function partnerForm(id){
    closeModal();render();
   }catch(error){
    if(saveButton){saveButton.disabled=false;saveButton.textContent='Zapisz'}
-   alert('Nie udało się zapisać partnera. Sprawdź, czy wykonano migrację trusted_partner_logos w Supabase. Szczegóły: '+(error?.message||String(error)));
+   alert('Nie udało się zapisać partnera. Sprawdź migracje trusted_partner_logos i trusted_partner_logo_scale w Supabase. Szczegóły: '+(error?.message||String(error)));
   }
  },true);
  const fileInput=document.getElementById('partnerLogoFile');
