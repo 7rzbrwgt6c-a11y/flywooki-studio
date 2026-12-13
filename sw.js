@@ -2,7 +2,7 @@
 
 // Cache only the current Flywooki Studio application shell.
 // API traffic (including Supabase REST/Auth/Storage) is intentionally never cached.
-const CACHE_NAME = 'flywooki-studio-static-v4';
+const CACHE_NAME = 'flywooki-studio-static-v5';
 const APP_BASE = new URL(self.registration.scope);
 
 const APP_SHELL_URLS = [
