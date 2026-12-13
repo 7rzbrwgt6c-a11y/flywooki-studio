@@ -891,3 +891,5 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .trusted-brand-custom-logo{visibility:hidden;transform:none!important;object-fit:contain!important;object-position:center!important}
 .trusted-brand-no-logo{transition:opacity .18s ease}
 @media(prefers-reduced-motion:reduce){.trusted-brand-logo-wrap{transition:none!important}}
+
+/* Deployment sync: partner logo zoom parity and broken-image fallback are coordinated with FSM ADMIN. */
