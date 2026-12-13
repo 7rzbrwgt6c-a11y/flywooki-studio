@@ -215,8 +215,9 @@ function renderTrustedPartnerTiles(remoteRows){
   const label=safe(p.name),scale=(Number(p.logo_scale)||100)/100;
   const position=p.logo_sprite_position||"";
   const fallback=position?'<span class="trusted-brand-default-logo" aria-hidden="true" style="--sprite-position:'+safe(position)+'"></span>':'';
-  const remote=p.logo_path?'<img class="trusted-brand-custom-logo" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="'+label+'" loading="lazy" decoding="async" onload="if(this.previousElementSibling)this.previousElementSibling.style.opacity=0" onerror="this.style.display=\'none\'">':'';
-  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo" src="'+safe(p.logo_asset)+'" alt="'+label+'" loading="lazy" decoding="async">':'';
+  // If a Storage object is missing or not public, remove only that img and keep the original sprite/label fallback.
+  const remote=p.logo_path?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="'+label+'" loading="lazy" decoding="async">':'';
+  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo trusted-partner-source" src="'+safe(p.logo_asset)+'" alt="'+label+'" loading="lazy" decoding="async">':'';
   const empty=(!fallback&&!remote&&!legacy)?'<span class="trusted-brand-no-logo">'+label+'</span>':'';
   const inner='<span class="trusted-brand-logo-wrap" style="--logo-scale:'+scale+'">'+fallback+remote+legacy+empty+'</span>';
   const attrs='class="trusted-brand-tile" style="--tile-index:'+index+'" aria-label="'+label+'"';
@@ -230,18 +231,41 @@ function renderTrustedPartnerTiles(remoteRows){
   groups.push('<div class="'+rowClasses[Math.min(rowIndex,2)]+'">'+rows.slice(start,start+5).map((p,i)=>makeTile(p,start+i)).join("")+'</div>');
  }
  track.innerHTML=rows.length?'<div class="trusted-hex-grid">'+groups.join("")+'</div>':'<div class="trusted-brands-empty">WKRÓTCE DOŁĄCZĄ NOWI PARTNERZY</div>';
+ track.querySelectorAll("img.trusted-partner-source").forEach(img=>{
+  img.addEventListener("load",()=>{
+   const fallback=img.parentElement?.querySelector(".trusted-brand-default-logo");
+   if(fallback)fallback.style.opacity="0";
+  },{once:true});
+  img.addEventListener("error",()=>img.remove(),{once:true});
+ });
 }
 async function loadTrustedPartnerTiles(){
+ // Show the original repository logos immediately while the cloud list is fetched.
  renderTrustedPartnerTiles(TRUSTED_PARTNERS_DEFAULTS);
  try{
-  const response=await fetch(TRUSTED_PARTNERS_SUPABASE_URL+'/rest/v1/trusted_partners?select=id,name,website_url,logo_path,logo_scale,enabled,sort_order&enabled=eq.true&order=sort_order.asc',{
-   headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,'Accept-Profile':'fsm'},
-   cache:'no-store'
-  });
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const rows=await response.json();
-  if(Array.isArray(rows))renderTrustedPartnerTiles(rows);
- }catch(error){console.warn('Nie udało się pobrać adresów partnerów. Wyświetlam logotypy bez odnośników.',error)}
+  const requestRows=async(includeScale)=>{
+   const fields="id,name,website_url,logo_path,enabled,sort_order"+(includeScale?",logo_scale":"");
+   const url=TRUSTED_PARTNERS_SUPABASE_URL+"/rest/v1/trusted_partners?select="+fields+"&enabled=eq.true&order=sort_order.asc";
+   const response=await fetch(url,{
+    headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,"Accept-Profile":"fsm"},
+    cache:"no-store"
+   });
+   if(!response.ok){
+    const detail=await response.text();
+    if(includeScale&&/logo_scale/i.test(detail)&&/(42703|does not exist|schema cache|PGRST204)/i.test(detail)){
+     console.warn("trusted_partners.logo_scale is not migrated yet; retrying without this optional field.");
+     return requestRows(false);
+    }
+    throw new Error("HTTP "+response.status+" "+detail.slice(0,240));
+   }
+   return response.json();
+  };
+  const rows=await requestRows(true);
+  if(Array.isArray(rows))renderTrustedPartnerTiles(rows.length?rows:TRUSTED_PARTNERS_DEFAULTS);
+ }catch(error){
+  console.warn("Nie udało się pobrać partnerów z Supabase. Wyświetlam oryginalne logotypy zapisane w repozytorium.",error);
+  renderTrustedPartnerTiles(TRUSTED_PARTNERS_DEFAULTS);
+ }
 }
 
 renderProducts();renderCart();startAutoplay();
