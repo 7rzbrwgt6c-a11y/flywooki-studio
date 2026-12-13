@@ -686,7 +686,7 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
     <div id="fsmLoginView">
       <h1>PANEL LOGOWANIA</h1>
       <p class="fsm-login-subtitle">Zaloguj się, aby otworzyć system magazynowy.</p>
-      <form id="fsmLoginForm" autocomplete="on">
+      <form id="fsmLoginForm" method="post" action="./" autocomplete="on" onsubmit="event.preventDefault()">
         <label for="fsmLoginName">LOGIN</label>
         <input id="fsmLoginName" name="username" type="text" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         <label for="fsmLoginPassword">HASŁO</label>
@@ -699,7 +699,7 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
     <div id="fsmPasswordSetupView" class="hide">
       <h1>USTAW HASŁO ADMINISTRATORA</h1>
       <p class="fsm-login-subtitle">Konto zostało potwierdzone przez GitHub. Ustaw teraz hasło używane przy logowaniu loginem admin.</p>
-      <form id="fsmPasswordSetupForm">
+      <form id="fsmPasswordSetupForm" method="post" action="./" onsubmit="event.preventDefault()">
         <label for="fsmInitialPassword">NOWE HASŁO</label>
         <input id="fsmInitialPassword" name="newPassword" type="password" value="admin" autocomplete="new-password" required>
         <label for="fsmInitialPasswordConfirm">POWTÓRZ HASŁO</label>
@@ -826,7 +826,12 @@ body.fsm-authenticated #fsmLoginGate{display:none!important}
 const KEY='flywooki-studio-v04',OLD='flywooki-studio-v02',LEGACY='filamentstock-v01',DEVICE_KEY='fsm-device-id';
 const DEFAULT_TRUSTED_PARTNERS=[{"id":"pink-dog","name":"PINK DOG","sort_order":1,"logo_sprite_position":"0% 0%","logo_scale":100},{"id":"gold-you","name":"GOLD YOU","sort_order":2,"logo_sprite_position":"25% 0%","logo_scale":100},{"id":"trzcinica-team","name":"TRZCINICA TEAM","sort_order":3,"logo_sprite_position":"50% 0%","logo_scale":100},{"id":"yuma-team","name":"YUMA TEAM","sort_order":4,"logo_sprite_position":"75% 0%","logo_scale":100},{"id":"adm-chorzow","name":"ADM CHORZÓW","sort_order":5,"logo_sprite_position":"100% 0%","logo_scale":100},{"id":"aleksandra-photography","name":"ALEKSANDRA PHOTOGRAPHY","sort_order":6,"logo_sprite_position":"0% 50%","logo_scale":100},{"id":"migdalszyk-racing-team","name":"MIGDALCZYK RACING TEAM","sort_order":7,"logo_sprite_position":"25% 50%","logo_scale":100},{"id":"dmuchance-leszno","name":"DMUCHAŃCE LESZNO","sort_order":8,"logo_sprite_position":"50% 50%","logo_scale":100},{"id":"extreme-sports-association","name":"STOWARZYSZENIE SPORTÓW EXTREMALNYCH","sort_order":9,"logo_sprite_position":"75% 50%","logo_scale":100},{"id":"auto-serwis-gucio","name":"AUTO SERWIS GUCIO","sort_order":10,"logo_sprite_position":"100% 50%","logo_scale":100},{"id":"kenny-customs","name":"KENNY CUSTOMS","sort_order":11,"logo_sprite_position":"0% 100%","logo_scale":100},{"id":"sky-kriss-service","name":"SKY KRISS SERVICE","sort_order":12,"logo_sprite_position":"25% 100%","logo_scale":100},{"id":"mencel-racing","name":"MENCEL RACING","sort_order":13,"logo_sprite_position":"50% 100%","logo_scale":100},{"id":"mx-zaborowo","name":"MX ZABOROWO","sort_order":14,"logo_sprite_position":"75% 100%","logo_scale":100},{"id":"nell-studio","name":"NELL STUDIO","sort_order":15,"logo_sprite_position":"100% 100%","logo_scale":100}];
 
-let deviceId=localStorage.getItem(DEVICE_KEY);if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,deviceId)}
+let deviceId='';
+try{deviceId=localStorage.getItem(DEVICE_KEY)||''}catch(e){}
+if(!deviceId){
+ deviceId=crypto.randomUUID?crypto.randomUUID():('fsm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+ try{localStorage.setItem(DEVICE_KEY,deviceId)}catch(e){try{sessionStorage.setItem(DEVICE_KEY,deviceId)}catch(storageError){}}
+}
 let data=load(),tab='dashboard',filter='',summaryPeriod='month',historyFilter='all';
 let salesLimitQuarter=Math.floor(new Date().getMonth()/3)+1;
 const FALLBACK_LIMIT_DATA={
@@ -961,7 +966,7 @@ function fuiRecentSalesPanel(){
 function addHistory(action,p,qty,note='',extra={}){data.history.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),action,productName:p?.name||'—',cnId:p?.cnId||'—',qty,note,...extra})}
 function nav(){document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.onclick=()=>{tab=b.dataset.tab;render();if(tab==='siteManagement'){loadTrustedPartnersFromCloud();loadCatalogCategoriesFromCloud()}else if(tab==='catalog'||tab==='inventory'){loadCatalogCategoriesFromCloud()}}})}
 function applyFuiFrames(root){if(!root)return;root.querySelectorAll('.panel,.metric,.categoryCard,.dialog,.syncDetails').forEach(el=>{if(el.firstElementChild?.classList.contains('fui-frame'))return;el.classList.add('fui-framed');el.insertAdjacentHTML('afterbegin','<svg class="fui-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="frame-outline" d="M8 0.8 H90 L99.2 10 V91 L91 99.2 H0.8 V9 Z"/><path class="frame-inner" d="M10 4 H88 L96 12 V89 L89 96 H4 V11 Z"/><path class="frame-accent" d="M8 0.8 H25 M0.8 18 V37 M75 99.2 H91 L99.2 91 V73"/><path class="frame-tick" d="M82 4 h8 m-4 0 4 4 M4 78 v10 h10"/></svg>')})}
-function render(){nav();document.getElementById('app').innerHTML=({dashboard,inventory,invoices,sales,catalog,history,siteManagement}[tab]||dashboard)();applyFuiFrames(document.getElementById('app'));wire();updateCloudDock()}
+function render(){nav();document.getElementById('app').innerHTML=({dashboard,inventory,invoices,sales,catalog,history,siteManagement}[tab]||dashboard)();applyFuiFrames(document.getElementById('app'));wire();wireExport();updateCloudDock()}
 
 function trustedPartnerTileStyle(p){return 'background-position:'+(p.x||'0%')+' '+(p.y||'0%')}
 const TRUSTED_PARTNER_SUPABASE_URL='https://cgjmsdoeiohzefucxrev.supabase.co';
@@ -1921,10 +1926,42 @@ document.getElementById('addTrustedPartner')?.addEventListener('click',()=>partn
 function exportData(){let blob=new Blob([JSON.stringify({version:5,app:'Flywooki Studio',exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flywooki-studio-backup-'+dateNow()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function deleteProduct(id){let p=data.products.find(q=>q.id===id);if(!p)return;if(p.stock>0)return alert('Nie można usunąć produktu ze stanem większym niż 0. Wystaw dokument RW lub sprzedaży, aby rozliczyć stan.');if((data.sales||[]).some(s=>String(s.productId)===String(p.id)))return alert('Nie można usunąć kartoteki występującej na dokumentach sprzedaży/RW.');if(!confirm(`Usunąć produkt „${p.name}” (${p.cnId})? Historia operacji pozostanie zachowana.`))return;addHistory('Usunięcie produktu',p,0,'Produkt usunięty z ewidencji; wcześniejsza historia pozostaje.');data.products=data.products.filter(q=>q.id!==id);save()}
-function wireExport(){document.getElementById('exportBtn').onclick=exportData;document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=e=>{let file=e.target.files[0];if(!file)return;let rd=new FileReader();rd.onload=()=>{try{let v=JSON.parse(rd.result),d=v.data||v;if(!Array.isArray(d.products)&&!Array.isArray(d.spools))throw Error('Nieprawidłowy plik');if(!confirm('Import zastąpi aktualne dane. Najpierw wykonaj eksport kopii. Kontynuować?'))return;if(d.spools)d=migrateLegacy(d);data=ensureMeta(Object.assign(blank(),d));save();alert('Import zakończony.')}catch(err){alert('Import nieudany: '+err.message)}};rd.readAsText(file);e.target.value=''}}
-wireExport();
+function wireExport(){
+ const exportButton=document.getElementById('exportBtn'),importButton=document.getElementById('importBtn'),fileInput=document.getElementById('fileInput');
+ if(exportButton)exportButton.onclick=exportData;
+ if(importButton&&fileInput)importButton.onclick=()=>fileInput.click();
+ if(fileInput)fileInput.onchange=e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const parsed=JSON.parse(reader.result),incoming=parsed.data||parsed;
+    if(!Array.isArray(incoming.products)&&!Array.isArray(incoming.spools))throw Error('Nieprawidłowy plik');
+    if(!confirm('Import zastąpi aktualne dane. Najpierw wykonaj eksport kopii. Kontynuować?'))return;
+    const migrated=incoming.spools?migrateLegacy(incoming):incoming;
+    data=ensureMeta(Object.assign(blank(),migrated));save();alert('Import zakończony.');
+   }catch(error){alert('Import nieudany: '+error.message)}
+  };
+  reader.readAsText(file);e.target.value='';
+ };
+}
 const sbPanel=document.getElementById('sbPanel');
-const oauthStore=localStorage;
+const oauthStore={
+ getItem(key){
+  try{const value=sessionStorage.getItem(key);if(value!==null)return value}catch(e){}
+  try{return localStorage.getItem(key)}catch(e){return null}
+ },
+ setItem(key,value){
+  const text=String(value);let stored=false;
+  try{localStorage.setItem(key,text);stored=true}catch(e){}
+  try{sessionStorage.setItem(key,text);stored=true}catch(e){}
+  if(!stored)throw new Error('Przeglądarka zablokowała pamięć sesji. Odblokuj pamięć witryny i spróbuj ponownie.');
+ },
+ removeItem(key){
+  try{localStorage.removeItem(key)}catch(e){}
+  try{sessionStorage.removeItem(key)}catch(e){}
+ }
+};
 const SUPABASE_URL='https://cgjmsdoeiohzefucxrev.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb';
 // Używamy istniejącego konta Supabase, które ma już dostęp do danych FSM.
@@ -2065,25 +2102,36 @@ async function saveInitialAdminPassword(event){
  }catch(error){setLoginMessage(error.message||'Nie udało się zapisać hasła.','error');}
  finally{if(submit){submit.disabled=false;submit.innerHTML='ZAPISZ HASŁO <span aria-hidden="true">↗</span>';}}
 }
-document.getElementById('fsmLoginForm').addEventListener('submit',loginAdmin);
-document.getElementById('fsmPasswordSetupForm').addEventListener('submit',saveInitialAdminPassword);
-document.getElementById('fsmCancelPasswordSetup').addEventListener('click',()=>{disconnectCloud();showLoginView();});
-document.getElementById('fsmGitHubSetup').addEventListener('click',()=>{
- if(!confirm('Otworzyć GitHub, aby potwierdzić istniejące konto Supabase? Po powrocie ustawisz hasło do logowania loginem admin.'))return;
- sessionStorage.setItem('fsm_setup_admin_password','1');document.getElementById('sbGithub').click();
-});
-document.getElementById('sbGithub').onclick=async()=>{
- const url=SUPABASE_URL,key=SUPABASE_PUBLISHABLE_KEY;
+document.getElementById('fsmLoginForm')?.addEventListener('submit',loginAdmin);
+document.getElementById('fsmPasswordSetupForm')?.addEventListener('submit',saveInitialAdminPassword);
+window.__FSM_AUTH_HANDLERS_READY=true;
+document.getElementById('fsmCancelPasswordSetup')?.addEventListener('click',()=>{disconnectCloud();showLoginView();});
+async function startGitHubAdminSetup(){
+ const url=SUPABASE_URL,key=SUPABASE_PUBLISHABLE_KEY,button=document.getElementById('fsmGitHubSetup');
+ if(button){button.disabled=true;button.textContent='ŁĄCZENIE Z GITHUB…';}
  setLoginMessage('PRZYGOTOWUJĘ BEZPIECZNE LOGOWANIE GITHUB…');
  try{
   const verifier=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
   oauthStore.setItem('fsm_sb_code_verifier',verifier);
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
   const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const redirect=encodeURIComponent(APP_REDIRECT);
-  location.href=url+'/auth/v1/authorize?provider=github&apikey='+encodeURIComponent(key)+'&redirect_to='+redirect+'&code_challenge='+encodeURIComponent(challenge)+'&code_challenge_method=s256';
- }catch(error){sessionStorage.removeItem('fsm_setup_admin_password');setLoginMessage('Nie można rozpocząć logowania GitHub: '+error.message,'error');}
-};
+  const authUrl=new URL(url+'/auth/v1/authorize');
+  authUrl.searchParams.set('provider','github');authUrl.searchParams.set('apikey',key);
+  authUrl.searchParams.set('redirect_to',APP_REDIRECT);authUrl.searchParams.set('code_challenge',challenge);
+  authUrl.searchParams.set('code_challenge_method','s256');
+  window.location.assign(authUrl.toString());
+ }catch(error){
+  try{sessionStorage.removeItem('fsm_setup_admin_password')}catch(storageError){}
+  setLoginMessage('Nie można rozpocząć logowania GitHub: '+(error?.message||String(error)),'error');
+  if(button){button.disabled=false;button.textContent='PIERWSZE USTAWIENIE HASŁA / ODZYSKANIE DOSTĘPU PRZEZ GITHUB';}
+ }
+}
+document.getElementById('fsmGitHubSetup')?.addEventListener('click',async()=>{
+ if(!confirm('Otworzyć GitHub, aby potwierdzić istniejące konto Supabase? Po powrocie ustawisz hasło do logowania loginem admin.'))return;
+ try{sessionStorage.setItem('fsm_setup_admin_password','1')}catch(error){setLoginMessage('Nie można zapisać stanu odzyskiwania sesji w tej przeglądarce.','error');return;}
+ await startGitHubAdminSetup();
+});
+document.getElementById('sbGithub')?.addEventListener('click',startGitHubAdminSetup);
 const callbackUrl=new URL(window.location.href),oauthCode=callbackUrl.searchParams.get('code'),oauthError=callbackUrl.searchParams.get('error')||callbackUrl.searchParams.get('error_description'),hashParams=new URLSearchParams(callbackUrl.hash.slice(1)),hashToken=hashParams.get('access_token');
 if(oauthCode||oauthError||hashToken){cleanOAuthUrl();if(oauthError){sessionStorage.removeItem('fsm_setup_admin_password');setLoginMessage('GitHub/Supabase zwrócił błąd OAuth: '+oauthError+(callbackUrl.searchParams.get('error_description')?' — '+callbackUrl.searchParams.get('error_description'):''),'error')}else if(oauthCode){consumeOAuthCode(oauthCode)}else if(hashToken){const setupRequested=sessionStorage.getItem('fsm_setup_admin_password')==='1';sessionStorage.removeItem('fsm_setup_admin_password');verifyCloudSession({access_token:hashToken,refresh_token:hashParams.get('refresh_token'),expires_in:hashParams.get('expires_in'),user:null},{showPasswordSetup:setupRequested})}}
 // Synchronizacja katalogu i rejestru kosztow. Pozostale moduly nie sa objete integracja.
