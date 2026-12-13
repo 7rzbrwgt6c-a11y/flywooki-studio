@@ -1394,7 +1394,7 @@ function categoryScopeLabel(scope){return scope==="filament"?"FILAMENTY":scope==
 function activeCatalogCategories(scope){return (Array.isArray(data.catalogCategories)?data.catalogCategories:[]).filter(c=>c.scope===scope&&c.enabled!==false).sort((a,b)=>(Number(a.sortOrder)||9999)-(Number(b.sortOrder)||9999));}
 function syncFilamentCategoryList(){data.categories=activeCatalogCategories("filament").map(c=>c.name);}
 function catalogCategoryCloudRow(c){return{id:String(c.id),scope:String(c.scope),name:String(c.name),parent_id:c.parentId||null,sort_order:Number(c.sortOrder)||0,enabled:c.enabled!==false,updated_at:c.updatedAt||new Date().toISOString()};}
-function isMissingCatalogCategorySchema(error){const message=String(error?.message||error||"");return/(catalog_categories|category_id|subcategory_id)/i.test(message)&&/(404|PGRST|42P01|42703|does not exist|schema cache|could not find)/i.test(message);}
+function isMissingCatalogCategorySchema(error){const message=String(error?.message||error||"");return/(catalog_categories|catalog_category_id|catalog_subcategory_id)/i.test(message)&&/(404|PGRST|42P01|42703|does not exist|schema cache|could not find)/i.test(message);}
 async function syncCatalogCategoriesToCloud(ctx){
  try{
   let remote=await ctx.getAll("catalog_categories?select=id,scope,name,parent_id,sort_order,enabled,updated_at&order=scope.asc,sort_order.asc","Odczyt kategorii katalogu");
@@ -2098,7 +2098,7 @@ async function syncCatalogToCloud(ctx){
  // a product still exists in Supabase (it may have been removed remotely or skipped
  // during a previously partial sync).
  const fieldsBase='id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active,notes,updated_at';
- const fieldsCategories=fieldsBase+',category_id,subcategory_id';
+ const fieldsCategories=fieldsBase+',catalog_category_id,catalog_subcategory_id';
  const fieldsLabels=fieldsBase+',storefront_bestseller,storefront_new,storefront_promotion';
  const fieldsAll=fieldsCategories+',storefront_bestseller,storefront_new,storefront_promotion';
  let fields=fieldsBase,labelsCloudEnabled=false,categoryCloudEnabled=false;
@@ -2123,12 +2123,12 @@ async function syncCatalogToCloud(ctx){
   }catch(error){
    lastSchemaError=error;
    const message=String(error?.message||error);
-   if(/storefront_bestseller|storefront_new|storefront_promotion|category_id|subcategory_id|42703|schema cache|does not exist|could not find/i.test(message))continue;
+   if(/storefront_bestseller|storefront_new|storefront_promotion|catalog_category_id|catalog_subcategory_id|42703|schema cache|does not exist|could not find/i.test(message))continue;
    throw error;
   }
  }
  if(!selectedFields)throw lastSchemaError||new Error('Nie udało się odczytać schematu katalogu Supabase.');
- const localRows=data.products.map(p=>({id:p.id,name:p.name,manufacturer:p.brand||null,material:p.category||null,color:p.color||null,color_code:null,cn_code:String(p.cnId||'').trim()||null,item_type:p.itemType||'filament',purchase_price_net:Number(p.unitCost)||0,purchase_price_gross:Number(p.unitCost)||0,sale_price:Number(p.retailPrice)||0,unit_weight:Number(p.unitWeight)||1000,low_threshold:Number(p.lowThreshold)||1,active:true,notes:p.notes||null,...(categoryCloudEnabled?{category_id:p.categoryId||null,subcategory_id:p.subcategoryId||null}:{}),...(labelsCloudEnabled?{storefront_bestseller:!!p.storefrontBestseller,storefront_new:!!p.storefrontNew,storefront_promotion:!!p.storefrontPromotion}:{})}));
+ const localRows=data.products.map(p=>({id:p.id,name:p.name,manufacturer:p.brand||null,material:p.category||null,color:p.color||null,color_code:null,cn_code:String(p.cnId||'').trim()||null,item_type:p.itemType||'filament',purchase_price_net:Number(p.unitCost)||0,purchase_price_gross:Number(p.unitCost)||0,sale_price:Number(p.retailPrice)||0,unit_weight:Number(p.unitWeight)||1000,low_threshold:Number(p.lowThreshold)||1,active:true,notes:p.notes||null,...(categoryCloudEnabled?{catalog_category_id:p.categoryId||null,catalog_subcategory_id:p.subcategoryId||null}:{}),...(labelsCloudEnabled?{storefront_bestseller:!!p.storefrontBestseller,storefront_new:!!p.storefrontNew,storefront_promotion:!!p.storefrontPromotion}:{})}));
  const localHash=await fingerprint(localRows),cachedHash=oauthStore.getItem('fsm_catalog_sync_hash')||'';
  const makeMaps=rows=>({byId:new Map(rows.map(r=>[String(r.id),r])),byCn:new Map(rows.filter(r=>r.cn_code).map(r=>[normalizeProductCn(r.cn_code),r]))});
  let maps=makeMaps(remote);
@@ -2165,10 +2165,10 @@ async function syncCatalogToCloud(ctx){
  for(const rp of remote){
   let p=byId.get(String(rp.id))||(rp.cn_code?byCn.get(normalizeProductCn(rp.cn_code)):null);
   if(!p){
-   p={id:rp.id,cnId:rp.cn_code||('REMOTE-'+String(rp.id).slice(0,8)),name:rp.name||'Produkt z Supabase',brand:rp.manufacturer||'Nieznany',category:rp.material||'Inny',categoryId:categoryCloudEnabled?(rp.category_id||null):null,subcategoryId:categoryCloudEnabled?(rp.subcategory_id||null):null,color:rp.color||'',unitWeight:Number(rp.unit_weight)||1000,unitCost:Number(rp.purchase_price_gross)||Number(rp.purchase_price_net)||0,retailPrice:Number(rp.sale_price)||0,stock:0,lowThreshold:Number(rp.low_threshold)||1,itemType:rp.item_type||'filament',image:'',createdAt:rp.created_at||new Date().toISOString(),storefrontBestseller:labelsCloudEnabled?!!rp.storefront_bestseller:false,storefrontNew:labelsCloudEnabled?!!rp.storefront_new:false,storefrontPromotion:labelsCloudEnabled?!!rp.storefront_promotion:false};
+   p={id:rp.id,cnId:rp.cn_code||('REMOTE-'+String(rp.id).slice(0,8)),name:rp.name||'Produkt z Supabase',brand:rp.manufacturer||'Nieznany',category:rp.material||'Inny',categoryId:categoryCloudEnabled?(rp.catalog_category_id||null):null,subcategoryId:categoryCloudEnabled?(rp.catalog_subcategory_id||null):null,color:rp.color||'',unitWeight:Number(rp.unit_weight)||1000,unitCost:Number(rp.purchase_price_gross)||Number(rp.purchase_price_net)||0,retailPrice:Number(rp.sale_price)||0,stock:0,lowThreshold:Number(rp.low_threshold)||1,itemType:rp.item_type||'filament',image:'',createdAt:rp.created_at||new Date().toISOString(),storefrontBestseller:labelsCloudEnabled?!!rp.storefront_bestseller:false,storefrontNew:labelsCloudEnabled?!!rp.storefront_new:false,storefrontPromotion:labelsCloudEnabled?!!rp.storefront_promotion:false};
    data.products.push(p);byId.set(String(p.id),p);if(p.cnId)byCn.set(normalizeProductCn(p.cnId),p);changed=true;
   }else{
-   if(categoryCloudEnabled){const categoryId=rp.category_id||null,subcategoryId=rp.subcategory_id||null;if(p.categoryId!==categoryId||p.subcategoryId!==subcategoryId)changed=true;p.categoryId=categoryId;p.subcategoryId=subcategoryId;}
+   if(categoryCloudEnabled){const categoryId=rp.catalog_category_id||null,subcategoryId=rp.catalog_subcategory_id||null;if(p.categoryId!==categoryId||p.subcategoryId!==subcategoryId)changed=true;p.categoryId=categoryId;p.subcategoryId=subcategoryId;}
    if(!p.unitWeight&&rp.unit_weight){p.unitWeight=Number(rp.unit_weight);changed=true;}
    if(!p.lowThreshold&&rp.low_threshold){p.lowThreshold=Number(rp.low_threshold);changed=true;}
    if(!p.cnId&&rp.cn_code){p.cnId=rp.cn_code;changed=true;}if(!p.itemType&&rp.item_type){p.itemType=rp.item_type;changed=true;}if(labelsCloudEnabled){const bestseller=!!rp.storefront_bestseller,isNew=!!rp.storefront_new,promotion=!!rp.storefront_promotion;if(p.storefrontBestseller!==bestseller||p.storefrontNew!==isNew||p.storefrontPromotion!==promotion)changed=true;p.storefrontBestseller=bestseller;p.storefrontNew=isNew;p.storefrontPromotion=promotion;}

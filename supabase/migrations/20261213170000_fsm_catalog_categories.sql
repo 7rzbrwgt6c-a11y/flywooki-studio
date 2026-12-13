@@ -35,12 +35,12 @@ create policy catalog_categories_admin_write
   with check (lower(coalesce(auth.jwt() ->> 'email', '')) = '7rzbrwgt6c@privaterelay.appleid.com');
 
 alter table fsm.products
-  add column if not exists category_id text,
-  add column if not exists subcategory_id text;
+  add column if not exists catalog_category_id text,
+  add column if not exists catalog_subcategory_id text;
 
 comment on table fsm.catalog_categories is 'Hierarchical categories for FSM filaments, products and services.';
-comment on column fsm.products.category_id is 'Selected top-level catalogue category.';
-comment on column fsm.products.subcategory_id is 'Optional selected child category.';
+comment on column fsm.products.catalog_category_id is 'Selected top-level catalogue category (text key from fsm.catalog_categories).';
+comment on column fsm.products.catalog_subcategory_id is 'Optional selected child category (text key from fsm.catalog_categories).';
 
 insert into fsm.catalog_categories (id,scope,name,parent_id,sort_order,enabled) values
  ('filament-pla','filament','PLA',null,10,true),
@@ -68,19 +68,19 @@ insert into fsm.catalog_categories (id,scope,name,parent_id,sort_order,enabled) 
 on conflict (id) do nothing;
 
 update fsm.products p
-set category_id = c.parent_id, subcategory_id = c.id
+set catalog_category_id = c.parent_id, catalog_subcategory_id = c.id
 from fsm.catalog_categories c
 where c.scope = coalesce(p.item_type,'filament')
   and c.parent_id is not null
   and lower(btrim(coalesce(p.material,''))) = lower(c.name)
-  and p.category_id is null;
+  and p.catalog_category_id is null;
 
 update fsm.products p
-set category_id = c.id
+set catalog_category_id = c.id
 from fsm.catalog_categories c
 where c.scope = coalesce(p.item_type,'filament')
   and c.parent_id is null
   and lower(btrim(coalesce(p.material,''))) = lower(c.name)
-  and p.category_id is null;
+  and p.catalog_category_id is null;
 
 commit;
