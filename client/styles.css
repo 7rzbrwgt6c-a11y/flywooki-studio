@@ -861,3 +861,9 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 @media(prefers-reduced-motion:reduce){
  .trusted-brand-tile,.trusted-brand-tile::after{animation:none!important;transition:none!important}
 }
+
+
+/* Exact minimum 50% size reduction by viewport: keep the honeycomb compact everywhere. */
+@media(min-width:1400px){.trusted-hex-grid{--tile-width:clamp(54px,3.9vw,82px)}}
+@media(min-width:681px) and (max-width:1399px){.trusted-hex-grid{--tile-width:clamp(46px,4vw,56px)}}
+@media(max-width:680px){.trusted-hex-grid{--tile-width:clamp(42px,8.2vw,56px)}}
