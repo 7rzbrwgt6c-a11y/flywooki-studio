@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+<defs>
+ <linearGradient id="cell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b252c"/><stop offset=".48" stop-color="#0b1014"/><stop offset="1" stop-color="#05080b"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#52616a" stop-opacity=".42"/><stop offset=".72" stop-color="#182229" stop-opacity=".32"/><stop offset="1" stop-color="#f28b1a" stop-opacity=".5"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+ <pattern id="hex" width="104" height="90" patternUnits="userSpaceOnUse">
+  <path d="M26 2 L50 15 L50 43 L26 57 L2 43 L2 15 Z" fill="url(#cell)" stroke="url(#edge)" stroke-width="1.2"/>
+  <path d="M26 5 L47 17 L47 40" fill="none" stroke="#91a2ac" stroke-opacity=".13" stroke-width="1"/>
+  <path d="M3 42 L26 55 L49 42" fill="none" stroke="#ff941f" stroke-opacity=".11" stroke-width="1"/>
+  <path d="M78 47 L102 60 L102 88 L78 102 L54 88 L54 60 Z" fill="url(#cell)" stroke="url(#edge)" stroke-width="1.2"/>
+  <path d="M55 87 L78 100 L101 87" fill="none" stroke="#ff941f" stroke-opacity=".12" stroke-width="1"/>
+ </pattern>
+ <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#070b0e" stop-opacity=".32"/><stop offset=".52" stop-color="#070b0e" stop-opacity="0"/><stop offset="1" stop-color="#070b0e" stop-opacity=".32"/></linearGradient>
+</defs>
+<rect width="640" height="420" fill="#080d11"/>
+<rect width="640" height="420" fill="url(#hex)"/>
+<path d="M80 0 L0 185 M302 0 L120 420 M640 95 L500 420" stroke="#ff8a18" stroke-opacity=".22" stroke-width="2" filter="url(#soft)"/>
+<path d="M80 0 L0 185 M302 0 L120 420 M640 95 L500 420" stroke="#ff8a18" stroke-opacity=".13" stroke-width="1"/>
+<rect width="640" height="420" fill="url(#fade)"/>
+</svg>

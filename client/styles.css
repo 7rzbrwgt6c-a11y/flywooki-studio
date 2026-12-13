@@ -716,3 +716,83 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 @media(prefers-reduced-motion:reduce){.trusted-brand-tile{transition:none}.trusted-brand-tile::before{animation:none}}
 
 /* Logo upload source dimensions: no lower bound; FSM ADMIN validates only the 2500 × 2500 px upper limit. */
+
+
+/* REFERENCE MATCH — layered honeycomb, chrome edge and glass lens tiles */
+.about-strip{
+  min-height:clamp(470px,33.3vw,682px)!important;
+  grid-template-columns:58px minmax(330px,.92fr) minmax(820px,1.9fr) minmax(250px,.72fr) auto!important;
+  gap:clamp(10px,1.1vw,24px)!important;
+  padding:clamp(28px,3vw,58px) clamp(20px,2.4vw,48px) clamp(38px,3.8vw,68px)!important;
+  isolation:isolate;overflow:hidden;
+}
+.about-strip::before{
+  inset:0!important;opacity:.82!important;
+  background:
+    radial-gradient(ellipse at 42% 52%,rgba(255,132,20,.14),transparent 42%),
+    radial-gradient(ellipse at 50% 100%,rgba(255,126,13,.08),transparent 46%),
+    linear-gradient(110deg,rgba(0,0,0,.12),rgba(4,8,11,.38) 50%,rgba(0,0,0,.18)),
+    url("./assets/trusted-partners-honeycomb.svg") center/cover no-repeat!important;
+}
+.about-strip::after{
+  opacity:.72!important;
+  background:
+    linear-gradient(112deg,transparent 0 15%,rgba(255,133,18,.18) 15.15%,transparent 15.35% 22%,rgba(255,133,18,.12) 22.1%,transparent 22.3% 100%),
+    radial-gradient(ellipse at 50% 100%,rgba(255,133,18,.12),transparent 38%)!important;
+}
+.trusted-brands-slot{min-width:0;min-height:0;display:grid;place-items:center;overflow:visible!important;position:relative;z-index:2}
+.trusted-brands-track{width:100%;height:100%;display:grid;place-items:center;overflow:visible!important;animation:none!important}
+.trusted-hex-grid{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(0px,.24vw,5px);overflow:visible}
+.trusted-hex-row{width:max-content;max-width:100%;display:flex;align-items:center;justify-content:center;gap:clamp(5px,.55vw,12px);overflow:visible}
+.trusted-hex-row-1{transform:translateX(-1.5%)}
+.trusted-hex-row-2{transform:translateX(1.7%)}
+.trusted-hex-row-3{transform:translateX(-1.5%)}
+.trusted-brand-tile{
+  --tile-width:clamp(112px,8.35vw,176px);
+  width:var(--tile-width)!important;height:auto!important;aspect-ratio:.91;
+  flex:0 0 var(--tile-width);position:relative;display:grid;place-items:center;
+  isolation:isolate;overflow:visible!important;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+  border:0!important;border-radius:0!important;
+  background:linear-gradient(145deg,#dce5e9 0%,#71808a 4%,#29353d 9%,#080d11 21%,#030608 78%,#f28a18 97%,#ffb34e 100%)!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 8px 11px rgba(0,0,0,.72)) drop-shadow(0 0 3px rgba(255,135,20,.18));
+  transform:translateZ(0);transition:transform .32s cubic-bezier(.2,.8,.2,1),filter .32s ease;
+}
+.trusted-brand-tile::before{
+  content:"";position:absolute;inset:4px;z-index:0;pointer-events:none;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+  background:linear-gradient(145deg,rgba(255,255,255,.16),transparent 19%),radial-gradient(ellipse at 48% 4%,rgba(126,149,162,.42),transparent 42%),linear-gradient(180deg,#131d24 0%,#080d11 42%,#030608 100%);
+  box-shadow:inset 0 0 22px rgba(0,0,0,.9),inset 0 1px 1px rgba(255,255,255,.24);
+}
+.trusted-brand-tile::after{
+  content:"";position:absolute;inset:4px;z-index:3;pointer-events:none;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+  background:linear-gradient(115deg,transparent 21%,rgba(255,255,255,.28) 33%,rgba(255,255,255,.07) 39%,transparent 50%),linear-gradient(180deg,rgba(255,255,255,.11),transparent 22%,transparent 82%,rgba(255,144,26,.14));
+  background-size:220% 100%,100% 100%;background-position:160% 0,0 0;animation:trustedGlassSweep 8.5s ease-in-out infinite;animation-delay:calc(var(--tile-index,0)*.22s);
+  opacity:.8;transition:opacity .28s ease;
+}
+.trusted-brand-logo-wrap{width:77%;height:56%;aspect-ratio:1.5;position:relative;z-index:2;display:grid;place-items:center;overflow:visible;transform:scale(var(--logo-scale,1));transition:transform .28s ease}
+.trusted-brand-default-logo{position:absolute;inset:0;display:block;background-image:url("./assets/trusted-partners-originals-sprite.webp");background-repeat:no-repeat;background-size:500% 300%;background-position:var(--sprite-position,0% 0%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));transition:opacity .2s ease}
+.trusted-brand-custom-logo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;display:block;z-index:2;transform:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.42))}
+.trusted-brand-no-logo{color:#eaf0f3;font-size:clamp(9px,1vw,14px);font-weight:800;text-align:center;line-height:1.2}
+.trusted-brand-tile:hover,.trusted-brand-tile:focus-visible{z-index:8;transform:translateY(-7px) scale(1.055);filter:drop-shadow(0 10px 15px rgba(0,0,0,.8)) drop-shadow(0 0 9px rgba(255,137,18,.9)) drop-shadow(0 0 21px rgba(255,137,18,.48));outline:none}
+.trusted-brand-tile:hover::after,.trusted-brand-tile:focus-visible::after{opacity:1}
+.trusted-brand-tile:hover .trusted-brand-logo-wrap,.trusted-brand-tile:focus-visible .trusted-brand-logo-wrap{transform:scale(calc(var(--logo-scale,1)*1.025))}
+@keyframes trustedGlassSweep{0%,62%,100%{background-position:160% 0,0 0}74%{background-position:-80% 0,0 0}}
+@media(max-width:1599px) and (min-width:1200px){
+ .about-strip{grid-template-columns:48px minmax(250px,.9fr) minmax(680px,1.8fr) minmax(210px,.7fr) auto!important;min-height:500px!important}
+ .trusted-brand-tile{--tile-width:clamp(112px,8vw,150px)}
+}
+@media(max-width:1199px){
+ .about-strip{min-height:0!important;grid-template-columns:50px minmax(0,1fr)!important;gap:14px 18px!important;padding:28px 22px 34px!important}
+ .about-mark{grid-row:1}
+ .trusted-brands-slot{grid-column:1/-1;min-height:0}
+ .trusted-brand-tile{--tile-width:clamp(104px,12vw,138px)}
+}
+@media(max-width:680px){
+ .about-strip{grid-template-columns:42px minmax(0,1fr)!important;padding:24px 14px 28px!important}
+ .trusted-brands-slot{grid-column:1/-1!important;width:100%}
+ .trusted-hex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;justify-items:center}
+ .trusted-hex-row{display:contents}
+ .trusted-brand-tile{--tile-width:min(100%,112px);width:100%!important;max-width:112px;flex:none;aspect-ratio:.91}
+ .trusted-brand-logo-wrap{width:78%;height:55%}
+}
+@media(prefers-reduced-motion:reduce){.trusted-brand-tile::after{animation:none!important}.trusted-brand-tile,.trusted-brand-tile:hover{transition:none!important}}

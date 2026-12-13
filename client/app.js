@@ -177,21 +177,21 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)pauseAutop
 
 /* Trusted partner tiles: original logo artwork, URLs managed from FSM ADMIN. */
 const TRUSTED_PARTNERS_DEFAULTS=[
- {id:"pink-dog",name:"PINK DOG",sort_order:1,logo_asset:"./assets/partners/pink-dog.webp",logo_scale:100},
- {id:"gold-you",name:"GOLD YOU",sort_order:2,logo_asset:"./assets/partners/gold-you.webp",logo_scale:100},
- {id:"trzcinica-team",name:"TRZCINICA TEAM",sort_order:3,logo_asset:"./assets/partners/trzcinica-team.webp",logo_scale:100},
- {id:"yuma-team",name:"YUMA TEAM",sort_order:4,logo_asset:"./assets/partners/yuma-team.webp",logo_scale:100},
- {id:"adm-chorzow",name:"ADM CHORZÓW",sort_order:5,logo_asset:"./assets/partners/adm-chorzow.webp",logo_scale:100},
- {id:"aleksandra-photography",name:"ALEKSANDRA PHOTOGRAPHY",sort_order:6,logo_asset:"./assets/partners/aleksandra-photography.webp",logo_scale:100},
- {id:"migdalszyk-racing-team",name:"MIGDALCZYK RACING TEAM",sort_order:7,logo_asset:"./assets/partners/migdalszyk-racing-team.webp",logo_scale:100},
- {id:"dmuchance-leszno",name:"DMUCHAŃCE LESZNO",sort_order:8,logo_asset:"./assets/partners/dmuchance-leszno.webp",logo_scale:100},
- {id:"extreme-sports-association",name:"STOWARZYSZENIE SPORTÓW EXTREMALNYCH",sort_order:9,logo_asset:"./assets/partners/extreme-sports-association.webp",logo_scale:100},
- {id:"auto-serwis-gucio",name:"AUTO SERWIS GUCIO",sort_order:10,logo_asset:"./assets/partners/auto-serwis-gucio.webp",logo_scale:100},
- {id:"kenny-customs",name:"KENNY CUSTOMS",sort_order:11,logo_asset:"./assets/partners/kenny-customs.webp",logo_scale:100},
- {id:"sky-kriss-service",name:"SKY KRISS SERVICE",sort_order:12,logo_asset:"./assets/partners/sky-kriss-service.webp",logo_scale:100},
- {id:"mencel-racing",name:"MENCEL RACING",sort_order:13,logo_asset:"./assets/partners/mencel-racing.webp",logo_scale:100},
- {id:"mx-zaborowo",name:"MX ZABOROWO",sort_order:14,logo_asset:"./assets/partners/mx-zaborowo.webp",logo_scale:100},
- {id:"nell-studio",name:"NELL STUDIO",sort_order:15,logo_asset:"./assets/partners/nell-studio.webp",logo_scale:100}
+ {id:"pink-dog",name:"PINK DOG",sort_order:1,logo_sprite_position:"0% 0%",logo_scale:100},
+ {id:"gold-you",name:"GOLD YOU",sort_order:2,logo_sprite_position:"25% 0%",logo_scale:100},
+ {id:"trzcinica-team",name:"TRZCINICA TEAM",sort_order:3,logo_sprite_position:"50% 0%",logo_scale:100},
+ {id:"yuma-team",name:"YUMA TEAM",sort_order:4,logo_sprite_position:"75% 0%",logo_scale:100},
+ {id:"adm-chorzow",name:"ADM CHORZÓW",sort_order:5,logo_sprite_position:"100% 0%",logo_scale:100},
+ {id:"aleksandra-photography",name:"ALEKSANDRA PHOTOGRAPHY",sort_order:6,logo_sprite_position:"0% 50%",logo_scale:100},
+ {id:"migdalszyk-racing-team",name:"MIGDALCZYK RACING TEAM",sort_order:7,logo_sprite_position:"25% 50%",logo_scale:100},
+ {id:"dmuchance-leszno",name:"DMUCHAŃCE LESZNO",sort_order:8,logo_sprite_position:"50% 50%",logo_scale:100},
+ {id:"extreme-sports-association",name:"STOWARZYSZENIE SPORTÓW EXTREMALNYCH",sort_order:9,logo_sprite_position:"75% 50%",logo_scale:100},
+ {id:"auto-serwis-gucio",name:"AUTO SERWIS GUCIO",sort_order:10,logo_sprite_position:"100% 50%",logo_scale:100},
+ {id:"kenny-customs",name:"KENNY CUSTOMS",sort_order:11,logo_sprite_position:"0% 100%",logo_scale:100},
+ {id:"sky-kriss-service",name:"SKY KRISS SERVICE",sort_order:12,logo_sprite_position:"25% 100%",logo_scale:100},
+ {id:"mencel-racing",name:"MENCEL RACING",sort_order:13,logo_sprite_position:"50% 100%",logo_scale:100},
+ {id:"mx-zaborowo",name:"MX ZABOROWO",sort_order:14,logo_sprite_position:"75% 100%",logo_scale:100},
+ {id:"nell-studio",name:"NELL STUDIO",sort_order:15,logo_sprite_position:"100% 100%",logo_scale:100}
 ];
 const TRUSTED_PARTNERS_SUPABASE_URL="https://cgjmsdoeiohzefucxrev.supabase.co";
 const TRUSTED_PARTNERS_PUBLISHABLE_KEY="sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
@@ -213,14 +213,15 @@ function renderTrustedPartnerTiles(remoteRows){
  }).sort((a,b)=>(a.sort_order||9999)-(b.sort_order||9999));
  const makeTile=(p,index)=>{
   const label=safe(p.name),scale=(Number(p.logo_scale)||100)/100;
-  const logo=p.logo_path?trustedPartnerLogoUrl(p.logo_path):(p.logo_asset||"");
-  const inner=logo
-   ? '<img class="trusted-brand-custom-logo" src="'+safe(logo)+'" alt="'+label+'" loading="lazy" decoding="async" style="--logo-scale:'+scale+'">'
-   : '<span class="trusted-brand-no-logo">'+label+'</span>';
-  const content='<span class="trusted-hex-surface" aria-hidden="true"></span>'+inner+'<span class="trusted-hex-glass" aria-hidden="true"></span>';
+  const position=p.logo_sprite_position||"";
+  const fallback=position?'<span class="trusted-brand-default-logo" aria-hidden="true" style="--sprite-position:'+safe(position)+'"></span>':'';
+  const remote=p.logo_path?'<img class="trusted-brand-custom-logo" src="'+safe(trustedPartnerLogoUrl(p.logo_path))+'" alt="'+label+'" loading="lazy" decoding="async" onload="if(this.previousElementSibling)this.previousElementSibling.style.opacity=0" onerror="this.style.display=\'none\'">':'';
+  const legacy=p.logo_asset?'<img class="trusted-brand-custom-logo" src="'+safe(p.logo_asset)+'" alt="'+label+'" loading="lazy" decoding="async">':'';
+  const empty=(!fallback&&!remote&&!legacy)?'<span class="trusted-brand-no-logo">'+label+'</span>':'';
+  const inner='<span class="trusted-brand-logo-wrap" style="--logo-scale:'+scale+'">'+fallback+remote+legacy+empty+'</span>';
   const attrs='class="trusted-brand-tile" style="--tile-index:'+index+'" aria-label="'+label+'"';
-  if(p.website_url)return '<a '+attrs+' href="'+safe(p.website_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Otwórz stronę: '+label+'">'+content+'</a>';
-  return '<span '+attrs+' role="img">'+content+'</span>';
+  if(p.website_url)return '<a '+attrs+' href="'+safe(p.website_url)+'" target="_blank" rel="noopener noreferrer" aria-label="Otwórz stronę: '+label+'">'+inner+'</a>';
+  return '<span '+attrs+' role="img">'+inner+'</span>';
  };
  const rowClasses=["trusted-hex-row trusted-hex-row-1","trusted-hex-row trusted-hex-row-2","trusted-hex-row trusted-hex-row-3"];
  const groups=[];
