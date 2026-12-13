@@ -893,3 +893,139 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 @media(prefers-reduced-motion:reduce){.trusted-brand-logo-wrap{transition:none!important}}
 
 /* Deployment sync: partner logo zoom parity and broken-image fallback are coordinated with FSM ADMIN. */
+
+
+/* FINAL COSMETIC FIX — 2026-12-13
+   Repair legacy header markup, expand search, bind all six current category images,
+   restore their labels, and simplify the partner/motto strip. */
+.topbar{
+  height:112px!important;
+  grid-template-columns:minmax(320px,.78fr) minmax(600px,1.42fr) auto!important;
+  gap:clamp(16px,1.8vw,30px)!important;
+  padding-left:clamp(18px,2.2vw,34px)!important;
+  padding-right:clamp(18px,2.2vw,34px)!important;
+}
+.brand{min-width:0!important;display:flex!important;align-items:flex-start!important}
+.brand img{
+  width:min(100%,430px)!important;
+  height:82px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+}
+.searchbox{
+  width:100%!important;
+  min-width:0!important;
+  height:50px!important;
+}
+.searchbox input{
+  min-width:0!important;
+  width:100%!important;
+  font-size:clamp(13px,.9vw,15px)!important;
+  letter-spacing:-.25px!important;
+  white-space:nowrap!important;
+  text-overflow:clip!important;
+}
+.searchbox input::placeholder{opacity:1!important;white-space:nowrap!important}
+.quick-actions{gap:clamp(14px,1.5vw,26px)!important}
+
+.categories-section .section-bar>a{display:none!important}
+.category-cards-six{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:13px!important}
+.category-cards-six .category-card{
+  min-width:0!important;width:100%!important;height:auto!important;min-height:0!important;
+  aspect-ratio:1.55/1!important;position:relative!important;overflow:hidden!important;
+}
+.category-cards-six .category-art{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important;
+  opacity:1!important;visibility:visible!important;
+}
+.category-cards-six .category-card:nth-child(1) .category-art{background-image:url("./assets/category-filaments.webp")!important}
+.category-cards-six .category-card:nth-child(2) .category-art{background-image:url("./assets/category-order-print.webp")!important}
+.category-cards-six .category-card:nth-child(3) .category-art{background-image:url("./assets/category-keychains.webp")!important}
+.category-cards-six .category-card:nth-child(4) .category-art{background-image:url("./assets/category-figurines.webp")!important}
+.category-cards-six .category-card:nth-child(5) .category-art{background-image:url("./assets/category-promotions.webp")!important}
+.category-cards-six .category-card:nth-child(6) .category-art{background-image:url("./assets/category-mystery-box.webp")!important}
+.category-cards-six .category-card .category-label{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;z-index:5!important;left:0!important;right:0!important;bottom:0!important;
+  align-items:center!important;padding:10px 12px!important;
+  background:linear-gradient(90deg,rgba(8,13,18,.91),rgba(8,13,18,.55))!important;
+  color:#fff!important;font-size:clamp(10px,.95vw,14px)!important;
+  text-shadow:0 2px 5px #000!important;
+}
+.category-cards-six .category-card .category-label b{
+  display:inline-block!important;color:#ff9b17!important;
+}
+.category-cards-six .category-card:before{display:block!important;z-index:2!important}
+.category-cards-six .category-card>em{z-index:6!important}
+
+.about-strip{
+  grid-template-columns:minmax(260px,.92fr) minmax(580px,1.8fr) minmax(210px,.78fr) auto!important;
+  align-items:center!important;
+  gap:clamp(14px,1.2vw,24px)!important;
+}
+.about-mark,.about-strip .eyebrow{display:none!important}
+.about-motto{min-width:0!important;position:relative;z-index:2}
+.about-strip .about-motto h2{
+  margin:0!important;color:#f5f7f8!important;
+  font-size:clamp(22px,1.8vw,38px)!important;
+  line-height:1.08!important;letter-spacing:-.035em!important;
+  font-weight:950!important;max-width:100%!important;
+}
+.about-strip .about-motto h2 em{font-style:italic!important}
+.about-strip>p{
+  position:relative;z-index:2;max-width:360px!important;
+  color:#d5dde1!important;font-size:clamp(12px,.9vw,16px)!important;line-height:1.55!important;
+}
+.about-strip .about-link{position:relative;z-index:2;justify-self:start!important}
+
+/* Tablet: use two rows without squeezing the honeycomb */
+@media(max-width:1399px){
+  .topbar{
+    height:auto!important;min-height:0!important;
+    grid-template-columns:minmax(260px,.75fr) minmax(420px,1.25fr) auto!important;
+    gap:12px!important;padding:12px 20px!important;
+  }
+  .brand img{width:min(100%,360px)!important;height:68px!important}
+  .about-strip{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    min-height:0!important;padding:30px 22px 36px!important;
+    gap:18px!important;
+  }
+  .about-motto{grid-column:1!important;grid-row:1!important}
+  .trusted-brands-slot{grid-column:1/-1!important;grid-row:2!important}
+  .about-strip>p{grid-column:1!important;grid-row:3!important;max-width:none!important}
+  .about-strip .about-link{grid-column:2!important;grid-row:3!important;justify-self:end!important}
+}
+@media(max-width:899px){
+  .topbar{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:"brand actions" "search search"!important;
+    gap:9px 14px!important;padding:12px 18px!important;
+  }
+  .brand{grid-area:brand!important}
+  .brand img{width:min(100%,300px)!important;height:54px!important}
+  .searchbox{grid-area:search!important;width:100%!important}
+  .quick-actions{grid-area:actions!important}
+  .about-strip{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;padding:24px 16px 30px!important}
+  .about-motto,.trusted-brands-slot,.about-strip>p,.about-strip .about-link{
+    grid-column:1!important;justify-self:start!important;
+  }
+  .about-motto{grid-row:1!important}
+  .trusted-brands-slot{grid-row:2!important}
+  .about-strip>p{grid-row:3!important}
+  .about-strip .about-link{grid-row:4!important}
+}
+@media(max-width:560px){
+  .topbar{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 12px!important}
+  .brand img{width:min(100%,230px)!important;height:44px!important}
+  .searchbox{height:44px!important}
+  .searchbox input{font-size:12px!important}
+  .category-cards-six{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .category-cards-six .category-card{aspect-ratio:1.55/1!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .category-cards-six .category-card,.category-cards-six .category-art{transition:none!important}
+}
