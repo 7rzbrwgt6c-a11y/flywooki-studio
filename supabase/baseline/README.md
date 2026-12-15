@@ -7,10 +7,10 @@ This folder is reserved for a reviewed, schema-only export of the existing FSM p
 Run from the repository root on branch `fsm-client/backend-stage-1` after linking the local Supabase CLI project:
 
 ```powershell
-supabase db dump --linked --schema fsm -f supabase/baseline/fsm_schema_2026-12-15.sql
+supabase db dump --remote --schema fsm -f supabase/baseline/fsm_schema_2026-12-15.sql
 ```
 
-The `db dump` command exports schema DDL, not table rows, and does not update the remote migration history. It excludes Supabase-managed schemas such as `auth` and `storage`; Storage bucket metadata and RLS policies are separately captured by `supabase/verification/capture_fsm_baseline.sql`.
+Use `--remote` with Supabase CLI v3 to explicitly target the linked hosted project; database commands target the local stack by default. The older `--linked` flag is deprecated in v3 and removed in v4. Confirm the printed `Target:` line identifies project `cgjmsdoeiohzefucxrev`. `db dump` runs `pg_dump` in a container, so Docker Desktop must be running. The command exports schema DDL, not table rows, and does not update remote migration history. It excludes Supabase-managed schemas such as `auth` and `storage`; Storage bucket metadata and RLS policies are separately captured by `supabase/verification/capture_fsm_baseline.sql`.
 
 Review the dump before committing it. Do not commit credentials, customer data, Storage objects, JWTs, API keys, or database connection strings.
 
