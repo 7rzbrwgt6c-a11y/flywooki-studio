@@ -74,7 +74,7 @@ Pełne wyniki Storage są do odtworzenia zapytaniami z `supabase/verification/ca
 Na komputerze deweloperskim (PowerShell) w katalogu repozytorium:
 
 1. Przełącz się na `fsm-client/backend-stage-1` i pobierz najnowsze zmiany.
-2. Jeżeli `supabase/config.toml` nie istnieje, uruchom `supabase init`. Nie używaj `--force` na istniejącym pliku konfiguracyjnym.
+2. Jeżeli nie istnieje ani `supabase/config.toml`, ani `supabase/config.jsonc`, uruchom `supabase init`. Nie używaj `--force` na istniejącym pliku konfiguracyjnym.
 3. Zaloguj Supabase CLI przez `supabase login`.
 4. Połącz lokalny projekt z istniejącym refem:
 
@@ -87,10 +87,10 @@ CLI może poprosić o hasło bazy. Wpisz je lokalnie w terminalu; nigdy nie umie
 5. Wygeneruj wyłącznie DDL schematu FSM (bez rekordów tabel):
 
 ```powershell
-supabase db dump --linked --schema fsm -f supabase/baseline/fsm_schema_2026-12-15.sql
+supabase db dump --remote --schema fsm -f supabase/baseline/fsm_schema_2026-12-15.sql
 ```
 
-Dokumentacja Supabase opisuje `db dump` jako eksport realizowany przez `pg_dump`; domyślnie nie zawiera danych, custom roles ani schematów zarządzanych przez Supabase, takich jak `auth` i `storage`. Ten dump nie aktualizuje historii migracji. To eksport, nie migracja produkcyjna.
+Używamy flagi `--remote`, ponieważ od Supabase CLI v3 komendy bazy działają lokalnie domyślnie, a `--remote` jawnie wybiera podlinkowany projekt zdalny. Starsza flaga `--linked` jest w CLI v3 przestarzała i ma być usunięta w v4. CLI wypisuje wiersz `Target:` — przed rozpoczęciem dumpu sprawdź, czy wskazuje projekt `cgjmsdoeiohzefucxrev`. `db dump` uruchamia `pg_dump` w kontenerze, dlatego Docker Desktop musi być uruchomiony. Domyślny dump nie zawiera rekordów tabel ani custom roles i pomija zarządzane schematy Supabase, takie jak `auth` i `storage`. Nie aktualizuje historii migracji. To eksport, nie migracja produkcyjna.
 
 6. Uruchom odczytowy skrypt `supabase/verification/capture_fsm_baseline.sql` w SQL Editor produkcyjnego projektu. Zachowaj wszystkie wyniki w prywatnym folderze audytu i porównaj je z DDL dumpem. Nie eksportuj rekordów klientów, partnerów ani obiektów Storage.
 
@@ -132,7 +132,7 @@ Potem:
 W produkcji nie istnieje obecnie historia migracji. Supabase dokumentuje, że `db pull` może po zrzucie zaproponować utworzenie/zaktualizowanie tabeli historii migracji i wpisu dla baseline. `db push` tworzy tę tabelę i wykonuje oczekujące migracje.
 
 Na obecnym etapie nie wyrażono zgody na zmianę produkcyjnej historii migracji. Dlatego:
-- nie uruchamiać `supabase db pull --linked` z akceptacją aktualizacji historii;
+- nie uruchamiać `supabase db pull --remote` z akceptacją aktualizacji historii;
 - nie uruchamiać `supabase migration repair`;
 - nie uruchamiać `supabase db push`;
 - nie uruchamiać `20261207100000_store_private_stage1a.sql` na produkcji;
