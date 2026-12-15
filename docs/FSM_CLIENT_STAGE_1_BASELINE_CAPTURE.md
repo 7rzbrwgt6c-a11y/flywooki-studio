@@ -152,3 +152,14 @@ Przyszłe przyjęcie baseline do migracji produkcyjnych wymaga osobnego przeglą
 ## Aktualny status
 
 Baseline przygotowany jako procedura i capture SQL. Nie wygenerowano jeszcze pliku `fsm_schema_2026-12-15.sql`, ponieważ w środowisku tej sesji nie ma Supabase CLI ani Docker. Nie wykonano żadnych zmian produkcyjnych.
+
+## Uzupełnienie 2026-12-15 — przegląd i lokalny plan testów
+
+Dodatkowe pliki robocze zapisane na gałęzi `fsm-client/backend-stage-1`:
+- [Przegląd Stage 1A i blokery integracji](FSM_CLIENT_STAGE_1A_MIGRATION_REVIEW_2026-12-15.md).
+- [Projekt poprawki Stage 1A — tylko lokalnie, po bazowej migracji](../supabase/drafts/20261215_stage1a_review_patch.sql). Plik nie jest przetestowany i nie jest samodzielną migracją.
+- [Plan testów lokalnych i regresji FSM ADMIN](FSM_CLIENT_STAGE_1_LOCAL_TEST_PLAN.md).
+
+Potwierdzono ponownie, że produkcyjna funkcja `fsm.check_stock_balance()` jest `SECURITY INVOKER` i oblicza wyłącznie fizyczny stan z `fsm.stock_operations`. Nie uwzględnia rezerwacji sklepu. Bez zaprojektowania bezpiecznego odczytu rezerwacji przez trigger oraz testu dwóch równoległych transakcji integracja magazynowa pozostaje blokadą wdrożenia.
+
+Runtime użyty 2026-12-15 nadal nie ma `supabase`, `pg_dump`, `psql`, Dockera ani lokalnego PostgreSQL. Pełny DDL dump, restore oraz rzeczywiste testy SQL nie zostały wykonane. Nie wolno oznaczać migracji jako przetestowanej.
