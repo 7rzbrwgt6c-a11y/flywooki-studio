@@ -1,0 +1,83 @@
+# FSM CLIENT — lokalny plan walidacji Stage 1A
+
+**Data:** 2026-12-15  
+**Gałąź:** `fsm-client/backend-stage-1`  
+**Status:** plan gotowy; testy SQL nie zostały uruchomione z tej sesji.
+
+## Warunek startowy
+
+Nie uruchamiać testów migracji, dopóki nie zostanie uzyskany i sprawdzony DDL baseline produkcyjnego schematu `fsm`. Obecny runtime nie zawiera `supabase`, `pg_dump`, `psql`, Dockera ani lokalnego PostgreSQL. Nie ma więc możliwości uczciwego odtworzenia bazy ani wykonania testów integracyjnych z tej sesji.
+
+## Kolejność lokalna
+
+1. W katalogu repozytorium przełączyć się na `fsm-client/backend-stage-1` i pobrać zmiany.
+2. Zainstalować Supabase CLI oraz Docker Desktop na komputerze deweloperskim.
+3. Uruchomić `supabase init`, tylko jeśli katalog nie ma już `supabase/config.toml`.
+4. Wykonać `supabase login` oraz `supabase link --project-ref cgjmsdoeiohzefucxrev`. Hasło bazy i token CLI pozostają lokalne — nie wysyłać ich na czat ani do repozytorium.
+5. Wygenerować wyłącznie DDL: `supabase db dump --linked --schema fsm -f supabase/baseline/fsm_schema_2026-12-15.sql`.
+6. Sprawdzić dump pod kątem danych, sekretów, connection strings oraz definicji spoza `fsm`. Nie commitować go przed przeglądem.
+7. Uruchomić lokalną bazę przez `supabase start`; odtworzyć dump na lokalnym DB URL z `supabase status`. Nie używać produkcyjnego DB URL jako celu restore.
+8. Dopiero po potwierdzeniu zgodności lokalnego schematu uruchomić bazową migrację Stage 1A, a następnie plik `supabase/drafts/20261215_stage1a_review_patch.sql`.
+
+## Testy migracji i relacji
+
+| ID | Test | Oczekiwany wynik |
+|---|---|---|
+| MIG-01 | Utworzenie schematu i tabel na czystym baseline | Wszystkie tabele tworzą się bez błędu |
+| MIG-02 | FK produktu do `fsm.products(owner_id,id)` | Próba użycia produktu innego właściciela odrzucona |
+| MIG-03 | Relacja `order_sales_documents` | Dokument sprzedaży z innego ownera odrzucony |
+| MIG-04 | Dwa mapowania dokumentu do jednego zamówienia | Drugie mapowanie odrzucone |
+| MIG-05 | Pusty/whitespace `idempotency_key` | Wstawienie odrzucone |
+| MIG-06 | `webhook_events` bez ownera na etapie received | Dozwolone |
+| MIG-07 | Zdarzenie processed bez ownera | Odrzucone |
+| MIG-08 | Plik z zerowym rozmiarem lub pustą ścieżką | Odrzucony |
+| SEC-01 | SELECT z `anon` do `store_private` | Odmowa |
+| SEC-02 | SELECT/INSERT/UPDATE z `authenticated` do `store_private` | Odmowa bez pośredniego, zatwierdzonego API |
+| SEC-03 | Kontrola konfiguracji Storage | Bucket prywatny, bez publicznego odczytu |
+| API-01 | Weryfikacja podpisu webhooka | Niezweryfikowane zdarzenie nie zmienia płatności ani zamówienia |
+| API-02 | Ponowiony webhook tego samego ID | Jedna płatność i jeden efekt biznesowy |
+| API-03 | Powtórzone żądanie checkout z tym samym kluczem | Jedno zamówienie |
+| API-04 | Powtórzona operacja tworzenia dokumentu FSM | Jeden dokument i jedno mapowanie |
+
+## Test krytyczny — współbieżność FSM ADMIN + FSM CLIENT
+
+Ten test jest BLOKUJĄCY i nie jest jeszcze możliwy do zaliczenia na podstawie samego projektu tabel.
+
+Obecny `fsm.check_stock_balance()`:
+- blokuje transakcję po `owner_id + product_id` przez `pg_advisory_xact_lock(hashtextextended(...,0))`;
+- liczy wyłącznie fizyczny stan z `fsm.stock_operations`;
+- odrzuca wynik poniżej zera;
+- jest funkcją `SECURITY INVOKER` z pustym `search_path`.
+
+Nie czyta rezerwacji z `store_private.stock_reservations`. Nie wolno więc stwierdzić, że rezerwacje będą chronić przed rozchodem w FSM ADMIN.
+
+Warunki zaliczenia:
+1. wybrać i wdrożyć na LOCAL kontrolowany dostęp funkcji triggera do aktywnych rezerwacji bez otwierania prywatnego schematu klientom;
+2. zarówno ścieżka rezerwacji, jak i rozchodu używa dokładnie tego samego klucza blokady;
+3. po uwzględnieniu aktywnych rezerwacji ADMIN nie może wydać zarezerwowanego towaru;
+4. rozchód realizujący rezerwację w jednej transakcji zmniejsza rezerwację i stan fizyczny dokładnie raz;
+5. rollback dowolnego kroku przywraca poprzedni stan;
+6. równoległe próby sprzedaży nie powodują ujemnego stanu dostępnego ani podwójnego rozchodu.
+
+Nie uznawać testu za zaliczony na podstawie testu jednostkowego tabeli — potrzebne są dwie rzeczywiste równoległe transakcje PostgreSQL.
+
+## Testy regresji FSM ADMIN
+
+- dodanie przyjęcia magazynowego;
+- zwykły rozchód z magazynu;
+- rozchód poniżej fizycznego stanu — odrzucony;
+- rozchód, który narusza aktywną rezerwację — odrzucony;
+- korekta/zwrot zgodnie z obecnym modelem operacji;
+- brak możliwości UPDATE/DELETE istniejącej operacji magazynowej;
+- widok `fsm.stock_balance` zwraca dotychczasowe wartości i nadal ma `security_invoker=true`.
+
+## Testy kwot i dokumentów
+
+- snapshot ceny produktu pozostaje niezmienny po zmianie ceny w FSM ADMIN;
+- sumy netto/brutto/rabaty zaokrąglają się do grosza zgodnie z jedną regułą serwerową;
+- dokument FSM powstaje w tym samym procesie idempotentnym co mapowanie;
+- ponowienie transakcji nie duplikuje pozycji sprzedaży ani operacji magazynowej.
+
+## Wynik i status
+
+**Nie uruchomiono testów.** Brak lokalnego silnika i DDL baseline uniemożliwia oznaczenie migracji jako przetestowanej. Plik patcha jest draftem do użycia wyłącznie po odtworzeniu baseline i wykonaniu przeglądu.
