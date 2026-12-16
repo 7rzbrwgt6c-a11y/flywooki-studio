@@ -128,19 +128,8 @@ begin
      quantity_reserved, quantity_fulfilled, reservation_status)
   values (v_owner, v_order_b, v_item_b, v_product_b, 2, 1, 'partially_fulfilled');
 
-  -- Inconsistent fulfilled state must be rejected.
-  begin
-    insert into store_private.stock_reservations
-      (owner_id, order_id, order_item_id, product_id,
-       quantity_reserved, quantity_fulfilled, reservation_status)
-    values (v_owner, v_order_b, gen_random_uuid(), v_product_b, 1, 0, 'fulfilled');
-    raise exception 'TEST FAILED: inconsistent reservation state was accepted';
-  exception
-    when foreign_key_violation then
-      -- This row has a missing order_item; use a second attempt with a real
-      -- order item in a nested sub-block below to isolate the status CHECK.
-      raise notice 'NOTE: missing order_item correctly rejected before status test';
-  end;
+  -- Inconsistent fulfilled state is tested below using a valid order item,
+  -- so the status CHECK is isolated from foreign-key validation.
 
   begin
     insert into store_private.stock_reservations
