@@ -116,3 +116,20 @@ Wykryte luki, które patch ten ma zamknąć:
 - testy zachowania webhooków i pełnej idempotencji end-to-end;
 - konfiguracja prywatnego Storage bucketu i polityk dostępu;
 - ustalenie procesu dokumentu sprzedaży i reguł podatkowych.
+
+### Dodatkowy przegląd integralności danych — 2026-12-16
+
+Przed testami zachowania wykryto dwa powiązania, których pierwotna migracja nie wymuszała:
+- `order_items.product_variant_id` wskazywał wariant i `product_id` osobno, bez sprawdzenia, czy wariant należy do tego samego produktu;
+- `stock_reservations.order_id`, `order_item_id` i `product_id` były sprawdzane niezależnie, więc w teorii można było połączyć rezerwację z inną pozycją/zamówieniem/produktem tego samego ownera.
+
+Dodano projekt patcha:
+- `supabase/drafts/20261216_stage1a_relational_integrity_patch.sql`.
+
+Patch dodaje klucze unikalne złożone i zastępuje niezależne FK jednym FK obejmującym owner + order + item + product. Dodatkowo wymusza zgodność statusu rezerwacji z ilością zrealizowaną i blokuje przejście webhooka do stanu verified/processed bez weryfikacji podpisu i powiązania z ownerem.
+
+Dodano transakcyjny test zachowania:
+- `supabase/verification/test_stage1a_integrity.sql`.
+Test używa wyłącznie losowych danych lokalnych i kończy się `ROLLBACK`; obejmuje warianty, rezerwacje, webhooki, mapowanie dokumentu sprzedaży i wycenę wydruku.
+
+**Status obu plików:** zapisane w repozytorium; nowy patch i test nie zostały jeszcze uruchomione. Test wymaga wcześniejszego zastosowania nowego patcha.
