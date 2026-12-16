@@ -81,3 +81,38 @@ Nie uznawać testu za zaliczony na podstawie testu jednostkowego tabeli — potr
 ## Wynik i status
 
 **Nie uruchomiono testów.** Brak lokalnego silnika i DDL baseline uniemożliwia oznaczenie migracji jako przetestowanej. Plik patcha jest draftem do użycia wyłącznie po odtworzeniu baseline i wykonaniu przeglądu.
+
+## Aktualizacja wykonania — 2026-12-16
+
+Użytkownik wykonał na lokalnym PostgreSQL:
+- odtworzenie DDL baseline FSM z 2026-12-16;
+- bazową migrację Stage 1A — 10 tabel;
+- poprawkę Stage 1A — dodatkowe 3 tabele.
+
+Wynik kontroli po poprawce:
+- `store_private`: 13 tabel;
+- RLS aktywne i wymuszone: 13/13;
+- bezpośrednie uprawnienia do tabel dla `anon`, `authenticated`, `service_role`: brak;
+- USAGE w schemacie `store_private` dla tych ról: brak;
+- `webhook_events.owner_id` jest nullable;
+- cztery kluczowe FK dotyczące mapowania sprzedaży oraz plików wycen są zwalidowane;
+- brak polityk bezpośredniego dostępu w `store_private`.
+
+Plik dodatkowych ograniczeń relacyjnych:
+- `supabase/drafts/20261216_stage1a_relational_integrity_patch.sql`.
+
+Wykryte luki, które patch ten ma zamknąć:
+1. wariant zamówienia musi należeć do tego samego produktu FSM co `order_items.product_id`;
+2. rezerwacja musi wskazywać dokładnie tę samą pozycję zamówienia, zamówienie oraz produkt;
+3. status rezerwacji musi być spójny z `quantity_fulfilled`;
+4. zdarzenie webhooka może być oznaczone jako verified/processed dopiero po weryfikacji podpisu i powiązaniu z ownerem; processed wymaga `processed_at`.
+
+**Status dodatkowego patcha:** zapisany w gałęzi dokumentacyjnej; oczekuje na zastosowanie i testy lokalne. Nie wykonano go w produkcji.
+
+**Nadal blokujące:**
+- wspólna ochrona rezerwacji i rozchodu na tym samym advisory lock co `fsm.stock_operations`;
+- wąski kontrakt API / RPC dla zaufanego backendu;
+- testy dwóch równoległych transakcji ADMIN/CLIENT;
+- testy zachowania webhooków i pełnej idempotencji end-to-end;
+- konfiguracja prywatnego Storage bucketu i polityk dostępu;
+- ustalenie procesu dokumentu sprzedaży i reguł podatkowych.
