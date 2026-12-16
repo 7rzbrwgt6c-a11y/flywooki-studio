@@ -24,10 +24,12 @@ declare
 
   v_order_a uuid := gen_random_uuid();
   v_order_b uuid := gen_random_uuid();
+  v_order_c uuid := gen_random_uuid();
   v_other_order uuid := gen_random_uuid();
 
   v_item_a uuid := gen_random_uuid();
   v_item_b uuid := gen_random_uuid();
+  v_item_c uuid := gen_random_uuid();
 
   v_sales_doc_a uuid := gen_random_uuid();
   v_sales_doc_b uuid := gen_random_uuid();
@@ -55,6 +57,7 @@ begin
   values
     (v_order_a, v_owner, 'LOCAL-TEST-A', 'local-idem-a', 'a@example.invalid', 'Local Test A', 'personal_pickup'),
     (v_order_b, v_owner, 'LOCAL-TEST-B', 'local-idem-b', 'b@example.invalid', 'Local Test B', 'personal_pickup'),
+    (v_order_c, v_owner, 'LOCAL-TEST-C', 'local-idem-c', 'c@example.invalid', 'Local Test C', 'personal_pickup'),
     (v_other_order, v_other_owner, 'LOCAL-TEST-OTHER', 'local-idem-other', 'other@example.invalid', 'Local Test Other', 'personal_pickup');
 
   insert into fsm.sales_documents (id, owner_id)
@@ -70,7 +73,8 @@ begin
      unit_price_net, unit_price_gross, tax_amount, line_total_gross)
   values
     (v_item_a, v_owner, v_order_a, v_product_a, 'Product A snapshot', 1, 10, 10, 0, 10),
-    (v_item_b, v_owner, v_order_b, v_product_b, 'Product B snapshot', 2, 20, 20, 0, 40);
+    (v_item_b, v_owner, v_order_b, v_product_b, 'Product B snapshot', 2, 20, 20, 0, 40),
+    (v_item_c, v_owner, v_order_c, v_product_a, 'Product A second snapshot', 1, 10, 10, 0, 10);
 
   -- Valid variant-to-product relationship must be accepted.
   update store_private.order_items
@@ -142,7 +146,7 @@ begin
     insert into store_private.stock_reservations
       (owner_id, order_id, order_item_id, product_id,
        quantity_reserved, quantity_fulfilled, reservation_status)
-    values (v_owner, v_order_b, v_item_b, v_product_b, 1, 0, 'fulfilled');
+    values (v_owner, v_order_c, v_item_c, v_product_a, 1, 0, 'fulfilled');
     raise exception 'TEST FAILED: fulfilled with zero quantity was accepted';
   exception
     when check_violation then
