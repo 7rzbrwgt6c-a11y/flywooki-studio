@@ -141,3 +141,22 @@ Pierwsze uruchomienie `test_stage1a_integrity.sql` potwierdziło trzy relacje (w
 Poprawiono test: usunięto złożony przypadek, a niespójny status jest teraz sprawdzany na poprawnie istniejącej pozycji zamówienia. Dzięki temu test izoluje oczekiwane naruszenie CHECK.
 
 **Status:** poprawiony plik został opublikowany, ale musi zostać ponownie pobrany do lokalnego worktree i ponownie uruchomiony. Nie oznaczać całego zestawu testów jako zaliczonego, dopóki skrypt nie zakończy się komunikatem `ALL LOCAL STAGE 1A INTEGRITY TESTS PASSED` oraz `ROLLBACK`.
+
+### Wynik testów integralności i następny etap magazynowy — 2026-12-16
+
+Użytkownik uruchomił poprawiony `supabase/verification/test_stage1a_integrity.sql` na lokalnym PostgreSQL i otrzymał komunikat:
+
+`ALL LOCAL STAGE 1A INTEGRITY TESTS PASSED`
+
+Oznacza to, że pozytywne i negatywne przypadki w tym zestawie przeszły. Skrypt kończy się poleceniem `ROLLBACK`; przed dalszymi testami warto potwierdzić, że fixture nie pozostały w lokalnych tabelach.
+
+Przeanalizowano też rzeczywisty kod FSM ADMIN z `main/index.html` (blob SHA `e55c77c4c88043b09e835e3cbe6472afd11416b4`). Zapis operacji do `fsm.stock_operations` odbywa się przez wspólny helper `ctx.postRows` z tokenem zalogowanego użytkownika. Występują ścieżki uzgadniania zakupów, przenoszenia historii magazynowej i stanu początkowego. Dlatego kontrola przez trigger tabeli `fsm.stock_operations` jest wspólnym punktem ochrony dla tych ścieżek.
+
+Nowe pliki przygotowane, ale nieuruchomione:
+- `docs/FSM_CLIENT_STOCK_RESERVATION_INTEGRATION_DESIGN_2026-12-16.md` — projekt wspólnego advisory lock, reguł dostępności, bezpieczeństwa SECURITY DEFINER i testu współbieżności.
+- `supabase/drafts/20261216_stock_reservation_guard.sql` — lokalny draft zmiany istniejącego triggera FSM i dodania triggera rezerwacji.
+- `supabase/verification/test_stock_reservation_guard.sql` — test lokalny: nadrezerwacja, blokowanie rozchodu zarezerwowanego towaru, wykorzystanie ilości wolnej, idempotentny retry i atomowa realizacja.
+
+**Ważna uwaga:** projekt triggera podnosi funkcję `fsm.check_stock_balance()` do `SECURITY DEFINER`, aby mogła bezpośrednio odczytać prywatne rezerwacje mimo braku uprawnień ról aplikacyjnych do `store_private`. Jest to zmiana granicy bezpieczeństwa. Musi być przetestowana lokalnie z rolami `authenticated`, `service_role` oraz połączeniem administracyjnym. Nie wykonywać na produkcji.
+
+**Nie uznawać integracji magazynowej za gotową** bez testu dwóch równoległych połączeń PostgreSQL i potwierdzenia, że FSM ADMIN nie może wydać zarezerwowanej ilości.
