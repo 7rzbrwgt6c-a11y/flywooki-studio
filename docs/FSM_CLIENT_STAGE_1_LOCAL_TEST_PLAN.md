@@ -133,3 +133,11 @@ Dodano transakcyjny test zachowania:
 Test używa wyłącznie losowych danych lokalnych i kończy się `ROLLBACK`; obejmuje warianty, rezerwacje, webhooki, mapowanie dokumentu sprzedaży i wycenę wydruku.
 
 **Status obu plików:** zapisane w repozytorium; nowy patch i test nie zostały jeszcze uruchomione. Test wymaga wcześniejszego zastosowania nowego patcha.
+
+### Korekta harnessu testowego — 2026-12-16
+
+Pierwsze uruchomienie `test_stage1a_integrity.sql` potwierdziło trzy relacje (wariant-produkt, rezerwacja-produkt, rezerwacja-zamówienie), po czym zatrzymało się na błędzie w samym skrypcie testowym. Jeden test próbował jednocześnie wywołać brakującą pozycję zamówienia i nieprawidłowy status rezerwacji; PostgreSQL zgłosił naruszenie CHECK, a skrypt obsługiwał tylko FK violation.
+
+Poprawiono test: usunięto złożony przypadek, a niespójny status jest teraz sprawdzany na poprawnie istniejącej pozycji zamówienia. Dzięki temu test izoluje oczekiwane naruszenie CHECK.
+
+**Status:** poprawiony plik został opublikowany, ale musi zostać ponownie pobrany do lokalnego worktree i ponownie uruchomiony. Nie oznaczać całego zestawu testów jako zaliczonego, dopóki skrypt nie zakończy się komunikatem `ALL LOCAL STAGE 1A INTEGRITY TESTS PASSED` oraz `ROLLBACK`.
