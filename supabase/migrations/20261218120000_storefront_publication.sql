@@ -29,10 +29,33 @@ grant usage on schema fsm to authenticated;
 grant select, insert, update, delete
   on fsm.storefront_publications to authenticated;
 
--- This deliberately owner-executed, security-barrier view exposes only safe,
--- published product fields. It omits cost, margin, notes, supplier data and raw stock.
+-- The invoker view respects the narrowly scoped anonymous grants and RLS policies below.
+create policy storefront_publications_public_read
+  on fsm.storefront_publications
+  for select to anon
+  using (is_published);
+
+create policy products_public_storefront_read
+  on fsm.products
+  for select to anon
+  using (
+    active
+    and exists (
+      select 1
+      from fsm.storefront_publications pub
+      where pub.product_id = products.id
+        and pub.is_published
+    )
+  );
+
+grant usage on schema fsm to anon;
+grant select (product_id, is_published, featured_rank)
+  on fsm.storefront_publications to anon;
+grant select (id, name, manufacturer, material, color, cn_code, item_type, sale_price, unit_weight, active)
+  on fsm.products to anon;
+
 create view public.storefront_products
-with (security_barrier = true, security_invoker = false)
+with (security_barrier = true, security_invoker = true)
 as
 select
   p.id as product_id,
@@ -44,16 +67,9 @@ select
   p.item_type,
   p.sale_price,
   p.unit_weight,
-  (p.item_type = 'service' or coalesce(sb.stock_quantity, 0) > 0) as available,
   pub.featured_rank
 from fsm.storefront_publications pub
-join fsm.products p
-  on p.owner_id = pub.owner_id and p.id = pub.product_id
-left join lateral (
-  select coalesce(sum(op.quantity_change), 0) as stock_quantity
-  from fsm.stock_operations op
-  where op.owner_id = p.owner_id and op.product_id = p.id
-) sb on true
+join fsm.products p on p.id = pub.product_id
 where pub.is_published and p.active;
 
 grant select on public.storefront_products to anon, authenticated;
