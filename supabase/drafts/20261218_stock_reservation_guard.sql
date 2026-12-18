@@ -43,15 +43,64 @@ security definer
 set search_path = ''
 as $function$
 declare
+  v_jwt_role text := coalesce(auth.role(), '');
+  v_auth_uid uuid := auth.uid();
+  v_existing_operation fsm.stock_operations%rowtype;
   current_stock bigint;
   active_reserved bigint;
 begin
+  -- SECURITY DEFINER bypasses ordinary RLS checks, so enforce the tenant
+  -- boundary explicitly for browser-authenticated ADMIN requests.
+  if v_jwt_role = 'authenticated' then
+    if v_auth_uid is null or new.owner_id is distinct from v_auth_uid then
+      raise exception using
+        errcode = '42501',
+        message = 'Stock operation owner does not match authenticated user';
+    end if;
+  elsif v_jwt_role = 'service_role' then
+    null; -- trusted server-side context; never expose its key in the browser
+  elsif session_user in ('postgres', 'supabase_admin') then
+    null; -- trusted SQL administration and local test sessions
+  else
+    raise exception using
+      errcode = '42501',
+      message = 'Stock operation requires an authenticated or trusted server context';
+  end if;
+
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(
       new.owner_id::text || ':' || new.product_id::text,
       0
     )
   );
+
+  -- Sequential retry protection. If this exact operation has already committed,
+  -- skip the duplicate BEFORE the stock balance is evaluated a second time.
+  select so.*
+    into v_existing_operation
+  from fsm.stock_operations as so
+  where so.id = new.id
+     or (
+       new.client_operation_id is not null
+       and so.owner_id = new.owner_id
+       and so.client_operation_id = new.client_operation_id
+     )
+  order by (so.id = new.id) desc
+  limit 1;
+
+  if found then
+    if v_existing_operation.owner_id is distinct from new.owner_id
+       or v_existing_operation.product_id is distinct from new.product_id
+       or v_existing_operation.operation_type is distinct from new.operation_type
+       or v_existing_operation.quantity_change is distinct from new.quantity_change
+       or v_existing_operation.reference_id is distinct from new.reference_id
+       or v_existing_operation.client_operation_id is distinct from new.client_operation_id then
+      raise exception using
+        errcode = '23505',
+        message = 'Stock operation idempotency key was reused with a different payload';
+    end if;
+    return null;
+  end if;
 
   select coalesce(pg_catalog.sum(so.quantity_change), 0)
     into current_stock
@@ -97,6 +146,8 @@ security definer
 set search_path = ''
 as $function$
 declare
+  v_jwt_role text := coalesce(auth.role(), '');
+  v_auth_uid uuid := auth.uid();
   current_stock bigint;
   other_active_reserved bigint;
   old_active_remaining bigint := 0;
@@ -106,6 +157,23 @@ begin
     raise exception
       'Stock reservations are retained as audit records; release them by changing reservation_status'
       using errcode = '55000';
+  end if;
+
+  -- SECURITY DEFINER bypasses RLS; preserve explicit tenant validation.
+  if v_jwt_role = 'authenticated' then
+    if v_auth_uid is null or new.owner_id is distinct from v_auth_uid then
+      raise exception using
+        errcode = '42501',
+        message = 'Reservation owner does not match authenticated user';
+    end if;
+  elsif v_jwt_role = 'service_role' then
+    null;
+  elsif session_user in ('postgres', 'supabase_admin') then
+    null;
+  else
+    raise exception using
+      errcode = '42501',
+      message = 'Reservation change requires an authenticated or trusted server context';
   end if;
 
   if tg_op = 'UPDATE' then
@@ -162,6 +230,10 @@ begin
 
   if new.reservation_status in ('reserved', 'partially_fulfilled') then
     new_active_remaining := new.quantity_reserved - new.quantity_fulfilled;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    new.updated_at := pg_catalog.now();
   end if;
 
   select coalesce(pg_catalog.sum(so.quantity_change), 0)
