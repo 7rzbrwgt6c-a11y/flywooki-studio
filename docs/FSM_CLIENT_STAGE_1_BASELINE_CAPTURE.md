@@ -163,3 +163,61 @@ Dodatkowe pliki robocze zapisane na gałęzi `fsm-client/backend-stage-1`:
 Potwierdzono ponownie, że produkcyjna funkcja `fsm.check_stock_balance()` jest `SECURITY INVOKER` i oblicza wyłącznie fizyczny stan z `fsm.stock_operations`. Nie uwzględnia rezerwacji sklepu. Bez zaprojektowania bezpiecznego odczytu rezerwacji przez trigger oraz testu dwóch równoległych transakcji integracja magazynowa pozostaje blokadą wdrożenia.
 
 Runtime użyty 2026-12-15 nadal nie ma `supabase`, `pg_dump`, `psql`, Dockera ani lokalnego PostgreSQL. Pełny DDL dump, restore oraz rzeczywiste testy SQL nie zostały wykonane. Nie wolno oznaczać migracji jako przetestowanej.
+
+## Aktualizacja wykonania — lokalny baseline rzeczywiście odtworzony (2026-12-16)
+
+Użytkownik wygenerował na swoim komputerze plik `supabase/baseline/fsm_schema_2026-12-16.sql` o rozmiarze 27 116 B. Plik został sprawdzony statycznie, nie dodano go do publicznego repozytorium, ponieważ zawiera stały adres administratora w politykach RLS.
+
+Kontrola DDL wykazała:
+- 14 tabel;
+- 1 widok;
+- 4 funkcje;
+- 4 triggery;
+- 24 indeksy;
+- 16 polityk RLS;
+- 11 kluczy obcych;
+- brak `INSERT INTO`, `COPY FROM`, kluczy JWT/API, connection URI lub danych rekordów.
+
+Użytkownik odtworzył DDL w lokalnym kontenerze Supabase. Zapytania kontrolne potwierdziły:
+- 14 tabel i 1 widok `fsm.stock_balance`;
+- 4 funkcje i 4 triggery;
+- 16 polityk RLS, RLS na 14/14 tabelach;
+- indeks `products_owner_id_id_uidx`;
+- opcję `security_invoker=true` dla widoku.
+
+Następnie użytkownik uruchomił lokalnie:
+- migrację Stage 1A — 10 tabel;
+- review patch — 3 dodatkowe tabele;
+- patch integralności relacyjnej — cztery kluczowe FK zwalidowane.
+
+Po tych zmianach `store_private` zawiera 13 tabel; 13/13 ma RLS enabled i FORCE RLS, role `anon`, `authenticated`, `service_role` nie mają bezpośrednich uprawnień tabel ani USAGE na schemacie. Brak polityk bezpośredniego dostępu w prywatnym schemacie.
+
+Poprawiony `test_stage1a_integrity.sql` zwrócił `ALL LOCAL STAGE 1A INTEGRITY TESTS PASSED`. Kolejne liczniki potwierdziły zero fixture testowych po ROLLBACK.
+
+## Następny draft — wspólny guard rezerwacji i rozchodu (2026-12-18)
+
+- `supabase/drafts/20261218_stock_reservation_guard.sql` — nowy projekt triggerów wspólnej blokady;
+- `supabase/verification/test_stock_reservation_guard.sql` — lokalny test zachowania i konfiguracji bezpieczeństwa;
+- `supabase/drafts/20261216_stock_reservation_guard.sql` — oznaczony jako SUPERSEDED; nie używać.
+
+Nowy draft nie został jeszcze zastosowany. Zmienia `fsm.check_stock_balance()` na SECURITY DEFINER z pustym `search_path`, ręczną kontrolą tenant JWT, odczytem aktywnych rezerwacji i tym samym advisory lock. Dodaje trigger na `store_private.stock_reservations`, który serializuje zmiany rezerwacji tą samą blokadą i zapobiega nadrezerwacji.
+
+Przed wykonaniem wymagana jest lokalna kontrola SQL, następnie testy:
+- rezerwacja większa od stanu fizycznego jest odrzucana;
+- ADMIN nie może wydać zarezerwowanego zapasu;
+- ADMIN może wydać wyłącznie wolną ilość;
+- aktualizacja rezerwacji i rozchód w tej samej transakcji są spójne;
+- powtórzenie tej samej operacji magazynowej jest idempotentne;
+- użytkownik authenticated nie może wprowadzić obcego owner_id;
+- trusted service_role działa wyłącznie w zaufanej ścieżce serwerowej;
+- dwie oddzielne sesje PostgreSQL nie mogą przeprowadzić kolidującej rezerwacji i rozchodu.
+
+Nie uznawać wspólnego magazynu za gotowy do przyjmowania płatnych zamówień przed testem współbieżności.
+
+## Aktualny status kosztowy i produkcyjny
+
+- Nie utworzono płatnej Supabase Development Branch.
+- Nie wykonano migracji w zdalnym Supabase.
+- Nie zmieniono produkcyjnych tabel, funkcji, triggerów, RLS, grants ani danych.
+- Prace i testy Stage 1A dotychczas wykonane były na lokalnym Docker/Supabase.
+- Produkcyjne FSM ADMIN i aktywny frontend FSM CLIENT pozostają nietknięte.
