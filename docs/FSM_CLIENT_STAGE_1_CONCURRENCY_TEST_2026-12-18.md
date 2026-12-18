@@ -37,7 +37,7 @@ VALUES
 SELECT pg_sleep(30);
 COMMIT;
 ```
-Gdy Sesja A wyświetli `pg_sleep` i będzie czekać, od razu przejdź do Sesji B i wykonaj:
+Gdy w Sesji A zobaczysz `INSERT 0 1`, ale prompt `postgres=#` jeszcze nie wróci (sesja wykonuje `pg_sleep`), natychmiast przejdź do Sesji B i wykonaj:
 ```sql
 BEGIN;
 INSERT INTO fsm.stock_operations
@@ -72,7 +72,7 @@ VALUES
 SELECT pg_sleep(30);
 COMMIT;
 ```
-Gdy Sesja A czeka w `pg_sleep`, w Sesji B wykonaj:
+Gdy w Sesji A zobaczysz `INSERT 0 1`, ale prompt `postgres=#` jeszcze nie wróci (sesja wykonuje `pg_sleep`), w Sesji B wykonaj:
 ```sql
 BEGIN;
 INSERT INTO store_private.stock_reservations
