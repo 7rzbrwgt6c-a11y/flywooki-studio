@@ -27,15 +27,17 @@ async function load(){
   const who=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+access}});
   const user=await who.json().catch(()=>({}));
   if(!who.ok||!user.id)throw new Error("Nie udało się potwierdzić sesji administratora.");
-  const [products,published]=await Promise.all([
-   api("products?select=id,owner_id,name,cn_code,item_type,sale_price,active&order=name.asc",access),
-   api("storefront_publications?select=owner_id,product_id,is_published,featured_rank&owner_id=eq."+encodeURIComponent(user.id),access)
+  const [products,published,balances]=await Promise.all([
+   api("products?select=id,owner_id,name,cn_code,item_type,sale_price,active&item_type=eq.filament&order=name.asc",access),
+   api("storefront_publications?select=owner_id,product_id,is_published,featured_rank&owner_id=eq."+encodeURIComponent(user.id),access),
+   api("stock_balance?select=product_id,stock_quantity",access)
   ]);
   const byId=new Map(published.map(row=>[String(row.product_id),row]));
-  state.textContent="Zalogowano do FSM. Zmiany publikacji są zapisywane od razu.";
+  const stockById=new Map(balances.map(row=>[String(row.product_id),Number(row.stock_quantity)||0]));
+  state.textContent="Zalogowano do FSM. Lista pochodzi z bieżącego katalogu ADMIN; stany odczytuję z księgi magazynowej.";
   list.innerHTML=products.map(p=>{
    const publication=byId.get(String(p.id)),isPublished=!!publication?.is_published,disabled=!p.active;
-   return '<article class="manage-row"><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.cn_code||"Bez kodu")+' · '+esc(p.item_type||"produkt")+' · '+new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(Number(p.sale_price||0))+' · '+(disabled?"nieaktywny":"aktywny")+'</p><p class="'+(isPublished?"published":"unpublished")+'">'+(isPublished?"OPUBLIKOWANY":"NIEOPUBLIKOWANY")+'</p></div><button type="button" data-publish="'+esc(p.id)+'" '+(disabled?"disabled":"")+'>'+(isPublished?"COFNIJ PUBLIKACJĘ":"PUBLIKUJ W SKLEPIE")+'</button></article>';
+   return '<article class="manage-row"><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.cn_code||"Bez kodu")+' · '+"Filament"+' · '+new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(Number(p.sale_price||0))+' · '+esc(stockById.get(String(p.id))??0)+" szt. w FSM · "+(disabled?"nieaktywny":"aktywny")+'</p><p class="'+(isPublished?"published":"unpublished")+'">'+(isPublished?"OPUBLIKOWANY":"NIEOPUBLIKOWANY")+'</p></div><button type="button" data-publish="'+esc(p.id)+'" '+(disabled?"disabled":"")+'>'+(isPublished?"COFNIJ PUBLIKACJĘ":"PUBLIKUJ W SKLEPIE")+'</button></article>';
   }).join("")||'<p class="manage-note">Brak produktów w katalogu FSM.</p>';
   list.addEventListener("click",async event=>{
    const button=event.target.closest("[data-publish]");if(!button)return;
