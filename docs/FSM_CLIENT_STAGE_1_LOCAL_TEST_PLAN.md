@@ -160,3 +160,68 @@ Nowe pliki przygotowane, ale nieuruchomione:
 **Ważna uwaga:** projekt triggera podnosi funkcję `fsm.check_stock_balance()` do `SECURITY DEFINER`, aby mogła bezpośrednio odczytać prywatne rezerwacje mimo braku uprawnień ról aplikacyjnych do `store_private`. Jest to zmiana granicy bezpieczeństwa. Musi być przetestowana lokalnie z rolami `authenticated`, `service_role` oraz połączeniem administracyjnym. Nie wykonywać na produkcji.
 
 **Nie uznawać integracji magazynowej za gotową** bez testu dwóch równoległych połączeń PostgreSQL i potwierdzenia, że FSM ADMIN nie może wydać zarezerwowanej ilości.
+
+### Lokalny baseline i migracje — wykonanie potwierdzone 2026-12-16
+
+Użytkownik wygenerował lokalnie DDL:
+`supabase/baseline/fsm_schema_2026-12-16.sql` (27 116 B; lokalnie, nie opublikowano go w repozytorium).
+
+Statyczna kontrola DDL:
+- 14 tabel;
+- 1 widok;
+- 4 funkcje;
+- 4 triggery;
+- 24 indeksy;
+- 16 polityk;
+- 11 FK;
+- brak `INSERT INTO`, brak `COPY FROM`, brak JWT/service-role/API key/connection URI.
+- DDL zawiera stały adres administratora w politykach, dlatego plik pozostaje prywatny/lokalny.
+
+Użytkownik odtworzył ten schemat w lokalnym Supabase i potwierdził:
+- 14 tabel FSM, 1 widok `fsm.stock_balance`;
+- 4 funkcje, 4 triggery, 16 polityk;
+- RLS na wszystkich 14 tabelach;
+- indeks `products_owner_id_id_uidx` istnieje;
+- `fsm.stock_balance` zachowuje `security_invoker=true`.
+
+Lokalne migracje:
+- Stage 1A utworzył 10 tabel w `store_private`;
+- review patch utworzył 3 kolejne tabele;
+- po review patch: 13/13 tabel z RLS enabled i FORCE RLS, brak bezpośrednich uprawnień tabel i USAGE dla `anon`, `authenticated`, `service_role`;
+- `webhook_events.owner_id` jest nullable;
+- cztery powiązania nowych tabel mają `convalidated=true`.
+
+Poprawiony `test_stage1a_integrity.sql` zakończył się komunikatem:
+`ALL LOCAL STAGE 1A INTEGRITY TESTS PASSED`.
+
+Użytkownik potwierdził następnie, że fixture testowe zostały wycofane:
+- testowe produkty = 0;
+- testowe zamówienia = 0;
+- rezerwacje testowe = 0;
+- testowe zdarzenia webhook = 0;
+- testowe zapytania o wydruk = 0.
+
+### Wspólny guard FSM ADMIN + FSM CLIENT — projekt 2026-12-18
+
+Nowy draft:
+- `supabase/drafts/20261218_stock_reservation_guard.sql`.
+
+Nowy test behawioralny:
+- `supabase/verification/test_stock_reservation_guard.sql`.
+
+Wcześniejszy plik `20261216_stock_reservation_guard.sql` został oznaczony jako SUPERSEDED — nie stosować go.
+
+Nowy draft:
+- zmienia `fsm.check_stock_balance()` na `SECURITY DEFINER` właściciela postgres, `search_path = ''`;
+- ręcznie sprawdza, czy JWT authenticated ma `owner_id = auth.uid()`; dopuszcza trusted `service_role` i lokalnego `postgres/supabase_admin`;
+- przy rozchodzie liczy aktywne rezerwacje i blokuje tylko ruchy ujemne, które naruszyłyby zarezerwowaną ilość lub ujemny stan fizyczny;
+- rezerwacje pobierają dokładnie ten sam advisory lock `hashtextextended(owner_id || ':' || product_id, 0)`;
+- blokuje zmianę tożsamości rezerwacji i jej DELETE (zwalnianie przez status);
+- pozwala na rezerwację/rozchód w tej samej transakcji: najpierw aktualizacja `quantity_fulfilled` lub zwolnienie, potem wpis do `fsm.stock_operations`;
+- nie przyznaje bezpośredniego dostępu do prywatnych tabel ani EXECUTE do funkcji triggerów.
+
+**Status nowego draftu:** zapisany, ale NIE zastosowany lokalnie. Jego test behawioralny również nie został jeszcze uruchomiony.
+
+**Krytyczne ograniczenie:** sam test sekwencyjny nie wystarcza. Przed akceptacją wymagany jest rzeczywisty test dwóch równoległych sesji PostgreSQL (rezerwacja kontra rozchód), test roli authenticated z prawidłowym i obcym owner_id, test trusted service_role oraz regresja wszystkich ścieżek FSM ADMIN.
+
+**Nadal poza zakresem nowego patcha:** API/RPC zamówień, wygaśnięcie nieopłaconych rezerwacji, webhook Tpay, Edge Functions, Furgonetka, Storage klienta i dokumenty sprzedaży end-to-end.
