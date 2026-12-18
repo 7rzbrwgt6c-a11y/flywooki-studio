@@ -119,7 +119,8 @@ begin
     and sr.reservation_status in ('reserved', 'partially_fulfilled')
     and (sr.quantity_reserved - sr.quantity_fulfilled) > 0;
 
-  if current_stock + new.quantity_change < active_reserved then
+  if new.quantity_change < 0
+     and current_stock + new.quantity_change < active_reserved then
     raise exception
       'Stock issue would consume quantity reserved by online orders (owner %, product %, physical after issue %, reserved %)',
       new.owner_id,
