@@ -28,25 +28,47 @@ async function load(){
   const user=await who.json().catch(()=>({}));
   if(!who.ok||!user.id)throw new Error("Nie udało się potwierdzić sesji administratora.");
   const [products,published,balances]=await Promise.all([
-   api("products?select=id,owner_id,name,cn_code,item_type,sale_price,active&item_type=eq.filament&order=name.asc",access),
+   api("products?select=id,owner_id,name,cn_code,item_type,sale_price,active&item_type=neq.service&order=name.asc",access),
    api("storefront_publications?select=owner_id,product_id,is_published,featured_rank&owner_id=eq."+encodeURIComponent(user.id),access),
    api("stock_balance?select=product_id,stock_quantity",access)
   ]);
   const byId=new Map(published.map(row=>[String(row.product_id),row]));
   const stockById=new Map(balances.map(row=>[String(row.product_id),Number(row.stock_quantity)||0]));
-  state.textContent="Zalogowano do FSM. Lista pochodzi z bieżącego katalogu ADMIN; stany odczytuję z księgi magazynowej.";
+  state.textContent="Lista pochodzi z bieżącego katalogu FSM ADMIN. Stany są liczone z dziennika magazynowego.";
   list.innerHTML=products.map(p=>{
-   const publication=byId.get(String(p.id)),isPublished=!!publication?.is_published,disabled=!p.active;
-   return '<article class="manage-row"><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.cn_code||"Bez kodu")+' · '+"Filament"+' · '+new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(Number(p.sale_price||0))+' · '+esc(stockById.get(String(p.id))??0)+" szt. w FSM · "+(disabled?"nieaktywny":"aktywny")+'</p><p class="'+(isPublished?"published":"unpublished")+'">'+(isPublished?"OPUBLIKOWANY":"NIEOPUBLIKOWANY")+'</p></div><button type="button" data-publish="'+esc(p.id)+'" '+(disabled?"disabled":"")+'>'+(isPublished?"COFNIJ PUBLIKACJĘ":"PUBLIKUJ W SKLEPIE")+'</button></article>';
-  }).join("")||'<p class="manage-note">Brak produktów w katalogu FSM.</p>';
+   const publication=byId.get(String(p.id)),isPublished=!!publication?.is_published,disabled=!p.active,isFilament=p.item_type==="filament",stock=stockById.get(String(p.id))??0;
+   const offerControl=isFilament?'<button type="button" data-publish="'+esc(p.id)+'" '+(disabled?"disabled":"")+'>'+(isPublished?"COFNIJ PUBLIKACJĘ":"WYSTAW FILAMENT")+'</button>':'<span class="unpublished">TOWAR POZA OFERTĄ FILAMENTÓW</span>';
+   return '<article class="manage-row" data-product="'+esc(p.id)+'"><div class="manage-product"><h2>'+esc(p.name)+'</h2><p>'+esc(p.cn_code||"Bez kodu")+' · '+esc(p.item_type||"towar")+' · '+new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(Number(p.sale_price||0))+' · <b>'+esc(stock)+' szt. w FSM</b></p>'+(isFilament?'<p class="'+(isPublished?"published":"unpublished")+'">'+(isPublished?"OPUBLIKOWANY W KLIENCIE":"NIEOPUBLIKOWANY")+'</p>':'')+'</div><div class="manage-controls"><label>Stan fizyczny po spisie<input type="number" min="0" step="1" inputmode="numeric" data-stock-count value="'+esc(stock)+'"></label><button type="button" class="secondary" data-stocktake="'+esc(p.id)+'">ZAPISZ SPIS</button>'+offerControl+'</div></article>';
+  }).join("")||'<p class="manage-note">Brak towarów fizycznych w katalogu FSM.</p>';
   list.addEventListener("click",async event=>{
-   const button=event.target.closest("[data-publish]");if(!button)return;
-   button.disabled=true;
+   const publish=event.target.closest("[data-publish]");
+   if(publish){
+    publish.disabled=true;
+    try{
+     const id=publish.dataset.publish,current=byId.get(id),product=products.find(item=>String(item.id)===id);
+     await api("storefront_publications?on_conflict=owner_id%2Cproduct_id",access,{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{owner_id:product.owner_id,product_id:product.id,is_published:!current?.is_published,featured_rank:current?.featured_rank||0}});
+     location.reload();
+    }catch(error){state.textContent=error.message;publish.disabled=false;}
+    return;
+   }
+   const stockButton=event.target.closest("[data-stocktake]");
+   if(!stockButton)return;
+   const row=stockButton.closest(".manage-row"),input=row?.querySelector("[data-stock-count]"),productId=stockButton.dataset.stocktake;
+   const product=products.find(item=>String(item.id)===productId),counted=Number(input?.value);
+   if(!product||!Number.isSafeInteger(counted)||counted<0){state.textContent="Wpisz nieujemną, całkowitą ilość policzoną fizycznie.";return;}
+   if(!confirm("Zapisz spis dla „"+product.name+"”: "+counted+" szt.? Do dziennika trafi wyłącznie korekta różnicy."))return;
+   stockButton.disabled=true;
+   const pendingKey="fsm_stocktake_pending_"+productId;
+   let pending=null;try{pending=JSON.parse(localStorage.getItem(pendingKey)||"null")}catch{}
+   if(!pending||pending.counted!==counted){pending={counted,operationId:crypto.randomUUID()};localStorage.setItem(pendingKey,JSON.stringify(pending));}
    try{
-    const id=button.dataset.publish,current=byId.get(id),product=products.find(item=>String(item.id)===id);
-    await api("storefront_publications?on_conflict=owner_id%2Cproduct_id",access,{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{owner_id:product.owner_id,product_id:product.id,is_published:!current?.is_published,featured_rank:current?.featured_rank||0}});
+    const result=await api("rpc/apply_stocktake",access,{method:"POST",body:{p_product_id:productId,p_counted_quantity:counted,p_operation_id:pending.operationId}});
+    localStorage.removeItem(pendingKey);
+    const outcome=Array.isArray(result)?result[0]:result;
+    const change=Number(outcome?.quantity_change)||0;
+    state.textContent=change===0?"Stan już odpowiada spisowi; nie dodano korekty.":"Spis zapisany. Korekta: "+(change>0?"+":"")+change+" szt.";
     location.reload();
-   }catch(error){state.textContent=error.message;button.disabled=false;}
+   }catch(error){state.textContent=error.message;stockButton.disabled=false;}
   });
  }catch(error){state.textContent=error.message;list.innerHTML="";}
 }
