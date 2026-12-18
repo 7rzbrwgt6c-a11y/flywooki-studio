@@ -225,3 +225,41 @@ Nowy draft:
 **Krytyczne ograniczenie:** sam test sekwencyjny nie wystarcza. Przed akceptacją wymagany jest rzeczywisty test dwóch równoległych sesji PostgreSQL (rezerwacja kontra rozchód), test roli authenticated z prawidłowym i obcym owner_id, test trusted service_role oraz regresja wszystkich ścieżek FSM ADMIN.
 
 **Nadal poza zakresem nowego patcha:** API/RPC zamówień, wygaśnięcie nieopłaconych rezerwacji, webhook Tpay, Edge Functions, Furgonetka, Storage klienta i dokumenty sprzedaży end-to-end.
+
+## Instrukcja uruchomienia shared stock guard — lokalnie
+
+Po pobraniu najnowszej gałęzi `fsm-client/backend-stage-1` w lokalnym worktree:
+
+```powershell
+git fetch origin
+
+git show origin/fsm-client/backend-stage-1:supabase/drafts/20261218_stock_reservation_guard.sql |
+  Set-Content -Encoding ASCII .\supabase\drafts\20261218_stock_reservation_guard.sql
+
+git show origin/fsm-client/backend-stage-1:supabase/verification/test_stock_reservation_guard.sql |
+  Set-Content -Encoding ASCII .\supabase\verification\test_stock_reservation_guard.sql
+
+docker cp .\supabase\drafts\20261218_stock_reservation_guard.sql supabase_db_flywooki-studio-backend-stage-1:/tmp/stock_reservation_guard.sql
+
+docker exec supabase_db_flywooki-studio-backend-stage-1 psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /tmp/stock_reservation_guard.sql
+
+docker cp .\supabase\verification\test_stock_reservation_guard.sql supabase_db_flywooki-studio-backend-stage-1:/tmp/test_stock_reservation_guard.sql
+
+docker exec supabase_db_flywooki-studio-backend-stage-1 psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /tmp/test_stock_reservation_guard.sql
+```
+
+Nie dodawać `--single-transaction` do psql, ponieważ sam plik patcha zawiera `BEGIN/COMMIT`, a test zawiera `BEGIN/ROLLBACK`.
+
+Pozytywny wynik testu sekwencyjnego powinien zawierać:
+`ALL LOCAL STOCK RESERVATION GUARD TESTS PASSED` oraz końcowe `ROLLBACK`.
+
+## Test współbieżności — nadal wymagany
+
+Test `test_stock_reservation_guard.sql` jest sekwencyjny. Nie dowodzi jeszcze wyścigu dwóch połączeń. Po zaliczeniu go należy wykonać osobny test na dwóch niezależnych sesjach PostgreSQL:
+- sesja A trzyma blokadę po utworzeniu rezerwacji;
+- sesja B próbuje utworzyć rozchód tego samego owner+product;
+- po COMMIT sesji A sesja B musi zostać odrzucona, ponieważ naruszałaby aktywną rezerwację.
+
+Należy też przetestować scenariusz odwrotny: najpierw commit rozchodu, a potem próba rezerwacji. Obie operacje muszą być serializowane tym samym kluczem advisory lock.
+
+**Nie uznawać integracji magazynowej za gotową po samym teście sekwencyjnym.**
