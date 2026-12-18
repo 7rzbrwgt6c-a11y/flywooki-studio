@@ -49,8 +49,11 @@ select
 from fsm.storefront_publications pub
 join fsm.products p
   on p.owner_id = pub.owner_id and p.id = pub.product_id
-left join fsm.stock_balance sb
-  on sb.owner_id = p.owner_id and sb.product_id = p.id
+left join lateral (
+  select coalesce(sum(op.quantity_change), 0) as stock_quantity
+  from fsm.stock_operations op
+  where op.owner_id = p.owner_id and op.product_id = p.id
+) sb on true
 where pub.is_published and p.active;
 
 grant select on public.storefront_products to anon, authenticated;
