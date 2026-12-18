@@ -1,24 +1,45 @@
 // FSM CLIENT — Stage 1 storefront prototype.
 // Product records below are demo fixtures only. No Supabase writes or live stock operations.
-const demoProducts = [
-  {id:"demo-pla-001",name:"PLA Basic — Black",category:"filament",categoryLabel:"Filament",meta:"PLA • 1,75 mm • 1 kg",price:69.90,tag:"BESTSELLER",visual:"spool",featured:1},
-  {id:"demo-petg-002",name:"PETG Technical — Clear",category:"filament",categoryLabel:"Filament",meta:"PETG • 1,75 mm • 1 kg",price:84.90,tag:"TECH SERIES",visual:"spool",featured:2},
-  {id:"demo-asa-003",name:"ASA Pro — Graphite",category:"filament",categoryLabel:"Filament",meta:"ASA • 1,75 mm • 1 kg",price:99.00,tag:"OUTDOOR",visual:"spool",featured:3},
-  {id:"demo-pla-004",name:"PLA Silk — Gold",category:"filament",categoryLabel:"Filament",meta:"PLA SILK • 1,75 mm • 1 kg",price:89.90,tag:"SPECIAL",visual:"spool",featured:4},
-  {id:"demo-part-005",name:"Uchwyt warsztatowy MOD-01",category:"product",categoryLabel:"Produkt 3D",meta:"Wydruk 3D • PETG",price:34.00,tag:"3D PRODUCT",visual:"part",featured:5},
-  {id:"demo-part-006",name:"Organizer modułowy",category:"product",categoryLabel:"Produkt 3D",meta:"Wydruk 3D • PLA",price:49.00,tag:"DESIGN",visual:"cube",featured:6},
-  {id:"demo-acc-007",name:"Dysza mosiężna 0,4 mm",category:"accessory",categoryLabel:"Akcesoria",meta:"Mosiądz • V6",price:12.50,tag:"ACCESSORY",visual:"nozzle",featured:7},
-  {id:"demo-acc-008",name:"Zestaw narzędzi do druku",category:"accessory",categoryLabel:"Akcesoria",meta:"Zestaw • 5 elementów",price:27.90,tag:"WORKSHOP",visual:"tools",featured:8},
-  {id:"demo-service-009",name:"Usługa druku 3D — wycena",category:"service",categoryLabel:"Usługa druku 3D",meta:"Wydruk na podstawie pliku • PLA / PETG / ASA",price:25.00,tag:"NA ZAMÓWIENIE",visual:"service",featured:9,orderNote:"Cena przykładowa za usługę startową. Ostateczna wycena zależy od materiału, czasu druku i przygotowania modelu."},
-  {id:"demo-service-010",name:"Projektowanie modelu 3D",category:"service",categoryLabel:"Usługa projektowa",meta:"Modelowanie • dopasowanie • prototyp",price:60.00,tag:"PROJEKT 3D",visual:"design",featured:10,orderNote:"Cena przykładowa. Zakres i koszt projektu ustalane indywidualnie."},
-  {id:"demo-custom-011",name:"Element montażowy — na wymiar",category:"custom",categoryLabel:"Produkt na zamówienie",meta:"Personalizowany wymiar • wybór materiału",price:39.00,tag:"CUSTOM MADE",visual:"custom",featured:11,orderNote:"Produkt wykonywany na zamówienie. Wymiary i parametry wymagają potwierdzenia przed realizacją."},
-  {id:"demo-custom-012",name:"Personalizowany organizer",category:"custom",categoryLabel:"Produkt na zamówienie",meta:"Projekt pod konkretny układ • druk 3D",price:55.00,tag:"MADE TO ORDER",visual:"cube",featured:12,orderNote:"Cena demonstracyjna. Ostateczna cena zależy od projektu i specyfikacji."}
-];
+let demoProducts = [];
+const SUPABASE_URL = "https://cgjmsdoeiohzefucxrev.supabase.co";
+const SUPABASE_KEY = "sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
 
 const state = {category:"all",query:"",sort:"featured",cart:new Map()};
 const $ = (id) => document.getElementById(id);
 const money = (value) => new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(value);
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function loadStorefront(){
+  const notice=document.querySelector(".demo-notice");
+  const showNotice=(title,message)=>{if(notice)notice.innerHTML='<span>i</span><div><b>'+escapeHTML(title)+'</b><small>'+escapeHTML(message)+'</small></div>';};
+  showNotice("KATALOG FSM","Pobieram aktualną ofertę i dostępność z Supabase…");
+  const managerLink=document.createElement("a");
+  managerLink.href="./manage.html";managerLink.id="adminManageLink";managerLink.className="cart-button";
+  managerLink.textContent="ZARZĄDZAJ OFERTĄ";
+  managerLink.hidden=!localStorage.getItem("fsm_sb_access_token");
+  document.querySelector(".header-actions")?.append(managerLink);
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/storefront_products?select=product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,available,featured_rank&order=featured_rank.asc,name.asc",{
+      headers:{apikey:SUPABASE_KEY,"Accept-Profile":"public"}
+    });
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const rows=await response.json();
+    demoProducts=rows.map((row,index)=>{
+      const type=String(row.item_type||"product").toLowerCase();
+      const category=type==="filament"?"filament":type==="service"?"service":type==="custom"?"custom":type==="accessory"?"accessory":"product";
+      const categoryLabel={filament:"Filament",product:"Produkt 3D",service:"Usługa",custom:"Na zamówienie",accessory:"Akcesoria"}[category];
+      const details=[row.material,row.color,row.unit_weight?Number(row.unit_weight).toLocaleString("pl-PL")+" g":null].filter(Boolean).join(" • ");
+      return {id:row.product_id,name:row.name,category,categoryLabel,meta:details||row.cn_code||"Produkt FSM",price:Number(row.sale_price||0),tag:row.available?"DOSTĘPNY":"CHWILOWO NIEDOSTĘPNY",visual:category==="filament"?"spool":category==="service"?"service":"part",featured:Number(row.featured_rank||index+1),available:!!row.available,orderNote:null};
+    });
+    renderCart();loadStorefront();
+    showNotice("AKTUALNA OFERTA FSM","Ceny i dostępność pochodzą z bazy FSM Admin.");
+    managerLink.hidden=!localStorage.getItem("fsm_sb_access_token");
+  }catch(error){
+    demoProducts=[];renderProducts();renderCart();
+    showNotice("KATALOG NIEDOSTĘPNY","Nie udało się pobrać opublikowanych produktów. Spróbuj odświeżyć stronę.");
+    console.error("Supabase storefront load failed:",error);
+  }
+}
 
 function visualMarkup(product){
   if(product.visual==="service") return '<div class="product-abstract service-visual">3D<br><small>PRINT</small></div>';
@@ -49,8 +70,8 @@ function renderProducts(){
         <div class="product-category">${escapeHTML(p.categoryLabel)}</div>
         <h3>${escapeHTML(p.name)}</h3>
         <div class="product-meta">${escapeHTML(p.meta)}</div>
-        <div class="product-buy"><div class="product-price">${money(p.price)}<small>${p.category==="service"||p.category==="custom"?"cena orientacyjna":"cena przykładowa"}</small></div>
-          <button class="add-button" type="button" data-add="${escapeHTML(p.id)}">DODAJ +</button></div>
+        <div class="product-buy"><div class="product-price">${money(p.price)}<small>${p.available?"Dostępny w FSM":"Brak na stanie"}</small></div>
+          <button class="add-button" type="button" data-add="${escapeHTML(p.id)}" ${p.available?"":"disabled"}>${p.available?"DODAJ +":"BRAK"}</button></div>
       </div>
     </article>`).join("");
   $("emptyState").hidden=products.length!==0;
