@@ -1,5 +1,4 @@
-// FSM CLIENT — Stage 1 storefront prototype.
-// Product records below are demo fixtures only. No Supabase writes or live stock operations.
+// FSM CLIENT — catalog loaded from the shared Supabase database.
 let demoProducts = [];
 const SUPABASE_URL = "https://cgjmsdoeiohzefucxrev.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
@@ -31,7 +30,7 @@ async function loadStorefront(){
       const details=[row.material,row.color,row.unit_weight?Number(row.unit_weight).toLocaleString("pl-PL")+" g":null].filter(Boolean).join(" • ");
       return {id:row.product_id,name:row.name,category,categoryLabel,meta:details||row.cn_code||"Produkt FSM",price:Number(row.sale_price||0),tag:row.available?"DOSTĘPNY":"CHWILOWO NIEDOSTĘPNY",visual:category==="filament"?"spool":category==="service"?"service":"part",featured:Number(row.featured_rank||index+1),available:!!row.available,orderNote:null};
     });
-    renderCart();loadStorefront();
+    renderProducts();renderCart();
     showNotice("AKTUALNA OFERTA FSM","Ceny i dostępność pochodzą z bazy FSM Admin.");
     managerLink.hidden=!localStorage.getItem("fsm_sb_access_token");
   }catch(error){
@@ -133,4 +132,4 @@ $("drawerBackdrop").addEventListener("click",closeCart);
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape")closeCart();});
 $("checkoutButton").addEventListener("click",()=>showToast("Demo: zamówienia i wycena usług nie są jeszcze wysyłane. Skontaktuj się w sprawie indywidualnej realizacji."));
 $("year").textContent=new Date().getFullYear();
-renderProducts();renderCart();
+renderCart();loadStorefront();
