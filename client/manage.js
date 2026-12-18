@@ -45,7 +45,7 @@ async function load(){
     await api("storefront_publications?on_conflict=owner_id%2Cproduct_id",access,{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{owner_id:product.owner_id,product_id:product.id,is_published:!current?.is_published,featured_rank:current?.featured_rank||0}});
     location.reload();
    }catch(error){state.textContent=error.message;button.disabled=false;}
-  },{once:true});
+  });
  }catch(error){state.textContent=error.message;list.innerHTML="";}
 }
 load();
