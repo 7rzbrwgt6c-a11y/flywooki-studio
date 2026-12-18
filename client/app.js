@@ -18,7 +18,7 @@ async function loadStorefront(){
   managerLink.hidden=!localStorage.getItem("fsm_sb_access_token");
   document.querySelector(".header-actions")?.append(managerLink);
   try{
-    const response=await fetch(SUPABASE_URL+"/rest/v1/storefront_products?select=product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank&order=featured_rank.asc,name.asc",{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/storefront_products?select=product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank,available&order=featured_rank.asc,name.asc",{
       headers:{apikey:SUPABASE_KEY,"Accept-Profile":"public"}
     });
     if(!response.ok)throw new Error("HTTP "+response.status);
@@ -28,7 +28,7 @@ async function loadStorefront(){
       const category=type==="filament"?"filament":type==="service"?"service":type==="custom"?"custom":type==="accessory"?"accessory":"product";
       const categoryLabel={filament:"Filament",product:"Produkt 3D",service:"Usługa",custom:"Na zamówienie",accessory:"Akcesoria"}[category];
       const details=[row.material,row.color,row.unit_weight?Number(row.unit_weight).toLocaleString("pl-PL")+" g":null].filter(Boolean).join(" • ");
-      return {id:row.product_id,name:row.name,category,categoryLabel,meta:details||row.cn_code||"Produkt FSM",price:Number(row.sale_price||0),tag:"OFERTA FSM",visual:category==="filament"?"spool":category==="service"?"service":"part",featured:Number(row.featured_rank||index+1),available:true,orderNote:null};
+      return {id:row.product_id,name:row.name,category,categoryLabel,meta:details||row.cn_code||"Produkt FSM",price:Number(row.sale_price||0),tag:row.available?"DOSTĘPNY":"BRAK NA STANIE",visual:category==="filament"?"spool":category==="service"?"service":"part",featured:Number(row.featured_rank||index+1),available:!!row.available,orderNote:null};
     });
     renderProducts();renderCart();
     showNotice("AKTUALNA OFERTA FSM","Ceny pochodzą z FSM Admin. Koszyk jest podglądowy; zamówienia nie są jeszcze wysyłane.");
@@ -69,7 +69,7 @@ function renderProducts(){
         <div class="product-category">${escapeHTML(p.categoryLabel)}</div>
         <h3>${escapeHTML(p.name)}</h3>
         <div class="product-meta">${escapeHTML(p.meta)}</div>
-        <div class="product-buy"><div class="product-price">${money(p.price)}<small>cena z FSM</small></div>
+        <div class="product-buy"><div class="product-price">${money(p.price)}<small>${p.available?"Dostępny":"Brak na stanie"}</small></div>
           <button class="add-button" type="button" data-add="${escapeHTML(p.id)}" ${p.available?"":"disabled"}>${p.available?"DODAJ +":"BRAK"}</button></div>
       </div>
     </article>`).join("");
