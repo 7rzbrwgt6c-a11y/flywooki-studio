@@ -164,3 +164,51 @@ Każdy scenariusz musi być wykonany na lokalnym PostgreSQL, na dwóch sesjach. 
 6. Dopiero po odbiorze lokalnym rozważać integrację API FSM CLIENT.
 
 **Status po analizie:** wspólny punkt zapisu FSM ADMIN został wskazany. Nie zmieniono jeszcze `fsm.check_stock_balance()`, triggerów, RLS, grantów, FSM ADMIN ani produkcyjnego Supabase.
+
+## Aktualizacja projektu — draft wspólnego guardu 2026-12-18
+
+Użytkownik zakończył wcześniej:
+- Stage 1A integrity test: `ALL LOCAL STAGE 1A INTEGRITY TESTS PASSED`;
+- potwierdzenie braku fixture po rollback: produkty, zamówienia, rezerwacje, webhooki i zapytania o wydruk = 0.
+
+Przygotowano nowy draft:
+- `supabase/drafts/20261218_stock_reservation_guard.sql`;
+- test zachowania `supabase/verification/test_stock_reservation_guard.sql`.
+
+Starszy draft `supabase/drafts/20261216_stock_reservation_guard.sql` jest oznaczony jako SUPERSEDED — nie stosować.
+
+### Co robi nowy draft
+
+1. Zmienia `fsm.check_stock_balance()` na `SECURITY DEFINER` właściciela postgres, z pustym `search_path`.
+2. Jawnie weryfikuje `NEW.owner_id = auth.uid()` dla roli `authenticated`; dopuszcza trusted `service_role` oraz połączenie administracyjne `postgres/supabase_admin`. Pozostałe konteksty są odrzucane.
+3. Liczy aktywne rezerwacje jako `SUM(quantity_reserved - quantity_fulfilled)` dla statusów `reserved` i `partially_fulfilled`.
+4. Blokuje ujemny ruch, który obniżyłby fizyczny stan poniżej aktywnych rezerwacji lub poniżej zera.
+5. Przy dodaniu/zwiększeniu rezerwacji pobiera dokładnie ten sam advisory lock `hashtextextended(owner_id || ':' || product_id, 0)` i odrzuca rezerwację ponad stan fizyczny.
+6. Zmiana tożsamości rezerwacji (owner/product/order/item) jest niedozwolona; usunięcie rekordu jest odrzucane. Zwolnienie jest zmianą statusu.
+7. Identyczny, już zapisany ruch magazynowy może być pominięty w triggerze po porównaniu klucza idempotencji i niezmiennych pól; reuse tego samego klucza z innym payloadem jest błędem.
+8. Nie daje żadnej roli aplikacyjnej bezpośredniego dostępu do prywatnych tabel ani EXECUTE do funkcji triggerów.
+
+### Status bezpieczeństwa
+
+To zmienia dotychczasową granicę bezpieczeństwa z SECURITY INVOKER na SECURITY DEFINER, więc trzeba zweryfikować:
+- tenant check dla JWT authenticated;
+- brak możliwości przypisania obcego owner_id;
+- zachowanie trusted service_role wyłącznie w serwerowym kontekście;
+- brak bezpośrednich uprawnień i EXECUTE dla anon/authenticated/service_role;
+- działanie z Supabase REST/PostgREST, nie tylko przez superuser SQL Editor.
+
+### Ważna reguła fulfillment
+
+Funkcja triggera stock operation pobiera ten sam advisory lock co trigger rezerwacji. Zaufana funkcja realizacji musi w JEDNEJ transakcji najpierw zmniejszyć pozostałą rezerwację (lub ustawić fulfilled/released), a następnie dodać ujemną operację do `fsm.stock_operations`. Oba triggery używają tego samego locka, więc kolejność ta nie pozwala ADMIN-owi równolegle wydać tej samej ilości.
+
+### Niezmienny ogranicznik statusu
+
+Guard liczy wyłącznie `reservation_status IN ('reserved','partially_fulfilled')`. Nie wygasza sam rezerwacji na podstawie `orders.expires_at` ani statusu płatności. Przyszłe API/worker musi jawnie zwolnić rezerwację po nieudanej płatności, anulowaniu lub wygaśnięciu. Jest to fail-closed: może czasowo blokować zapas, ale nie powinno pozwalać na oversell.
+
+### Test behawioralny
+
+`test_stock_reservation_guard.sql` jest transakcyjny i kończy się ROLLBACK. Sprawdza konfigurację SECURITY DEFINER, właściciela funkcji, pusty `search_path`, brak bezpośredniego EXECUTE, aktywność triggera, nadrezerwację, blokowanie rozchodu zarezerwowanego zapasu, dostępny rozchód, retry tej samej operacji, atomowe fulfillment, blokadę fizycznego stanu ujemnego i zakaz usuwania rezerwacji.
+
+**Status:** oba pliki zapisane na gałęzi dokumentacyjnej; nowy patch nie został jeszcze zastosowany lokalnie, a test nie został uruchomiony.
+
+**Warunek odbioru:** po pozytywnych testach sekwencyjnych konieczny jest rzeczywisty test dwóch równoległych połączeń PostgreSQL (rezerwacja kontra rozchód) i regresja FSM ADMIN. Bez tego nie wolno uznać integracji magazynowej za gotową.
