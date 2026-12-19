@@ -2338,13 +2338,19 @@ async function syncPurchasesToCloud(ctx,remoteSuppliers){
  // Ensure stable IDs for all documents and lines before any network operation.
  let idsChanged=false;for(const doc of localDocs){if(!doc.id){doc.id=crypto.randomUUID();idsChanged=true}if(!Array.isArray(doc.items))doc.items=[];for(const item of doc.items){if(!item.id){item.id=crypto.randomUUID();idsChanged=true}if(!item.updatedAt)item.updatedAt=doc.updatedAt||doc.created||new Date().toISOString()}if(!doc.updatedAt)doc.updatedAt=doc.created||new Date().toISOString();}
  if(idsChanged)localStorage.setItem(KEY,JSON.stringify(data));
- let remoteProducts=await ctx.getAll('products?select=id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active&order=name.asc','Odczyt katalogu produktów');
- let remoteProductById=new Map(remoteProducts.map(p=>[String(p.id),p])),remoteProductByCn=new Map(remoteProducts.filter(p=>p.cn_code).map(p=>[normalizeProductCn(p.cn_code),p]));
+ let remoteProducts=await ctx.getAll('products?select=id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active,deleted_at&order=name.asc','Odczyt katalogu produktów');
+ const deletedPurchaseMarkers=await ctx.getAll('deleted_products?select=product_id,cn_code','Odczyt znaczników usunięcia przed synchronizacją zakupów');
+ const deletedPurchaseIds=new Set(deletedPurchaseMarkers.map(row=>String(row.product_id)));
+ const deletedPurchaseCodes=new Set(deletedPurchaseMarkers.map(row=>normalizeProductCn(row.cn_code||'')).filter(Boolean));
+ for(const rp of remoteProducts){if(rp.deleted_at||rp.active===false){deletedPurchaseIds.add(String(rp.id));const code=normalizeProductCn(rp.cn_code||'');if(code)deletedPurchaseCodes.add(code);}}
+ const isDeletedPurchaseProduct=p=>deletedPurchaseIds.has(String(p.id||''))||(p.cnId&&deletedPurchaseCodes.has(normalizeProductCn(p.cnId)));
+ const localCountBeforeDeletionFilter=data.products.length;
+ data.products=data.products.filter(p=>!isDeletedPurchaseProduct(p));
+ if(data.products.length!==localCountBeforeDeletionFilter)localStorage.setItem(KEY,JSON.stringify(data));
+ const remoteProductById=new Map(remoteProducts.map(p=>[String(p.id),p])),remoteProductByCn=new Map(remoteProducts.filter(p=>p.cn_code).map(p=>[normalizeProductCn(p.cn_code),p]));
  const localProductById=new Map(data.products.map(p=>[String(p.id),p])),localProductByCn=new Map(data.products.map(p=>[normalizeProductCn(p.cnId),p]).filter(([cn])=>cn));
  // Last-resort repair at the purchase boundary: if a purchase references a product
  // present locally but absent remotely, publish that exact local card and re-read it.
- const deletedPurchaseMarkers=await ctx.getAll('deleted_products?select=product_id,cn_code','Odczyt usuniętych kartotek przed naprawą dokumentów zakupu');
- const deletedPurchaseCodes=new Set(deletedPurchaseMarkers.map(row=>normalizeProductCn(row.cn_code||'')).filter(Boolean));
  const missingPurchaseCodes=[...new Set(localDocs.flatMap(doc=>(doc.items||[]).map(item=>String(item.cn||'').trim()).filter(cn=>cn&&!remoteProductByCn.has(normalizeProductCn(cn)))))];
  const deletedPurchaseReferences=missingPurchaseCodes.filter(cn=>deletedPurchaseCodes.has(normalizeProductCn(cn)));
  if(deletedPurchaseReferences.length)throw new Error('Dokument zakupu odwołuje się do trwale usuniętej kartoteki (CN '+deletedPurchaseReferences.join(', ')+'). Nie odtworzyłem produktu i nie usunąłem dokumentu; sprawdź pozycję historii przed synchronizacją.');
@@ -2363,7 +2369,7 @@ async function syncPurchasesToCloud(ctx,remoteSuppliers){
   if(stillMissing.length)throw new Error('Nie udało się potwierdzić kartotek w Supabase: CN '+stillMissing.join(', ')+'. Dokumenty zakupowe i ruchy magazynowe nie zostały wysłane.');
  }
  const localForRemoteProduct=new Map();
- for(const rp of remoteProducts){let p=localProductById.get(String(rp.id))||localProductByCn.get(normalizeProductCn(rp.cn_code||''));if(!p){p={id:rp.id,cnId:rp.cn_code||('REMOTE-'+String(rp.id).slice(0,8)),name:rp.name||'Produkt z Supabase',brand:rp.manufacturer||'Nieznany',category:rp.material||'Inny',color:rp.color||'',stock:0,unitWeight:1000,unitCost:Number(rp.purchase_price_gross)||Number(rp.purchase_price_net)||0,retailPrice:Number(rp.sale_price)||0,lowThreshold:1,image:'',createdAt:new Date().toISOString()};data.products.push(p);localProductById.set(p.id,p);localProductByCn.set(normalizeProductCn(p.cnId),p);}else{if(!p.id)p.id=rp.id;if(!p.cnId&&rp.cn_code)p.cnId=rp.cn_code;}
+ for(const rp of remoteProducts){let p=localProductById.get(String(rp.id))||localProductByCn.get(normalizeProductCn(rp.cn_code||''));if(!p){p={id:rp.id,cnId:rp.cn_code||('REMOTE-'+String(rp.id).slice(0,8)),name:rp.name||'Produkt z Supabase',brand:rp.manufacturer||'Nieznany',category:rp.material||'Inny',color:rp.color||'',stock:0,unitWeight:1000,unitCost:Number(rp.purchase_price_gross)||Number(rp.purchase_price_net)||0,retailPrice:Number(rp.sale_price)||0,lowThreshold:1,image:'',createdAt:new Date().toISOString()};if(!isDeletedPurchaseProduct(p)){data.products.push(p);localProductById.set(String(p.id),p);if(p.cnId)localProductByCn.set(normalizeProductCn(p.cnId),p);}}else{if(!p.id)p.id=rp.id;if(!p.cnId&&rp.cn_code)p.cnId=rp.cn_code;}
   localForRemoteProduct.set(rp.id,p);
  }
  const remoteDocs=await ctx.getAll('purchase_documents?select=id,supplier_id,document_number,document_date,currency,total_net,total_gross,shipping_cost,notes,created_at,updated_at&order=document_date.asc','Odczyt dokumentów zakupowych');
