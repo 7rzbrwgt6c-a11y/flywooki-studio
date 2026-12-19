@@ -55,16 +55,37 @@ declare
 begin
   normalized_cn := nullif(upper(regexp_replace(btrim(coalesce(new.cn_code, '')), '\s+', '', 'g')), '');
 
-  if tg_op = 'UPDATE' and old.deleted_at is not null then
-    if new.deleted_at is null or new.active is distinct from false then
+  if tg_op = 'UPDATE' then
+    if old.deleted_at is not null then
+      if new.deleted_at is null or new.active is distinct from false then
+        raise exception using errcode = '23514', message = 'product_has_deletion_tombstone';
+      end if;
+      return new;
+    end if;
+
+    if old.active is false and new.active is true then
       raise exception using errcode = '23514', message = 'product_has_deletion_tombstone';
     end if;
-    return new;
-  end if;
 
-  -- The RPC uses this one transition to mark a referenced product as deleted.
-  if tg_op = 'UPDATE' and old.deleted_at is null and new.deleted_at is not null and new.active is false then
-    return new;
+    -- Older clients archive by setting active=false. Convert that transition into
+    -- the same durable tombstone so any other client cannot reactivate it.
+    if old.active is distinct from false and new.active is false then
+      insert into fsm.deleted_products (owner_id, product_id, cn_code, product_name)
+      values (
+        new.owner_id,
+        new.id,
+        normalized_cn,
+        new.name
+      )
+      on conflict (owner_id, product_id) do nothing;
+      new.deleted_at := coalesce(new.deleted_at, now());
+      return new;
+    end if;
+
+    -- The delete RPC performs this explicit transition after inserting the marker.
+    if new.deleted_at is not null and new.active is false then
+      return new;
+    end if;
   end if;
 
   if exists (
@@ -87,7 +108,6 @@ drop trigger if exists products_guard_deleted_resurrection on fsm.products;
 create trigger products_guard_deleted_resurrection
   before insert or update on fsm.products
   for each row execute function fsm.guard_deleted_product_resurrection();
-
 create or replace function fsm.delete_product(p_product_id uuid)
 returns text
 language plpgsql
