@@ -1955,19 +1955,25 @@ document.getElementById('addTrustedPartner')?.addEventListener('click',()=>partn
 function exportData(){let blob=new Blob([JSON.stringify({version:5,app:'Flywooki Studio',exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flywooki-studio-backup-'+dateNow()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 async function deleteProduct(id){
- const p=data.products.find(q=>q.id===id);if(!p)return;
- if(!confirm('Usunąć „'+p.name+'” ('+p.cnId+') z bazy Supabase? Dokumenty i ruchy powiązane z produktem nie będą kasowane.'))return;
+ const p=data.products.find(q=>String(q.id)===String(id));if(!p)return;
+ if(!confirm('Usunąć „'+p.name+'” ('+p.cnId+') z bazy Supabase? Historia i zdjęcia powiązane z produktem zostaną zachowane.'))return;
  const button=[...document.querySelectorAll('[data-delete]')].find(item=>String(item.dataset.delete)===String(id));if(button)button.disabled=true;
  try{
   if(!cloudConnected())throw new Error('Połącz FSM z Supabase przed usunięciem produktu.');
-  const ctx=await cloudApiContext(),path='products?select=id&id=eq.'+encodeURIComponent(id);
-  const existing=await ctx.getAll(path,'Sprawdzenie produktu w Supabase');
-  if(existing.length){await ctx.deleteBy('products','id',id);const remaining=await ctx.getAll(path,'Potwierdzenie usunięcia produktu');if(remaining.length)throw new Error('Supabase nie potwierdził usunięcia kartoteki.');}
-  data.products=data.products.filter(q=>q.id!==id);save();
+  const ctx=await cloudApiContext(),result=await ctx.rpc('delete_product',{p_product_id:id});
+  if(result!=='deleted'&&result!=='marked_deleted')throw new Error(result==='not_found'?'Produkt nie istnieje w Supabase. Synchronizacja nie usunęła go z lokalnej listy.':'Supabase zwrócił nieznany wynik usuwania.');
+  const marker=await ctx.getAll('deleted_products?select=product_id&product_id=eq.'+encodeURIComponent(id),'Potwierdzenie trwałego oznaczenia usunięcia');
+  if(!marker.some(row=>String(row.product_id)===String(id)))throw new Error('Supabase nie potwierdził znacznika usunięcia.');
+  if(result==='deleted'){
+   const remaining=await ctx.getAll('products?select=id&id=eq.'+encodeURIComponent(id),'Potwierdzenie fizycznego usunięcia produktu');
+   if(remaining.length)throw new Error('Produkt nadal istnieje w Supabase.');
+  }else{
+   const remaining=await ctx.getAll('products?select=id,active,deleted_at&id=eq.'+encodeURIComponent(id),'Potwierdzenie zachowania historii produktu');
+   if(!remaining.some(row=>String(row.id)===String(id)&&row.active===false&&!!row.deleted_at))throw new Error('Supabase nie potwierdził oznaczenia produktu jako usuniętego.');
+  }
+  data.products=data.products.filter(q=>String(q.id)!==String(id));save();
  }catch(error){
-  const detail=String(error?.message||error);
-  if(/23503|foreign key|violates.*constraint|referenced/i.test(detail))alert('Nie można usunąć produktu: jest powiązany z dokumentem zakupu, sprzedaży lub ruchem magazynowym. Baza zachowuje te powiązania, więc nie skasowałem ani produktu, ani historii.');
-  else alert('Nie udało się usunąć produktu z Supabase: '+detail);
+  alert('Nie udało się potwierdzić usunięcia produktu w Supabase: '+String(error?.message||error));
   if(button)button.disabled=false;
  }
 }
@@ -2190,7 +2196,7 @@ async function syncCatalogToCloud(ctx){
  // Pull the actual remote catalogue first. The local fingerprint cannot prove that
  // a product still exists in Supabase (it may have been removed remotely or skipped
  // during a previously partial sync).
- const fieldsBase='id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active,notes,updated_at';
+ const fieldsBase='id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active,deleted_at,notes,updated_at';
  const fieldsCategories=fieldsBase+',catalog_category_id,catalog_subcategory_id';
  const fieldsLabels=fieldsBase+',storefront_bestseller,storefront_new,storefront_promotion';
  const fieldsAll=fieldsCategories+',storefront_bestseller,storefront_new,storefront_promotion';
@@ -2221,6 +2227,14 @@ async function syncCatalogToCloud(ctx){
   }
  }
  if(!selectedFields)throw lastSchemaError||new Error('Nie udało się odczytać schematu katalogu Supabase.');
+ const deletedRows=await ctx.getAll('deleted_products?select=product_id,cn_code','Odczyt trwałych znaczników usunięcia');
+ const deletedIds=new Set(deletedRows.map(row=>String(row.product_id)));
+ const deletedCns=new Set(deletedRows.map(row=>normalizeProductCn(row.cn_code||'')).filter(Boolean));
+ for(const row of remote){if(row.deleted_at||row.active===false){deletedIds.add(String(row.id));const code=normalizeProductCn(row.cn_code||'');if(code)deletedCns.add(code);}}
+ const isDeletedProduct=p=>deletedIds.has(String(p.id||''))||(p.cnId&&deletedCns.has(normalizeProductCn(p.cnId)));
+ const localCountBeforeDeletionFilter=data.products.length;
+ data.products=data.products.filter(p=>!isDeletedProduct(p));
+ if(data.products.length!==localCountBeforeDeletionFilter)localStorage.setItem(KEY,JSON.stringify(data));
  const localRows=data.products.map(p=>({id:p.id,name:p.name,manufacturer:p.brand||null,material:p.category||null,color:p.color||null,color_code:null,cn_code:String(p.cnId||'').trim()||null,item_type:p.itemType||'filament',purchase_price_net:Number(p.unitCost)||0,purchase_price_gross:Number(p.unitCost)||0,sale_price:Number(p.retailPrice)||0,unit_weight:Number(p.unitWeight)||1000,low_threshold:Number(p.lowThreshold)||1,active:true,notes:p.notes||null,...(categoryCloudEnabled?{catalog_category_id:p.categoryId||null,catalog_subcategory_id:p.subcategoryId||null}:{}),...(labelsCloudEnabled?{storefront_bestseller:!!p.storefrontBestseller,storefront_new:!!p.storefrontNew,storefront_promotion:!!p.storefrontPromotion}:{})}));
  const localHash=await fingerprint(localRows),cachedHash=oauthStore.getItem('fsm_catalog_sync_hash')||'';
  const makeMaps=rows=>({byId:new Map(rows.map(r=>[String(r.id),r])),byCn:new Map(rows.filter(r=>r.cn_code).map(r=>[normalizeProductCn(r.cn_code),r]))});
@@ -2256,6 +2270,7 @@ async function syncCatalogToCloud(ctx){
  const byCn=new Map(data.products.map(p=>[normalizeProductCn(p.cnId||''),p]).filter(([cn])=>cn));
  let changed=false;
  for(const rp of remote){
+  if(rp.deleted_at||rp.active===false)continue;
   let p=byId.get(String(rp.id))||(rp.cn_code?byCn.get(normalizeProductCn(rp.cn_code)):null);
   if(!p){
    p={id:rp.id,cnId:rp.cn_code||('REMOTE-'+String(rp.id).slice(0,8)),name:rp.name||'Produkt z Supabase',brand:rp.manufacturer||'Nieznany',category:rp.material||'Inny',categoryId:categoryCloudEnabled?(rp.catalog_category_id||null):null,subcategoryId:categoryCloudEnabled?(rp.catalog_subcategory_id||null):null,color:rp.color||'',unitWeight:Number(rp.unit_weight)||1000,unitCost:Number(rp.purchase_price_gross)||Number(rp.purchase_price_net)||0,retailPrice:Number(rp.sale_price)||0,stock:0,lowThreshold:Number(rp.low_threshold)||1,itemType:rp.item_type||'filament',image:'',createdAt:rp.created_at||new Date().toISOString(),storefrontBestseller:labelsCloudEnabled?!!rp.storefront_bestseller:false,storefrontNew:labelsCloudEnabled?!!rp.storefront_new:false,storefrontPromotion:labelsCloudEnabled?!!rp.storefront_promotion:false};
@@ -2277,7 +2292,8 @@ async function cloudApiContext(){
  const getAll=async(path,label)=>{const all=[];let offset=0;const size=500;while(true){const response=await fetch(url+'/rest/v1/'+path,{headers:{...headers,Range:offset+'-'+(offset+size-1),'Range-Unit':'items'}});const body=await apiError(response,label);const rows=body?JSON.parse(body):[];all.push(...rows);if(rows.length<size)break;offset+=rows.length;}return all};
  const postRows=async(table,rows,ignore=false)=>{if(!rows.length)return;const response=await fetch(url+'/rest/v1/'+table+'?on_conflict=id',{method:'POST',headers:{...headers,'Content-Type':'application/json','Prefer':(ignore?'resolution=ignore-duplicates':'resolution=merge-duplicates')+',return=minimal'},body:JSON.stringify(rows)});await apiError(response,'Zapis '+table)};
  const deleteBy=async(table,column,value)=>{const response=await fetch(url+'/rest/v1/'+table+'?'+column+'=eq.'+encodeURIComponent(value),{method:'DELETE',headers:{...headers,'Prefer':'return=minimal'}});await apiError(response,'Usuwanie '+table)};
- return{url,key,token,headers,apiError,getAll,postRows,deleteBy};
+ const rpc=async(name,args)=>{const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(args)});const body=await apiError(response,'Operacja '+name);return body?JSON.parse(body):null};
+ return{url,key,token,headers,apiError,getAll,postRows,deleteBy,rpc};
 }
 async function syncSuppliersToCloud(ctx){
  for(const doc of [...(data.invoices||[]),...(data.expenses||[])])if(doc.supplierName)upsertSupplier(doc.supplierName,doc.nip||'');
@@ -2327,7 +2343,11 @@ async function syncPurchasesToCloud(ctx,remoteSuppliers){
  const localProductById=new Map(data.products.map(p=>[String(p.id),p])),localProductByCn=new Map(data.products.map(p=>[normalizeProductCn(p.cnId),p]).filter(([cn])=>cn));
  // Last-resort repair at the purchase boundary: if a purchase references a product
  // present locally but absent remotely, publish that exact local card and re-read it.
+ const deletedPurchaseMarkers=await ctx.getAll('deleted_products?select=product_id,cn_code','Odczyt usuniętych kartotek przed naprawą dokumentów zakupu');
+ const deletedPurchaseCodes=new Set(deletedPurchaseMarkers.map(row=>normalizeProductCn(row.cn_code||'')).filter(Boolean));
  const missingPurchaseCodes=[...new Set(localDocs.flatMap(doc=>(doc.items||[]).map(item=>String(item.cn||'').trim()).filter(cn=>cn&&!remoteProductByCn.has(normalizeProductCn(cn)))))];
+ const deletedPurchaseReferences=missingPurchaseCodes.filter(cn=>deletedPurchaseCodes.has(normalizeProductCn(cn)));
+ if(deletedPurchaseReferences.length)throw new Error('Dokument zakupu odwołuje się do trwale usuniętej kartoteki (CN '+deletedPurchaseReferences.join(', ')+'). Nie odtworzyłem produktu i nie usunąłem dokumentu; sprawdź pozycję historii przed synchronizacją.');
  if(missingPurchaseCodes.length){
   const repairRows=[];
   for(const cn of missingPurchaseCodes){
