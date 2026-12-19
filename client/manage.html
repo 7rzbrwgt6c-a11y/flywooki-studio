@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080a0d"><title>FSM — publikacja sklepu</title>
+  <meta name="theme-color" content="#080a0d"><title>FSM — magazyn i oferta sklepu</title>
   <link rel="stylesheet" href="./styles.css">
   <style>
     body{padding:24px}.manage-wrap{max-width:980px;margin:0 auto}.manage-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:18px 0 24px}.manage-list{display:grid;gap:10px}.manage-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px;border:1px solid #34454f;background:#0b1116}.manage-row h2{margin:0 0 4px;font-size:15px}.manage-row p{margin:0;color:#9badb5}.manage-row button{min-width:170px}.manage-note{margin:14px 0;padding:14px;background:#10212b;color:#bcd0d9}.manage-state{margin:16px 0;color:#9badb5}.published{color:#55d5a2}.unpublished{color:#ffb45c}@media(max-width:650px){body{padding:14px}.manage-row{align-items:flex-start;flex-direction:column}.manage-row button{width:100%}}
@@ -10,8 +10,8 @@
 </head>
 <body>
   <main class="manage-wrap">
-    <div class="manage-head"><div><p class="eyebrow">FSM ADMIN / CLIENT</p><h1>Towary i <em>filamenty</em></h1></div><a class="primary-link" href="./">WRÓĆ DO SKLEPU ↗</a></div>
-    <p class="manage-note">Ta lista pobiera towary z FSM ADMIN i pokazuje ich stan z dziennika magazynowego. Wpisz wynik fizycznego spisu, aby zapisać tylko różnicę jako korektę. Przy filamentach możesz dodatkowo włączyć lub wyłączyć publikację w KLIENCIE. Klient widzi tylko opublikowane filamenty, nazwę, cenę i informację o dostępności; dokładna ilość pozostaje w ADMIN.</p>
+    <div class="manage-head"><div><p class="eyebrow">FSM ADMIN / CLIENT</p><h1>Magazyn i <em>oferta sklepu</em></h1></div><a class="primary-link" href="./">WRÓĆ DO SKLEPU ↗</a></div>
+    <p class="manage-note">Ta lista pobiera kartoteki z FSM ADMIN. Przy towarach fizycznych wpisz wynik spisu, aby zapisać tylko korektę różnicy. Filamenty i usługi możesz włączać lub wyłączać w ofercie KLIENTA. Usługi nie prowadzą stanu magazynowego. Klient widzi nazwę, cenę i dostępność; dokładna ilość pozostaje w ADMIN.</p>
     <p class="manage-state" id="manageState">Sprawdzam sesję administratora…</p>
     <section class="manage-list" id="manageList" aria-live="polite"></section>
   </main>
