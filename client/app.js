@@ -14,7 +14,7 @@ function updateSelections(){
 function productCard(p,clone){
  const visualClass=p.imageUrl?"product-photo-visual":(p.spriteX!==undefined?"filament-image":(p.live?"visual-filament":"visual-"+p.category));
  const visualStyle=p.spriteX!==undefined?' style="--image-x:'+p.spriteX+';--image-y:'+p.spriteY+'"':"";
- const visualContents=p.imageUrl?'<img class="product-photo" src="'+safe(p.imageUrl)+'" alt="'+safe(p.name)+'" loading="lazy" decoding="async">':(p.spriteX===undefined?'<span class="product-abstract">'+safe(p.symbol||"◇")+"</span>":"");
+ const visualContents=p.imageUrl?'<img class="product-photo" src="'+safe(p.imageUrl)+'" alt="'+safe(p.name)+'" loading="lazy" decoding="async">':(p.spriteX===undefined?'<span class="product-image-fallback" role="img" aria-label="Brak zdjęcia produktu"><span>◇</span><small>Zdjęcie wkrótce</small></span>':"");
  const tag=p.tag?'<span class="product-tag">'+safe(p.tag)+"</span>":"";
  const oldPrice=p.oldPrice?'<s class="old-price">'+money(p.oldPrice)+"</s>":"";
  const rating=p.rating?'<div class="product-rating"><b>★</b> '+safe(p.rating)+'</div>':"";
@@ -94,6 +94,16 @@ function closeCart(){
  $("cartDrawer").classList.remove("open");$("cartDrawer").setAttribute("aria-hidden","true");
  $("drawerBackdrop").hidden=true;document.body.style.overflow="";
 }
+$("productGrid").addEventListener("error",e=>{
+ const img=e.target.closest("img.product-photo");
+ if(!img)return;
+ const fallback=document.createElement("span");
+ fallback.className="product-image-fallback";
+ fallback.setAttribute("role","img");
+ fallback.setAttribute("aria-label","Zdjęcie produktu niedostępne");
+ fallback.innerHTML="<span>◇</span><small>Zdjęcie niedostępne</small>";
+ img.replaceWith(fallback);
+},{capture:true});
 $("productGrid").addEventListener("click",e=>{
  const b=e.target.closest("[data-add]");if(!b)return;
  const p=products.find(x=>x.id===b.dataset.add);if(!p)return;
@@ -116,6 +126,8 @@ document.querySelector(".filament-types-grid").addEventListener("click",e=>{
 });
 document.querySelector(".category-cards").addEventListener("click",e=>{
  const card=e.target.closest(".category-card");if(!card)return;
+ const page=card.dataset.page;
+ if(page){window.location.href="./"+page;return;}
  state.category=card.dataset.category||"all";
  state.filamentType="";state.activeFilter=card.dataset.filter||"all";
  state.selectedCategoryKey=card.dataset.categoryKey||null;
@@ -195,7 +207,17 @@ async function loadStorefrontProductImages(){
   });
   if(!response.ok)throw new Error("HTTP "+response.status);
   const rows=await response.json();
-  const urls=new Map(rows.map(row=>[String(row.product_id),String(row.image_url||"")]).filter(entry=>entry[1]));
+  const resolveImageUrl=value=>{
+   if(value&&typeof value==="object")value=value.signedUrl||value.signed_url||value.publicUrl||value.public_url||value.url||"";
+   const raw=String(value||"").trim();
+   if(!raw)return "";
+   try{
+    const url=new URL(raw,TRUSTED_PARTNERS_SUPABASE_URL);
+    if(!["https:","http:"].includes(url.protocol))return "";
+    return url.href;
+   }catch{return ""}
+  };
+  const urls=new Map(rows.map(row=>[String(row.product_id),resolveImageUrl(row.image_url||row.signed_url||row.public_url||row.url)]).filter(entry=>entry[1]));
   for(const product of products)product.imageUrl=urls.get(String(product.id))||"";
   renderProducts();
  }catch(error){
