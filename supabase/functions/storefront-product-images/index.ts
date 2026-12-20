@@ -30,7 +30,8 @@ Deno.serve(async(request:Request)=>{
    const body=await response.json() as {signedURL?:string;signedUrl?:string};
    if(!body.signedURL&&!body.signedUrl)return null;
    const value=body.signedURL||body.signedUrl||"";
-   const normalizedPath=value.startsWith("/storage/v1/")?value:value.startsWith("/object/")?"/storage/v1"+value:value.startsWith("/")?"/storage/v1"+value:value;\n   const url=normalizedPath.startsWith("http")?normalizedPath:new URL(normalizedPath,SUPABASE_URL).toString();
+   const normalizedPath=value.startsWith("/storage/v1/")?value:value.startsWith("/object/")?"/storage/v1"+value:value.startsWith("/")?"/storage/v1"+value:value;
+   const url=normalizedPath.startsWith("http")?normalizedPath:new URL(normalizedPath,SUPABASE_URL).toString();
    return {product_id:row.product_id,image_url:url};
   }));
   return json(signed.filter(Boolean));
