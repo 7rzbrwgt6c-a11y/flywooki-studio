@@ -3,7 +3,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ALLOWED_ORIGIN = "https://7rzbrwgt6c-a11y.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Headers": "apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Vary": "Origin",
   "Cache-Control": "no-store",
