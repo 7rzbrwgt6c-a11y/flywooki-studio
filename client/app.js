@@ -138,6 +138,7 @@ document.querySelector(".category-cards").addEventListener("click",e=>{
 });
 $("searchInput").addEventListener("input",e=>{
  state.query=e.target.value.trim().toLocaleLowerCase("pl");
+ renderSearchSuggestions(state.query);
  state.category="all";state.filamentType="";state.activeFilter="all";state.selectedCategoryKey=null;
  renderProducts();
 });
@@ -151,6 +152,9 @@ $("drawerBackdrop").addEventListener("click",closeCart);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 $("checkoutButton").addEventListener("click",()=>toast("Formularz zamówienia będzie dostępny w kolejnym etapie."));
 $("year").textContent=new Date().getFullYear();
+function renderSearchSuggestions(query){const box=$("searchSuggestions");if(!box)return;const q=String(query||"").trim().toLocaleLowerCase("pl");if(q.length<1){box.hidden=true;box.innerHTML="";return;}const matches=products.filter(p=>(p.name+" "+p.sku+" "+p.material+" "+p.meta).toLocaleLowerCase("pl").includes(q)).slice(0,6);box.innerHTML=matches.map(p=>'<button type="button" class="search-suggestion" data-suggestion="'+safe(p.id)+'">'+(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="" loading="lazy">':'<span class="suggestion-placeholder">◉</span>')+'<span><b>'+safe(p.name)+'</b><small>'+safe(p.sku||p.material||p.meta)+'</small></span><strong>'+money(p.price)+'</strong></button>').join("")||'<div class="search-no-results">Brak pasujących produktów</div>';box.hidden=false;}
+$("searchSuggestions")?.addEventListener("click",e=>{const b=e.target.closest("[data-suggestion]");if(!b)return;const p=products.find(x=>x.id===b.dataset.suggestion);if(!p)return;$("searchInput").value=p.name;state.query=p.name.toLocaleLowerCase("pl");$("searchSuggestions").hidden=true;renderProducts();$("sklep").scrollIntoView({behavior:"smooth"});});
+document.addEventListener("click",e=>{if(!e.target.closest(".searchbox")){const b=$("searchSuggestions");if(b)b.hidden=true;}});
 
 let autoFrame=0,lastFrameTime=0,pauseUntil=0,hoverPaused=false,focusPaused=false,touchPaused=false;
 const productGrid=$("productGrid");
@@ -245,7 +249,7 @@ async function loadStorefrontProducts(){
    const available=Boolean(row.available);
    const meta=[material,manufacturer,kg,available?"Dostępny":"Niedostępny"].filter(Boolean).join(" • ");
    return {
-    id:String(row.product_id),
+    id:String(row.product_id), sku:String(row.cn_code||""),
     name:String(row.name||"Produkt"),
     meta,
     material,
