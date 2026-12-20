@@ -1,22 +1,6 @@
-
-/* FSM CLIENT — demo catalogue with category-aware tags and continuous carousel. */
-const products=[
- {id:"pla-orange",name:"Filament PLA Pomarańczowy",meta:"PLA • 1,75 mm • 1 kg",price:69,category:"filament",tag:"BESTSELLER",rating:"4,9 (136)",spriteX:"0%",spriteY:"0%",bestseller:true},
- {id:"abs-pro",name:"Filament ABS Pro",meta:"ABS • 1,75 mm • 1 kg",price:79,category:"filament",tag:"TECH SERIES",rating:"4,7 (64)",spriteX:"50%",spriteY:"0%",bestseller:true},
- {id:"petg-clear",name:"Filament PETG",meta:"PETG • 1,75 mm • 1 kg",price:84.9,oldPrice:99,category:"filament",tag:"PROMOCJA -15%",rating:"4,8 (87)",spriteX:"100%",spriteY:"0%",promotion:true},
- {id:"asa-outdoor",name:"Filament ASA",meta:"ASA • 1,75 mm • 1 kg",price:99,category:"filament",tag:"NOWOŚĆ",rating:"4,8 (42)",spriteX:"0%",spriteY:"100%",newArrival:true},
- {id:"pla-cf",name:"Filament PLA CF",meta:"PLA CF • 1,75 mm • 1 kg",price:119,category:"filament",tag:"TECHNICZNY",rating:"4,9 (36)",spriteX:"50%",spriteY:"100%",bestseller:true},
- {id:"tpu-flex",name:"Filament TPU",meta:"TPU • 1,75 mm • 0,5 kg",price:109,category:"filament",tag:"ELASTYCZNY",rating:"4,8 (31)",spriteX:"100%",spriteY:"100%",newArrival:true},
- {id:"custom-vase",name:"Wazon parametryczny",meta:"PLA • gotowy wydruk 3D",price:39,category:"custom-print",tag:"NOWOŚĆ",rating:"4,8 (28)",symbol:"▧",newArrival:true},
- {id:"custom-mount",name:"Uchwyt montażowy na zamówienie",meta:"Wydruk 3D • projekt indywidualny",price:25,category:"custom-print",tag:"NA ZAMÓWIENIE",rating:"—",symbol:"⚙"},
- {id:"keychain-gear",name:"Brelok Zębatka",meta:"PLA • brelok z metalowym kółkiem",price:14.9,category:"keychains",tag:"BESTSELLER",rating:"4,9 (62)",symbol:"⚙",bestseller:true},
- {id:"keychain-custom",name:"Brelok personalizowany",meta:"Wydruk 3D • własny napis",price:19.9,category:"keychains",tag:"PERSONALIZACJA",rating:"4,8 (24)",symbol:"◇",newArrival:true},
- {id:"figure-fox",name:"Figurka Lis Low Poly",meta:"PLA • gotowa figurka 3D",price:39,category:"figures",tag:"NOWOŚĆ",rating:"5,0 (24)",symbol:"🦊",newArrival:true},
- {id:"figure-dragon",name:"Figurka Smok",meta:"PLA • model kolekcjonerski",price:79,category:"figures",tag:"BESTSELLER",rating:"4,8 (42)",symbol:"🐉",bestseller:true},
- {id:"mystery-box",name:"Mystery Box 3D",meta:"Zestaw niespodzianka FLYWOOKI",price:99,category:"mystery",tag:"MYSTERY BOX",rating:"4,8 (47)",symbol:"?",newArrival:true},
- {id:"mystery-mini",name:"Mini Mystery Box",meta:"Losowy zestaw drobnych wydruków",price:49,oldPrice:59,category:"mystery",tag:"PROMOCJA",rating:"4,7 (18)",symbol:"?",promotion:true}
-];
-const state={category:"all",filamentType:"",activeFilter:"bestseller",selectedCategoryKey:null,query:"",cart:new Map()};
+/* FSM CLIENT — customer catalogue loaded from published Supabase products. */
+let products=[];
+const state={category:"all",filamentType:"",activeFilter:"all",selectedCategoryKey:null,query:"",cart:new Map()};
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(n);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -28,23 +12,24 @@ function updateSelections(){
  document.querySelectorAll(".category-card").forEach(b=>b.classList.toggle("selected",b.dataset.categoryKey===state.selectedCategoryKey));
 }
 function productCard(p,clone){
- const visualClass=p.spriteX!==undefined?"filament-image":"visual-"+p.category;
+ const visualClass=p.spriteX!==undefined?"filament-image":(p.live?"visual-filament":"visual-"+p.category);
  const visualStyle=p.spriteX!==undefined?' style="--image-x:'+p.spriteX+';--image-y:'+p.spriteY+'"':"";
  const visualContents=p.spriteX===undefined?'<span class="product-abstract">'+safe(p.symbol||"◇")+"</span>":"";
  const tag=p.tag?'<span class="product-tag">'+safe(p.tag)+"</span>":"";
  const oldPrice=p.oldPrice?'<s class="old-price">'+money(p.oldPrice)+"</s>":"";
+ const rating=p.rating?'<div class="product-rating"><b>★</b> '+safe(p.rating)+'</div>':"";
+ const disabled=p.available===false?' disabled aria-disabled="true"':"";
  const tabindex=clone?' tabindex="-1"':"";
  return '<article class="product-card"'+(clone?' aria-hidden="true"':'')+'>'+
   '<div class="product-visual '+visualClass+'"'+visualStyle+'>'+tag+visualContents+'</div>'+
   '<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="product-meta">'+safe(p.meta)+'</div>'+
-  '<div class="product-rating"><b>★</b> '+safe(p.rating)+'</div>'+
+  rating+
   '<div class="product-buy"><div class="product-price">'+oldPrice+money(p.price)+'</div>'+
-  '<button class="add-button" type="button" data-add="'+p.id+'"'+tabindex+' aria-label="Dodaj '+safe(p.name)+' do koszyka">Dodaj</button></div></div></article>';
+  '<button class="add-button" type="button" data-add="'+safe(p.id)+'"'+disabled+tabindex+' aria-label="Dodaj '+safe(p.name)+' do koszyka">Dodaj</button></div></div></article>';
 }
 function productMatchesFilter(p){
- if(state.activeFilter==="bestseller"&&!p.bestseller)return false;
- if(state.activeFilter==="new"&&!p.newArrival)return false;
- if(state.activeFilter==="promotion"&&!p.promotion)return false;
+ if(state.activeFilter==="available"&&!p.available)return false;
+ if(state.activeFilter==="service"&&p.category!=="custom-print")return false;
  return true;
 }
 function renderProducts(){
@@ -195,6 +180,53 @@ const TRUSTED_PARTNERS_DEFAULTS=[
 ];
 const TRUSTED_PARTNERS_SUPABASE_URL="https://cgjmsdoeiohzefucxrev.supabase.co";
 const TRUSTED_PARTNERS_PUBLISHABLE_KEY="sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
+async function loadStorefrontProducts(){
+ const notice=$("catalogStatus");
+ try{
+  const fields="product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank,available";
+  const url=TRUSTED_PARTNERS_SUPABASE_URL+"/rest/v1/storefront_products?select="+fields+"&order=featured_rank.asc,name.asc";
+  const response=await fetch(url,{headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,"Accept-Profile":"public"},cache:"no-store"});
+  if(!response.ok){
+   const detail=await response.text();
+   throw new Error("HTTP "+response.status+" "+detail.slice(0,220));
+  }
+  const rows=await response.json();
+  products.splice(0,products.length,...rows.map(row=>{
+   const weight=Number(row.unit_weight);
+   const kg=weight>0?Number(weight/1000).toLocaleString("pl-PL",{maximumFractionDigits:2})+" kg":"";
+   const manufacturer=String(row.manufacturer||"").trim();
+   const material=String(row.material||"").trim();
+   const available=Boolean(row.available);
+   const meta=[material,manufacturer,kg,available?"Dostępny":"Niedostępny"].filter(Boolean).join(" • ");
+   return {
+    id:String(row.product_id),
+    name:String(row.name||"Produkt"),
+    meta,
+    price:Number(row.sale_price)||0,
+    category:row.item_type==="service"?"custom-print":"filament",
+    tag:available?"":"BRAK W MAGAZYNIE",
+    rating:"",
+    symbol:row.item_type==="service"?"⚙":"◉",
+    live:row.item_type==="filament",
+    available,
+    bestseller:false,
+    newArrival:false,
+    promotion:false
+   };
+  }));
+  state.activeFilter="all";
+  notice.textContent=products.length
+   ?"Katalog FSM zsynchronizowany z Supabase. "+products.length+" opublikowane produkty."
+   :"Brak opublikowanych produktów w katalogu FSM.";
+  renderProducts();
+ }catch(error){
+  products.length=0;
+  notice.textContent="Nie udało się pobrać katalogu z Supabase. Spróbuj odświeżyć stronę.";
+  $("emptyState").textContent="Katalog produktów jest chwilowo niedostępny.";
+  renderProducts();
+  console.error("FSM CLIENT: nie udało się pobrać katalogu Supabase.",error);
+ }
+}
 function trustedPartnerHref(value){
  if(!value)return "";
  try{const u=new URL(String(value));return ["http:","https:"].includes(u.protocol)?u.href:""}catch(e){return ""}
@@ -281,5 +313,6 @@ async function loadTrustedPartnerTiles(){
  }
 }
 
-renderProducts();renderCart();startAutoplay();
+renderCart();startAutoplay();
+loadStorefrontProducts();
 loadTrustedPartnerTiles();
