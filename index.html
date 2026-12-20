@@ -1309,6 +1309,12 @@ function productForm(id){
  <div class="product-stock-field"><label>Alert przy stanie (szt.)</label><input name="low" type="number" min="0" value="${p?.lowThreshold||1}"></div>
  </div>
  <div class="field full storefront-labels-panel"><h3>ETYKIETY PRODUKTU W SKLEPIE</h3><div class="storefront-label-options"><label><input type="checkbox" name="storefrontBestseller" ${p?.storefrontBestseller?'checked':''}> <span class="storefront-tag bestseller">BESTSELLER</span></label><label><input type="checkbox" name="storefrontNew" ${p?.storefrontNew?'checked':''}> <span class="storefront-tag new">NOWOŚĆ</span></label><label><input type="checkbox" name="storefrontPromotion" ${p?.storefrontPromotion?'checked':''}> <span class="storefront-tag promotion">PROMOCJA</span></label></div><p class="small">Etykiety sterują oznaczeniami produktu w sklepie. Zmiany zapisują się w kartotece produktu.</p></div>
+ <div class="field full"><label>Opis krótki do listy sklepu</label><textarea name="descriptionShort" rows="2" placeholder="Krótki opis widoczny przy produkcie">${esc(p?.descriptionShort||'')}</textarea></div>
+ <div class="field full"><label>Pełny opis produktu / usługi</label><textarea name="descriptionFull" rows="5" placeholder="Opis, zastosowanie, zalety, informacje dla klienta">${esc(p?.descriptionFull||'')}</textarea></div>
+ <div class="field full"><label>Parametry techniczne (JSON)</label><textarea name="technicalSpecs" rows="4" placeholder='{"Temperatura dyszy":"220–240°C","Stół":"50–60°C"}'>${esc(JSON.stringify(p?.technicalSpecs||{},null,2))}</textarea><p class="small">Wpisz obiekt JSON z parametrami. Pozostaw {} jeśli produkt nie wymaga parametrów.</p></div>
+ <div class="field full"><label>Galeria zdjęć – dodatkowe adresy URL (jeden adres w wierszu)</label><textarea name="galleryUrls" rows="3" placeholder="https://...">${esc((p?.galleryUrls||[]).join('\\n'))}</textarea><p class="small">Główne zdjęcie nadal dodajesz przyciskiem poniżej. Dodatkowe adresy będą wyświetlane w galerii karty produktu.</p></div>
+ <div class="field full"><label>Warianty produktu</label><textarea name="variantsText" rows="5" placeholder="Biały 1 kg | PLA-W-1KG | 39.99 | 5 | kolor=Biały;waga=1 kg">${esc((p?.variants||[]).map(v=>[v.name,v.sku||'',v.priceOverride??'',v.stockQuantity??'',Object.entries(v.optionValues||{}).map(([k,val])=>k+'='+val).join(';')].join(' | ')).join('\\n'))}</textarea><p class="small">Jeden wariant w wierszu: nazwa | SKU | cena (opcjonalna) | stan (opcjonalny) | opcje key=value rozdzielone średnikami.</p></div>
+ <div class="field full"><label>Czas realizacji</label><input name="deliveryTime" value="${esc(p?.deliveryTime||'')}" placeholder="np. 1–2 dni robocze"></div>
  <div class="field full product-photo-field"><label>Zdjęcie</label><input class="visually-hidden-file" name="imageFile" type="file" accept="image/*"><img id="productPhotoPreview" class="photoPreview ${p?.image?'':'hide'}" src="${p?.image||''}" alt="Podgląd zdjęcia"><button type="button" class="photo-image-action" id="removePhoto">${p?.image?'Usuń zdjęcie':'Dodaj zdjęcie'}</button><p class="small">Zdjęcie zapisuje się lokalnie i po połączeniu jest synchronizowane przez Supabase Storage. Limit 1,5 MB.</p></div>
  ${p?'<p class="small">Typ kartoteki jest zablokowany po utworzeniu, aby nie zmieniać sposobu ewidencji wcześniejszych dokumentów. Stan magazynowy zmieniaj przez dokumenty sprzedaży/RW lub przyjęcia zakupu.</p>':''}</form>`;
  modal(p?'Edytuj kartotekę':'Dodaj kartotekę',body,()=>{
@@ -1316,7 +1322,13 @@ function productForm(id){
   const x=new FormData(f),cn=String(x.get('cn')||'').trim(),name=String(x.get('name')||'').trim(),itemType=p?initialType:String(x.get('itemType')||'filament'),imgFile=f.elements.imageFile.files[0];
   const applyProductSave=imageVal=>{
    if(data.products.some(q=>String(q.cnId||'').toLowerCase()===cn.toLowerCase()&&q.id!==p?.id))return alert('Ten kod CN / SKU już istnieje.');
-   const base={cnId:cn,name,brand:String(x.get('brand')||'').trim()||'Nieznany',category:String(x.get('category')||''),itemType,unitWeight:itemType==='service'?0:itemType==='product'?Number(p?.unitWeight??1000):(Number(x.get('weight'))||1000),unitCost:Number(x.get('cost'))||0,retailPrice:Number(x.get('retail'))||0,lowThreshold:itemType==='service'?0:(Number(x.get('low'))||1),storefrontBestseller:x.get('storefrontBestseller')==='on',storefrontNew:x.get('storefrontNew')==='on',storefrontPromotion:x.get('storefrontPromotion')==='on',image:imageVal||'',imageDeleted:(photoInput?.dataset.remove==='1'&&!imageVal)};
+   let technicalSpecs={};try{technicalSpecs=JSON.parse(String(x.get('technicalSpecs')||'{}'));if(!technicalSpecs||Array.isArray(technicalSpecs)||typeof technicalSpecs!=='object')throw new Error('Parametry muszą być obiektem JSON.')}catch(e){return alert('Nieprawidłowe parametry techniczne: '+e.message)}
+   let variants=[];try{variants=String(x.get('variantsText')||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map((line,index)=>{const parts=line.split('|').map(v=>v.trim());if(!parts[0])throw new Error('Wariant '+(index+1)+' nie ma nazwy.');const optionValues={};(parts[4]||'').split(';').map(v=>v.trim()).filter(Boolean).forEach(pair=>{const at=pair.indexOf('=');if(at>0)optionValues[pair.slice(0,at).trim()]=pair.slice(at+1).trim()});return{id:p?.variants?.[index]?.id||crypto.randomUUID(),name:parts[0],sku:parts[1]||null,priceOverride:parts[2]?Number(parts[2].replace(',','.')):null,stockQuantity:parts[3]?Number(parts[3].replace(',','.')):null,optionValues,sortOrder:index,isActive:true}})}catch(e){return alert('Nieprawidłowa lista wariantów: '+e.message)};
+   if(variants.some(v=>v.priceOverride!==null&&(!Number.isFinite(v.priceOverride)||v.priceOverride<0)||v.stockQuantity!==null&&(!Number.isFinite(v.stockQuantity)||v.stockQuantity<0)))return alert('Cena i stan wariantu muszą być nieujemnymi liczbami.');
+   const category=String(x.get('category')||'');
+   const slug=category.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+   const catalogCategoryId=itemType==='filament'?'filament-'+(category.trim()==='PLA+'?'pla-plus':slug):itemType==='product'?'product-root-produkt':'service-root-usluga';
+   const base={cnId:cn,name,brand:String(x.get('brand')||'').trim()||'Nieznany',category,itemType,catalogCategoryId,descriptionShort:String(x.get('descriptionShort')||'').trim(),descriptionFull:String(x.get('descriptionFull')||'').trim(),technicalSpecs,galleryUrls:String(x.get('galleryUrls')||'').split(/\r?\n/).map(v=>v.trim()).filter(v=>/^https?:\/\//i.test(v)),deliveryTime:String(x.get('deliveryTime')||'').trim(),variants,unitWeight:itemType==='service'?0:itemType==='product'?Number(p?.unitWeight??1000):(Number(x.get('weight'))||1000),unitCost:Number(x.get('cost'))||0,retailPrice:Number(x.get('retail'))||0,lowThreshold:itemType==='service'?0:(Number(x.get('low'))||1),storefrontBestseller:x.get('storefrontBestseller')==='on',storefrontNew:x.get('storefrontNew')==='on',storefrontPromotion:x.get('storefrontPromotion')==='on',image:imageVal||'',imageDeleted:(photoInput?.dataset.remove==='1'&&!imageVal)};
    if(p){Object.assign(p,base);}
    else{const q={id:crypto.randomUUID(),...base,stock:itemType==='service'?0:(Number(x.get('stock'))||0),createdAt:new Date().toISOString()};data.products.push(q);if(q.stock)addHistory('Stan początkowy',q,q.stock,'Wprowadzenie początkowego stanu');}
    closeModal();save();
@@ -1830,7 +1842,7 @@ async function syncCatalogToCloud(ctx){
  // Pull the actual remote catalogue first. The local fingerprint cannot prove that
  // a product still exists in Supabase (it may have been removed remotely or skipped
  // during a previously partial sync).
- const fieldsBase='id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active,notes,updated_at';
+ const fieldsBase='id,name,manufacturer,material,color,color_code,cn_code,item_type,purchase_price_net,purchase_price_gross,sale_price,unit_weight,low_threshold,active,notes,catalog_category_id,updated_at';
  const fieldsLabels=fieldsBase+',storefront_bestseller,storefront_new,storefront_promotion';
  let fields=fieldsBase,labelsCloudEnabled=false;
  const remoteTypeRows=await ctx.getAll('products?select=id,cn_code,item_type','Odczyt typów kartotek z Supabase');
@@ -1849,7 +1861,7 @@ async function syncCatalogToCloud(ctx){
   fields=fieldsBase;
   remote=await ctx.getAll('products?select='+fieldsBase+'&order=name.asc','Weryfikacja rzeczywistego katalogu produktów');
  }
- const localRows=data.products.map(p=>({id:p.id,name:p.name,manufacturer:p.brand||null,material:p.category||null,color:p.color||null,color_code:null,cn_code:String(p.cnId||'').trim()||null,item_type:p.itemType||'filament',purchase_price_net:Number(p.unitCost)||0,purchase_price_gross:Number(p.unitCost)||0,sale_price:Number(p.retailPrice)||0,unit_weight:Number(p.unitWeight)||1000,low_threshold:Number(p.lowThreshold)||1,active:true,notes:p.notes||null,...(labelsCloudEnabled?{storefront_bestseller:!!p.storefrontBestseller,storefront_new:!!p.storefrontNew,storefront_promotion:!!p.storefrontPromotion}:{})}));
+ const localRows=data.products.map(p=>({id:p.id,name:p.name,manufacturer:p.brand||null,material:p.category||null,color:p.color||null,color_code:null,cn_code:String(p.cnId||'').trim()||null,item_type:p.itemType||'filament',purchase_price_net:Number(p.unitCost)||0,purchase_price_gross:Number(p.unitCost)||0,sale_price:Number(p.retailPrice)||0,unit_weight:Number(p.unitWeight)||1000,low_threshold:Number(p.lowThreshold)||1,active:true,notes:p.notes||null,catalog_category_id:p.catalogCategoryId||(p.itemType==='filament'?'filament-'+(String(p.category||'').trim()==='PLA+'?'pla-plus':String(p.category||'inny').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')):p.itemType==='product'?'product-root-produkt':'service-root-usluga'),...(labelsCloudEnabled?{storefront_bestseller:!!p.storefrontBestseller,storefront_new:!!p.storefrontNew,storefront_promotion:!!p.storefrontPromotion}:{})}));
  const localHash=await fingerprint(localRows),cachedHash=oauthStore.getItem('fsm_catalog_sync_hash')||'';
  const makeMaps=rows=>({byId:new Map(rows.map(r=>[String(r.id),r])),byCn:new Map(rows.filter(r=>r.cn_code).map(r=>[normalizeProductCn(r.cn_code),r]))});
  let maps=makeMaps(remote);
@@ -1895,7 +1907,36 @@ async function syncCatalogToCloud(ctx){
   }
  }
  if(changed)localStorage.setItem(KEY,JSON.stringify(data));
+ await syncProductStorefrontData(ctx,remote);
  return{remoteProducts:remote,changed,repairedMissing:rowsToUpsert.length,verifiedLocal:localRows.length};
+}
+async function syncProductStorefrontData(ctx,remoteProducts){
+ const ownerId=await cloudOwnerId(ctx),byId=new Map(remoteProducts.map(p=>[String(p.id),p])),byCn=new Map(remoteProducts.filter(p=>p.cn_code).map(p=>[normalizeProductCn(p.cn_code),p]));
+ const remoteDetails=await ctx.getAll('product_storefront_details?select=product_id,short_description,full_description,technical_specs,gallery_urls,delivery_time','Odczyt opisów i parametrów kartoteki');
+ const remoteVariants=await ctx.getAll('product_variants?select=id,product_id,sku,name,option_values,price_override,stock_quantity,image_url,is_active,sort_order','Odczyt wariantów produktów');
+ const detailByProduct=new Map(remoteDetails.map(row=>[String(row.product_id),row]));
+ const variantsByProduct=new Map();for(const row of remoteVariants){const key=String(row.product_id);if(!variantsByProduct.has(key))variantsByProduct.set(key,[]);variantsByProduct.get(key).push(row);}
+ const detailRows=[],variantRows=[],activeVariantIds=new Set();
+ for(const p of data.products){
+  const rp=byId.get(String(p.id))||(p.cnId?byCn.get(normalizeProductCn(p.cnId)):null);if(!rp)continue;
+  if(!p.id||String(p.id)!==String(rp.id))p.id=rp.id;
+  const remote=detailByProduct.get(String(rp.id));
+  if(remote){
+   if(p.descriptionShort===undefined)p.descriptionShort=remote.short_description||'';
+   if(p.descriptionFull===undefined)p.descriptionFull=remote.full_description||'';
+   if(p.technicalSpecs===undefined)p.technicalSpecs=remote.technical_specs||{};
+   if(p.galleryUrls===undefined)p.galleryUrls=remote.gallery_urls||[];
+   if(p.deliveryTime===undefined)p.deliveryTime=remote.delivery_time||'';
+  }
+  if(p.variants===undefined)p.variants=(variantsByProduct.get(String(rp.id))||[]).map(v=>({id:v.id,name:v.name,sku:v.sku,optionValues:v.option_values||{},priceOverride:v.price_override===null?null:Number(v.price_override),stockQuantity:v.stock_quantity===null?null:Number(v.stock_quantity),imageUrl:v.image_url||'',sortOrder:v.sort_order||0,isActive:v.is_active}));
+  detailRows.push({owner_id:ownerId,product_id:rp.id,short_description:p.descriptionShort||'',full_description:p.descriptionFull||'',technical_specs:p.technicalSpecs||{},gallery_urls:p.galleryUrls||[],delivery_time:p.deliveryTime||'',updated_at:new Date().toISOString()});
+  for(const [index,v] of (p.variants||[]).entries()){const id=v.id||crypto.randomUUID();activeVariantIds.add(String(id));variantRows.push({id,owner_id:ownerId,product_id:rp.id,sku:v.sku||null,name:v.name,option_values:v.optionValues||{},price_override:v.priceOverride===null||v.priceOverride===undefined||v.priceOverride===''?null:Number(v.priceOverride),stock_quantity:v.stockQuantity===null||v.stockQuantity===undefined||v.stockQuantity===''?null:Number(v.stockQuantity),image_url:v.imageUrl||null,is_active:v.isActive!==false,sort_order:Number(v.sortOrder??index),updated_at:new Date().toISOString()});}
+  for(const old of (variantsByProduct.get(String(rp.id))||[])){if(!activeVariantIds.has(String(old.id)))variantRows.push({...old,is_active:false,updated_at:new Date().toISOString()});}
+ }
+ if(detailRows.length)await ctx.postRows('product_storefront_details',detailRows);
+ if(variantRows.length)await ctx.postRows('product_variants',variantRows);
+ localStorage.setItem(KEY,JSON.stringify(data));
+ return{details:detailRows.length,variants:variantRows.length};
 }
 async function cloudApiContext(){
  const url=oauthStore.getItem('fsm_sb_url'),key=oauthStore.getItem('fsm_sb_key'),token=await getCloudAccessToken();
