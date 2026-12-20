@@ -12,9 +12,9 @@ function updateSelections(){
  document.querySelectorAll(".category-card").forEach(b=>b.classList.toggle("selected",b.dataset.categoryKey===state.selectedCategoryKey));
 }
 function productCard(p,clone){
- const visualClass=p.spriteX!==undefined?"filament-image":(p.live?"visual-filament":"visual-"+p.category);
+ const visualClass=p.imageUrl?"product-photo-visual":(p.spriteX!==undefined?"filament-image":(p.live?"visual-filament":"visual-"+p.category));
  const visualStyle=p.spriteX!==undefined?' style="--image-x:'+p.spriteX+';--image-y:'+p.spriteY+'"':"";
- const visualContents=p.spriteX===undefined?'<span class="product-abstract">'+safe(p.symbol||"◇")+"</span>":"";
+ const visualContents=p.imageUrl?'<img class="product-photo" src="'+safe(p.imageUrl)+'" alt="'+safe(p.name)+'" loading="lazy" decoding="async">':(p.spriteX===undefined?'<span class="product-abstract">'+safe(p.symbol||"◇")+"</span>":"");
  const tag=p.tag?'<span class="product-tag">'+safe(p.tag)+"</span>":"";
  const oldPrice=p.oldPrice?'<s class="old-price">'+money(p.oldPrice)+"</s>":"";
  const rating=p.rating?'<div class="product-rating"><b>★</b> '+safe(p.rating)+'</div>':"";
@@ -32,12 +32,18 @@ function productMatchesFilter(p){
  if(state.activeFilter==="service"&&p.category!=="custom-print")return false;
  return true;
 }
+function matchesFilamentType(product,requested){
+ const wanted=String(requested||"").trim().toLocaleLowerCase("pl");
+ const material=String(product.material||"").trim().toLocaleLowerCase("pl");
+ if(wanted==="nylon (pa)")return ["nylon (pa)","nylon","pa"].includes(material);
+ return material===wanted;
+}
 function renderProducts(){
  const query=state.query;
  const list=products.filter(p=>
   (state.category==="all"||p.category===state.category)&&
   (p.name+" "+p.meta).toLocaleLowerCase("pl").includes(query)&&
-  (!state.filamentType||(p.name+" "+p.meta).toLocaleLowerCase("pl").includes(state.filamentType.toLocaleLowerCase("pl")))&&
+  (!state.filamentType||matchesFilamentType(p,state.filamentType))&&
   productMatchesFilter(p)
  );
  const grid=$("productGrid");
@@ -123,6 +129,7 @@ $("searchInput").addEventListener("input",e=>{
 });
 document.querySelectorAll(".product-tabs button").forEach(b=>b.addEventListener("click",()=>{
  state.activeFilter=b.dataset.filter;
+ state.category="all";state.filamentType="";state.selectedCategoryKey=null;state.query="";$("searchInput").value="";
  renderProducts();
 }));
 $("openCart").addEventListener("click",openCart);
@@ -180,6 +187,24 @@ const TRUSTED_PARTNERS_DEFAULTS=[
 ];
 const TRUSTED_PARTNERS_SUPABASE_URL="https://cgjmsdoeiohzefucxrev.supabase.co";
 const TRUSTED_PARTNERS_PUBLISHABLE_KEY="sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
+const SUPABASE_PUBLIC_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNnam1zZG9laW9oemVmdWN4cmV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NDcwODQsImV4cCI6MjExMTAyMzA4NH0.1tsbrLMA9smoz1Gb0mRXjN78DoW7-H0HK1sv0wQchEA";
+async function loadStorefrontProductImages(){
+ if(!products.length)return;
+ try{
+  const response=await fetch(TRUSTED_PARTNERS_SUPABASE_URL+"/functions/v1/storefront-product-images",{
+   headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,Authorization:"Bearer "+SUPABASE_PUBLIC_ANON_KEY},
+   cache:"no-store"
+  });
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const rows=await response.json();
+  const urls=new Map(rows.map(row=>[String(row.product_id),String(row.image_url||"")]).filter(entry=>entry[1]));
+  for(const product of products)product.imageUrl=urls.get(String(product.id))||"";
+  renderProducts();
+  await loadStorefrontProductImages();
+ }catch(error){
+  console.warn("Nie udało się pobrać zdjęć z kartoteki FSM.",error);
+ }
+}
 async function loadStorefrontProducts(){
  const notice=$("catalogStatus");
  try{
@@ -202,6 +227,7 @@ async function loadStorefrontProducts(){
     id:String(row.product_id),
     name:String(row.name||"Produkt"),
     meta,
+    material,
     price:Number(row.sale_price)||0,
     category:row.item_type==="service"?"custom-print":"filament",
     tag:available?"":"BRAK W MAGAZYNIE",
