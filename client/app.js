@@ -241,6 +241,8 @@ async function loadStorefrontProducts(){
    throw new Error("HTTP "+response.status+" "+detail.slice(0,220));
   }
   const rows=await response.json();
+  const materialGrid=document.querySelector(".filament-types-grid");
+  if(materialGrid){const existing=new Set([...materialGrid.querySelectorAll("[data-filament-type]")].map(el=>el.dataset.filamentType.trim().toLocaleLowerCase("pl")));const materials=[...new Set(rows.filter(row=>row.item_type==="filament").map(row=>String(row.material||"").trim()).filter(Boolean))];for(const material of materials){if(existing.has(material.toLocaleLowerCase("pl")))continue;const button=document.createElement("button");button.type="button";button.className="filament-type-card tone-pla";button.dataset.filamentType=material;button.innerHTML='<span class="type-spool"></span><span class="type-copy"><small>FILAMENT</small><strong>'+safe(material)+'</strong><em>Dostępny w sklepie<br>Sprawdź ofertę</em></span>';materialGrid.append(button);}}
   products.splice(0,products.length,...rows.map(row=>{
    const weight=Number(row.unit_weight);
    const kg=weight>0?Number(weight/1000).toLocaleString("pl-PL",{maximumFractionDigits:2})+" kg":"";
