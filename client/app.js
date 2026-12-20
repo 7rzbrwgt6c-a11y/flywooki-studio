@@ -268,7 +268,7 @@ async function loadStorefrontProducts(){
   renderProducts();
   await loadStorefrontProductImages();
   const pending=localStorage.getItem("flywooki-cart-pending");
-  if(pending){try{const item=JSON.parse(pending),product=products.find(p=>p.id===String(item.id));if(product){const old=state.cart.get(product.id);state.cart.set(product.id,{product,quantity:(old?.quantity||0)+Math.max(1,Number(item.quantity)||1)});renderCart();openCart();toast("Dodano do koszyka: "+product.name);}}catch(error){console.warn("Nie udało się dodać produktu z karty szczegółowej do koszyka.",error)}finally{localStorage.removeItem("flywooki-cart-pending")}}
+  if(pending){try{const item=JSON.parse(pending),base=products.find(p=>p.id===String(item.id));if(base){const product=item.variantId?{...base,id:base.id+"::"+item.variantId,name:base.name+" — "+String(item.variantName||"wariant"),price:Number(item.price??base.price)}:base;const old=state.cart.get(product.id);state.cart.set(product.id,{product,quantity:(old?.quantity||0)+Math.max(1,Number(item.quantity)||1)});renderCart();openCart();toast("Dodano do koszyka: "+product.name);}}catch(error){console.warn("Nie udało się dodać produktu z karty szczegółowej do koszyka.",error)}finally{localStorage.removeItem("flywooki-cart-pending")}}
  }catch(error){
   products.length=0;
   notice.textContent="Nie udało się pobrać katalogu z Supabase. Spróbuj odświeżyć stronę.";
