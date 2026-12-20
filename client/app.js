@@ -190,6 +190,7 @@ async function loadStorefrontProductImages(){
  if(!products.length)return;
  try{
   const response=await fetch(TRUSTED_PARTNERS_SUPABASE_URL+"/functions/v1/storefront-product-images",{
+   headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY},
    cache:"no-store"
   });
   if(!response.ok)throw new Error("HTTP "+response.status);
