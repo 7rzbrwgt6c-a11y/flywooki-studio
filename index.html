@@ -1543,7 +1543,7 @@ async function syncProductStorefrontData(ctx,remoteProducts){
  const remoteVariants=await ctx.getAll('product_variants?select=id,product_id,sku,name,option_values,price_override,stock_quantity,image_url,is_active,sort_order','Odczyt wariantów produktów');
  const detailByProduct=new Map(remoteDetails.map(row=>[String(row.product_id),row]));
  const variantsByProduct=new Map();for(const row of remoteVariants){const key=String(row.product_id);if(!variantsByProduct.has(key))variantsByProduct.set(key,[]);variantsByProduct.get(key).push(row);}
- const detailRows=[],variantRows=[];
+ const detailRows=[],variantRows=[],activeVariantIds=new Set();
  for(const p of data.products){
   const rp=byId.get(String(p.id))||(p.cnId?byCn.get(normalizeProductCn(p.cnId)):null);if(!rp)continue;
   if(!p.id||String(p.id)!==String(rp.id))p.id=rp.id;
@@ -1556,9 +1556,9 @@ async function syncProductStorefrontData(ctx,remoteProducts){
    if(p.deliveryTime===undefined)p.deliveryTime=remote.delivery_time||'';
   }
   if(p.variants===undefined)p.variants=(variantsByProduct.get(String(rp.id))||[]).map(v=>({id:v.id,name:v.name,sku:v.sku,optionValues:v.option_values||{},priceOverride:v.price_override===null?null:Number(v.price_override),stockQuantity:v.stock_quantity===null?null:Number(v.stock_quantity),imageUrl:v.image_url||'',sortOrder:v.sort_order||0,isActive:v.is_active}));
-  const hasDetails=Boolean(p.descriptionShort||p.descriptionFull||p.deliveryTime||Object.keys(p.technicalSpecs||{}).length||(p.galleryUrls||[]).length);
-  if(hasDetails)detailRows.push({owner_id:ownerId,product_id:rp.id,short_description:p.descriptionShort||'',full_description:p.descriptionFull||'',technical_specs:p.technicalSpecs||{},gallery_urls:p.galleryUrls||[],delivery_time:p.deliveryTime||'',updated_at:new Date().toISOString()});
-  for(const [index,v] of (p.variants||[]).entries())variantRows.push({id:v.id||crypto.randomUUID(),owner_id:ownerId,product_id:rp.id,sku:v.sku||null,name:v.name,option_values:v.optionValues||{},price_override:v.priceOverride===null||v.priceOverride===undefined||v.priceOverride===''?null:Number(v.priceOverride),stock_quantity:v.stockQuantity===null||v.stockQuantity===undefined||v.stockQuantity===''?null:Number(v.stockQuantity),image_url:v.imageUrl||null,is_active:v.isActive!==false,sort_order:Number(v.sortOrder??index),updated_at:new Date().toISOString()});
+  detailRows.push({owner_id:ownerId,product_id:rp.id,short_description:p.descriptionShort||'',full_description:p.descriptionFull||'',technical_specs:p.technicalSpecs||{},gallery_urls:p.galleryUrls||[],delivery_time:p.deliveryTime||'',updated_at:new Date().toISOString()});
+  for(const [index,v] of (p.variants||[]).entries()){const id=v.id||crypto.randomUUID();activeVariantIds.add(String(id));variantRows.push({id,owner_id:ownerId,product_id:rp.id,sku:v.sku||null,name:v.name,option_values:v.optionValues||{},price_override:v.priceOverride===null||v.priceOverride===undefined||v.priceOverride===''?null:Number(v.priceOverride),stock_quantity:v.stockQuantity===null||v.stockQuantity===undefined||v.stockQuantity===''?null:Number(v.stockQuantity),image_url:v.imageUrl||null,is_active:v.isActive!==false,sort_order:Number(v.sortOrder??index),updated_at:new Date().toISOString()});}
+  for(const old of (variantsByProduct.get(String(rp.id))||[])){if(!activeVariantIds.has(String(old.id)))variantRows.push({...old,is_active:false,updated_at:new Date().toISOString()});}
  }
  if(detailRows.length)await ctx.postRows('product_storefront_details',detailRows);
  if(variantRows.length)await ctx.postRows('product_variants',variantRows);
