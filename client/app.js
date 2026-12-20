@@ -20,7 +20,7 @@ function productCard(p,clone){
  const rating=p.rating?'<div class="product-rating"><b>★</b> '+safe(p.rating)+'</div>':"";
  const disabled=p.available===false?' disabled aria-disabled="true"':"";
  const tabindex=clone?' tabindex="-1"':"";
- return '<article class="product-card"'+(clone?' aria-hidden="true"':'')+'>'+
+ return '<article class="product-card" data-product-open="'+safe(p.id)+'"'+(clone?' aria-hidden="true"':'')+'>' +
   '<div class="product-visual '+visualClass+'"'+visualStyle+'>'+tag+visualContents+'</div>'+
   '<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="product-meta">'+safe(p.meta)+'</div>'+
   rating+
@@ -105,11 +105,15 @@ $("productGrid").addEventListener("error",e=>{
  img.replaceWith(fallback);
 },{capture:true});
 $("productGrid").addEventListener("click",e=>{
- const b=e.target.closest("[data-add]");if(!b)return;
- const p=products.find(x=>x.id===b.dataset.add);if(!p)return;
- const old=state.cart.get(p.id);
- state.cart.set(p.id,{product:p,quantity:(old?.quantity||0)+1});
- renderCart();toast("Dodano do koszyka: "+p.name);
+ const b=e.target.closest("[data-add]");
+ if(b){
+  const p=products.find(x=>x.id===b.dataset.add);if(!p)return;
+  const old=state.cart.get(p.id);
+  state.cart.set(p.id,{product:p,quantity:(old?.quantity||0)+1});
+  renderCart();toast("Dodano do koszyka: "+p.name);return;
+ }
+ const card=e.target.closest("[data-product-open]");
+ if(card&&!card.closest('[aria-hidden="true"]'))window.location.href="./produkt.html?id="+encodeURIComponent(card.dataset.productOpen);
 });
 $("cartItems").addEventListener("click",e=>{
  const r=e.target.closest("[data-remove]"),q=e.target.closest("[data-qty]");
@@ -263,6 +267,8 @@ async function loadStorefrontProducts(){
    :"Brak opublikowanych produktów w katalogu FSM.";
   renderProducts();
   await loadStorefrontProductImages();
+  const pending=localStorage.getItem("flywooki-cart-pending");
+  if(pending){try{const item=JSON.parse(pending),product=products.find(p=>p.id===String(item.id));if(product){const old=state.cart.get(product.id);state.cart.set(product.id,{product,quantity:(old?.quantity||0)+Math.max(1,Number(item.quantity)||1)});renderCart();openCart();toast("Dodano do koszyka: "+product.name);}}catch(error){console.warn("Nie udało się dodać produktu z karty szczegółowej do koszyka.",error)}finally{localStorage.removeItem("flywooki-cart-pending")}}
  }catch(error){
   products.length=0;
   notice.textContent="Nie udało się pobrać katalogu z Supabase. Spróbuj odświeżyć stronę.";
