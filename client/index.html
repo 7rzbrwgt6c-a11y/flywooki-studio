@@ -7,7 +7,7 @@
 <title>FLYWOOKI STUDIO® | Sklep 3D</title>
 <link rel="icon" href="../icon-512.png">
 <link rel="stylesheet" href="./styles.css">
-<script src="./app.js" defer></script>
+<script src="./app.js?v=67" defer></script>
 </head>
 <body>
 <header class="store-header">
@@ -62,9 +62,9 @@
     <div class="section-bar featured-heading">
       <h2><i></i>Polecane produkty</h2>
       <div class="product-tabs">
-        <button class="selected" data-filter="bestseller" aria-pressed="true">☆ Bestsellery</button>
-        <button data-filter="new" aria-pressed="false">◉ Nowości</button>
-        <button data-filter="promotion" aria-pressed="false">％ Promocje</button>
+        <button class="selected" data-filter="all" aria-pressed="true">Wszystkie</button>
+        <button data-filter="available" aria-pressed="false">Dostępne</button>
+        <button data-filter="service" aria-pressed="false">Usługi</button>
       </div>
       <a class="all-products" href="#sklep">Zobacz wszystkie <b>→</b></a>
     </div>
@@ -73,7 +73,7 @@
       <div class="product-grid" id="productGrid" aria-live="polite"></div>
       <button class="carousel-arrow next" id="productsNext" type="button" aria-label="Następne produkty">›</button>
     </div>
-    <div class="demo-notice"><b>i</b><span>Wersja prezentacyjna — produkty i ceny mają charakter przykładowy.</span></div>
+    <div class="demo-notice" id="catalogStatus" role="status" aria-live="polite"><b>i</b><span>Łączenie z aktualnym katalogiem FSM...</span></div>
     <div class="empty-state" id="emptyState" hidden>Nie znaleziono produktów. Zmień kryteria wyszukiwania.</div>
   </section>
 
