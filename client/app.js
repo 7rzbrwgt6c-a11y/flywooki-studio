@@ -138,6 +138,7 @@ document.querySelector(".category-cards").addEventListener("click",e=>{
 });
 $("searchInput").addEventListener("input",e=>{
  state.query=e.target.value.trim().toLocaleLowerCase("pl");
+ renderSearchSuggestions(state.query);
  state.category="all";state.filamentType="";state.activeFilter="all";state.selectedCategoryKey=null;
  renderProducts();
 });
@@ -151,6 +152,9 @@ $("drawerBackdrop").addEventListener("click",closeCart);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 $("checkoutButton").addEventListener("click",()=>toast("Formularz zamówienia będzie dostępny w kolejnym etapie."));
 $("year").textContent=new Date().getFullYear();
+function renderSearchSuggestions(query){const box=$("searchSuggestions");if(!box)return;const q=String(query||"").trim().toLocaleLowerCase("pl");if(q.length<1){box.hidden=true;box.innerHTML="";return;}const matches=products.filter(p=>(p.name+" "+p.sku+" "+p.material+" "+p.meta).toLocaleLowerCase("pl").includes(q)).slice(0,6);box.innerHTML=matches.map(p=>'<button type="button" class="search-suggestion" data-suggestion="'+safe(p.id)+'">'+(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="" loading="lazy">':'<span class="suggestion-placeholder">◉</span>')+'<span><b>'+safe(p.name)+'</b><small>'+safe(p.sku||p.material||p.meta)+'</small></span><strong>'+money(p.price)+'</strong></button>').join("")||'<div class="search-no-results">Brak pasujących produktów</div>';box.hidden=false;}
+$("searchSuggestions")?.addEventListener("click",e=>{const b=e.target.closest("[data-suggestion]");if(!b)return;const p=products.find(x=>x.id===b.dataset.suggestion);if(!p)return;$("searchInput").value=p.name;state.query=p.name.toLocaleLowerCase("pl");$("searchSuggestions").hidden=true;renderProducts();$("sklep").scrollIntoView({behavior:"smooth"});});
+document.addEventListener("click",e=>{if(!e.target.closest(".searchbox")){const b=$("searchSuggestions");if(b)b.hidden=true;}});
 
 let autoFrame=0,lastFrameTime=0,pauseUntil=0,hoverPaused=false,focusPaused=false,touchPaused=false;
 const productGrid=$("productGrid");
@@ -229,7 +233,7 @@ async function loadStorefrontProductImages(){
 async function loadStorefrontProducts(){
  const notice=$("catalogStatus");
  try{
-  const fields="product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank,available";
+  const fields="product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank,available,catalog_category_id,catalog_subcategory_id,storefront_bestseller,storefront_new,storefront_promotion";
   const url=TRUSTED_PARTNERS_SUPABASE_URL+"/rest/v1/storefront_products?select="+fields+"&order=featured_rank.asc,name.asc";
   const response=await fetch(url,{headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,"Accept-Profile":"public"},cache:"no-store"});
   if(!response.ok){
@@ -245,20 +249,20 @@ async function loadStorefrontProducts(){
    const available=Boolean(row.available);
    const meta=[material,manufacturer,kg,available?"Dostępny":"Niedostępny"].filter(Boolean).join(" • ");
    return {
-    id:String(row.product_id),
+    id:String(row.product_id), sku:String(row.cn_code||""),
     name:String(row.name||"Produkt"),
     meta,
     material,
     price:Number(row.sale_price)||0,
-    category:row.item_type==="service"?"custom-print":"filament",
+    category:row.item_type==="service"?"custom-print":row.item_type==="product"?"product":"filament", catalogCategoryId:String(row.catalog_category_id||""), catalogSubcategoryId:String(row.catalog_subcategory_id||""),
     tag:available?"":"BRAK W MAGAZYNIE",
     rating:"",
     symbol:row.item_type==="service"?"⚙":"◉",
     live:row.item_type==="filament",
     available,
-    bestseller:false,
-    newArrival:false,
-    promotion:false
+    bestseller:Boolean(row.storefront_bestseller),
+    newArrival:Boolean(row.storefront_new),
+    promotion:Boolean(row.storefront_promotion)
    };
   }));
   state.activeFilter="all";
