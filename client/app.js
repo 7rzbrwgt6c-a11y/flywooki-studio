@@ -129,6 +129,7 @@ $("searchInput").addEventListener("input",e=>{
 });
 document.querySelectorAll(".product-tabs button").forEach(b=>b.addEventListener("click",()=>{
  state.activeFilter=b.dataset.filter;
+ state.category="all";state.filamentType="";state.selectedCategoryKey=null;state.query="";$("searchInput").value="";
  renderProducts();
 }));
 $("openCart").addEventListener("click",openCart);
