@@ -3,7 +3,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ALLOWED_ORIGIN = "https://7rzbrwgt6c-a11y.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Vary": "Origin",
   "Cache-Control": "no-store",
@@ -30,6 +30,10 @@ Deno.serve(async (request: Request) => {
   }
   if (request.method !== "GET") {
     return json({ error: "Method not allowed" }, 405);
+  }
+  // The endpoint is public only for the published customer storefront.
+  if (request.headers.get("origin") !== ALLOWED_ORIGIN) {
+    return json({ error: "Origin not allowed" }, 403);
   }
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
     return json({ error: "Image service is not configured" }, 500);
