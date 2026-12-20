@@ -197,7 +197,6 @@ async function loadStorefrontProductImages(){
   const urls=new Map(rows.map(row=>[String(row.product_id),String(row.image_url||"")]).filter(entry=>entry[1]));
   for(const product of products)product.imageUrl=urls.get(String(product.id))||"";
   renderProducts();
-  await loadStorefrontProductImages();
  }catch(error){
   console.warn("Nie udało się pobrać zdjęć z kartoteki FSM.",error);
  }
@@ -242,6 +241,7 @@ async function loadStorefrontProducts(){
    ?"Katalog FSM zsynchronizowany z Supabase. "+products.length+" opublikowane produkty."
    :"Brak opublikowanych produktów w katalogu FSM.";
   renderProducts();
+  await loadStorefrontProductImages();
  }catch(error){
   products.length=0;
   notice.textContent="Nie udało się pobrać katalogu z Supabase. Spróbuj odświeżyć stronę.";
