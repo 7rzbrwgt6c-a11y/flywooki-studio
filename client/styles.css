@@ -1029,3 +1029,6 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .category-cards-six .category-card,.category-cards-six .category-art{transition:none!important}
 }
+
+/* Live Supabase filament cards use a neutral spool illustration until photos are attached. */
+.product-card .product-visual.visual-filament .product-abstract{display:grid!important;width:82px;height:82px;border:10px solid #718087;border-radius:50%;background:radial-gradient(circle,#11191e 0 29%,#334149 31% 100%);font-size:30px;color:var(--orange);}
