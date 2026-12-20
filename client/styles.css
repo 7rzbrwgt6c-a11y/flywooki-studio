@@ -1075,3 +1075,8 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .filament-empty{padding:38px 18px;text-align:center;border:1px dashed #46545c;border-radius:12px;color:#aab5bb}
 @media(max-width:900px){.filament-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.filament-catalog{padding:26px 12px 52px}.filament-product-grid{grid-template-columns:1fr;gap:13px}.filament-product-photo{height:210px}.filament-catalog-head{align-items:flex-start;flex-direction:column}}
+
+/* Product cards are navigable to their dedicated detail page. */
+.product-card{cursor:pointer}
+.filament-product-tile{cursor:pointer;transition:border-color .18s ease,transform .18s ease}
+.filament-product-tile:hover,.filament-product-tile:focus-visible{border-color:#ff9b17;transform:translateY(-2px);outline:none}
