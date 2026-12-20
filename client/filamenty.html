@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1014">
+<meta name="description" content="Filamenty FLYWOOKI STUDIO — aktualna oferta według rodzaju materiału.">
+<title>Filamenty | FLYWOOKI STUDIO</title>
+<link rel="icon" href="../icon-512.png"><link rel="stylesheet" href="./styles.css">
+<style>
+.filament-page-header{padding:18px clamp(14px,3vw,42px);border-bottom:1px solid #26333a}
+.filament-page-header .topbar{max-width:1440px;margin:auto}
+</style>
+<script src="./filamenty.js?v=1" defer></script>
+</head>
+<body>
+<header class="store-header">
+ <div class="topbar">
+  <a class="brand" href="./index.html" aria-label="FLYWОOKI STUDIO — strona główna"><img src="../logo-flywooki.png" alt="FLYWОOKI STUDIO"></a>
+  <div class="quick-actions"><a href="./index.html#sklep">Sklep</a></div>
+ </div>
+</header>
+<main class="filament-catalog">
+ <div class="filament-catalog-head">
+  <div><h1 id="materialTitle">Filamenty</h1><p id="materialSubtitle">Produkty dostępne w sklepie FLYWOOKI STUDIO</p></div>
+  <a class="filament-catalog-back" href="./index.html#rodzaje-filamentow">← Wszystkie rodzaje filamentów</a>
+ </div>
+ <div id="filamentStatus" class="demo-notice" role="status">Pobieranie produktów z Supabase…</div>
+ <section id="filamentProducts" class="filament-product-grid" aria-live="polite"></section>
+ <div id="filamentEmpty" class="filament-empty" hidden>Nie ma obecnie opublikowanych produktów tego rodzaju.</div>
+</main>
+<footer class="site-footer"><div class="footer-copy">© 2026 FLYWOOKI STUDIO</div><a href="./index.html">STRONA GŁÓWNA</a></footer>
+</body></html>
