@@ -119,10 +119,8 @@ $("cartItems").addEventListener("click",e=>{
 });
 document.querySelector(".filament-types-grid").addEventListener("click",e=>{
  const card=e.target.closest("[data-filament-type]");if(!card)return;
- state.category="filament";state.filamentType=card.dataset.filamentType;
- state.activeFilter="all";state.query="";state.selectedCategoryKey="filaments";
- $("searchInput").value="";
- renderProducts();$("sklep").scrollIntoView({behavior:"smooth",block:"start"});
+ const material=card.dataset.filamentType;
+ window.location.href="./filamenty.html?typ="+encodeURIComponent(material);
 });
 document.querySelector(".category-cards").addEventListener("click",e=>{
  const card=e.target.closest(".category-card");if(!card)return;
