@@ -1317,9 +1317,16 @@ function productForm(id){
  <div class="field full"><label>Czas realizacji</label><input name="deliveryTime" value="${esc(p?.deliveryTime||'')}" placeholder="np. 1–2 dni robocze"></div>
  <div class="field full product-photo-field"><label>Zdjęcie</label><input class="visually-hidden-file" name="imageFile" type="file" accept="image/*"><img id="productPhotoPreview" class="photoPreview ${p?.image?'':'hide'}" src="${p?.image||''}" alt="Podgląd zdjęcia"><button type="button" class="photo-image-action" id="removePhoto">${p?.image?'Usuń zdjęcie':'Dodaj zdjęcie'}</button><p class="small">Zdjęcie zapisuje się lokalnie i po połączeniu jest synchronizowane przez Supabase Storage. Limit 1,5 MB.</p></div>
  ${p?'<p class="small">Typ kartoteki jest zablokowany po utworzeniu, aby nie zmieniać sposobu ewidencji wcześniejszych dokumentów. Stan magazynowy zmieniaj przez dokumenty sprzedaży/RW lub przyjęcia zakupu.</p>':''}</form>`;
- modal(p?'Edytuj kartotekę':'Dodaj kartotekę',body,()=>{
+ modal(p?'Edytuj kartotekę':'Dodaj kartotekę',body,async()=>{
   const f=document.getElementById('productForm');if(!f.reportValidity())return;
   const x=new FormData(f),cn=String(x.get('cn')||'').trim(),name=String(x.get('name')||'').trim(),itemType=p?initialType:String(x.get('itemType')||'filament'),imgFile=f.elements.imageFile.files[0];
+  if(!p){
+   try{
+    const ctx=await cloudApiContext(),remoteSkuRows=await ctx.getAll('products?select=id,name,cn_code','Sprawdzenie SKU w bazie przed dodaniem');
+    const remoteMatch=remoteSkuRows.find(row=>normalizeProductCn(row.cn_code)===normalizeProductCn(cn));
+    if(remoteMatch)return alert('Produkt o SKU / kodzie „'+cn+'” już istnieje w bazie jako „'+String(remoteMatch.name||'produkt')+'”. Otwórz istniejącą kartotekę zamiast dodawać duplikat.');
+   }catch(error){return alert('Nie udało się sprawdzić SKU w bazie Supabase. Produkt nie został dodany. '+String(error?.message||error));}
+  }
   const applyProductSave=imageVal=>{
    if(data.products.some(q=>String(q.cnId||'').toLowerCase()===cn.toLowerCase()&&q.id!==p?.id))return alert('Ten kod CN / SKU już istnieje.');
    let technicalSpecs={};try{technicalSpecs=JSON.parse(String(x.get('technicalSpecs')||'{}'));if(!technicalSpecs||Array.isArray(technicalSpecs)||typeof technicalSpecs!=='object')throw new Error('Parametry muszą być obiektem JSON.')}catch(e){return alert('Nieprawidłowe parametry techniczne: '+e.message)}
