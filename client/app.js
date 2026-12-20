@@ -129,7 +129,6 @@ $("searchInput").addEventListener("input",e=>{
 });
 document.querySelectorAll(".product-tabs button").forEach(b=>b.addEventListener("click",()=>{
  state.activeFilter=b.dataset.filter;
- state.category="all";state.filamentType="";state.selectedCategoryKey=null;state.query="";$("searchInput").value="";
  renderProducts();
 }));
 $("openCart").addEventListener("click",openCart);
@@ -187,12 +186,10 @@ const TRUSTED_PARTNERS_DEFAULTS=[
 ];
 const TRUSTED_PARTNERS_SUPABASE_URL="https://cgjmsdoeiohzefucxrev.supabase.co";
 const TRUSTED_PARTNERS_PUBLISHABLE_KEY="sb_publishable_e5QX0w2YKc26lj9cXgGcNg_O4RFArNb";
-const SUPABASE_PUBLIC_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNnam1zZG9laW9oemVmdWN4cmV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NDcwODQsImV4cCI6MjExMTAyMzA4NH0.1tsbrLMA9smoz1Gb0mRXjN78DoW7-H0HK1sv0wQchEA";
 async function loadStorefrontProductImages(){
  if(!products.length)return;
  try{
   const response=await fetch(TRUSTED_PARTNERS_SUPABASE_URL+"/functions/v1/storefront-product-images",{
-   headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,Authorization:"Bearer "+SUPABASE_PUBLIC_ANON_KEY},
    cache:"no-store"
   });
   if(!response.ok)throw new Error("HTTP "+response.status);
