@@ -1038,3 +1038,15 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .product-card .product-visual.product-photo-visual:before{display:none!important;}
 .product-card .product-visual .product-photo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:7px;background:#0b1014;}
 .product-card .product-visual.visual-filament .product-abstract{display:grid!important;width:82px;height:82px;border:10px solid #718087;border-radius:50%;background:radial-gradient(circle,#11191e 0 29%,#334149 31% 100%);font-size:30px;color:var(--orange);}
+
+
+/* FSM CLIENT — safe product-photo fallback when Supabase returns an expired or invalid image URL. */
+.product-card .product-image-fallback{
+ display:flex!important;width:100%;height:100%;min-height:0;
+ flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ padding:12px;background:radial-gradient(ellipse at center,#1d2a31 0%,#0b1115 72%);
+ color:#ff9700;text-align:center;
+}
+.product-card .product-image-fallback>span{font-size:clamp(34px,5vw,58px);line-height:1;opacity:.85}
+.product-card .product-image-fallback small{color:#9ba8ae;font-size:10px;letter-spacing:.04em}
+.category-placeholder{background:radial-gradient(ellipse at 50% 45%,#15242c 0%,#090e12 70%)}
