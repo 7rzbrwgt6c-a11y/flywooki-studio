@@ -229,7 +229,7 @@ async function loadStorefrontProductImages(){
 async function loadStorefrontProducts(){
  const notice=$("catalogStatus");
  try{
-  const fields="product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank,available";
+  const fields="product_id,name,manufacturer,material,color,cn_code,item_type,sale_price,unit_weight,featured_rank,available,catalog_category_id,catalog_subcategory_id,storefront_bestseller,storefront_new,storefront_promotion";
   const url=TRUSTED_PARTNERS_SUPABASE_URL+"/rest/v1/storefront_products?select="+fields+"&order=featured_rank.asc,name.asc";
   const response=await fetch(url,{headers:{apikey:TRUSTED_PARTNERS_PUBLISHABLE_KEY,"Accept-Profile":"public"},cache:"no-store"});
   if(!response.ok){
@@ -250,15 +250,15 @@ async function loadStorefrontProducts(){
     meta,
     material,
     price:Number(row.sale_price)||0,
-    category:row.item_type==="service"?"custom-print":"filament",
+    category:row.item_type==="service"?"custom-print":row.item_type==="product"?"product":"filament", catalogCategoryId:String(row.catalog_category_id||""), catalogSubcategoryId:String(row.catalog_subcategory_id||""),
     tag:available?"":"BRAK W MAGAZYNIE",
     rating:"",
     symbol:row.item_type==="service"?"⚙":"◉",
     live:row.item_type==="filament",
     available,
-    bestseller:false,
-    newArrival:false,
-    promotion:false
+    bestseller:Boolean(row.storefront_bestseller),
+    newArrival:Boolean(row.storefront_new),
+    promotion:Boolean(row.storefront_promotion)
    };
   }));
   state.activeFilter="all";
