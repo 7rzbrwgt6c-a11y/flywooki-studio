@@ -1214,3 +1214,13 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .filament-types-grid [data-filament-type="HS-PLA"] .type-copy strong{display:block;font-size:clamp(16px,1.8vw,25px);line-height:1.1}
 .filament-types-grid [data-filament-type="PLA SILK"] .type-copy em,
 .filament-types-grid [data-filament-type="HS-PLA"] .type-copy em{display:none!important}
+
+/* Three material benefits on the PLA SILK and HS-PLA tile artwork. */
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy{display:block!important;position:absolute;z-index:3;left:10px;right:8px;bottom:8px;text-align:left;padding:20px 3px 2px;background:linear-gradient(0deg,#070b10f2 0%,#070b10d9 62%,transparent 100%);color:#fff;text-shadow:0 2px 6px #000}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy small,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy small{display:block;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#ffad24}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy strong,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy strong{display:block;font-size:clamp(16px,1.8vw,22px);line-height:1.08;margin:1px 0 4px}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em{display:block!important;font-style:normal;font-size:clamp(8px,.78vw,11px);font-weight:600;line-height:1.35;color:#eef1f3}
