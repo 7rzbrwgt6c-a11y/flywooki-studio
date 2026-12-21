@@ -1,0 +1,4 @@
+project_id = "cgjmsdoeiohzefucxrev"
+
+[functions.storefront-product-images]
+verify_jwt = false
