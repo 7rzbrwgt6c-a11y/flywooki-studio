@@ -1186,3 +1186,19 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .category-cards-six .category-card.cat-accessories .category-art:after{display:none!important;content:none!important}
 .category-cards-six .category-label b{display:none!important}
 .category-cards-six .category-label{gap:0!important}
+
+/* Bind filament artwork sprite coordinates to material names, not DOM order. */
+.filament-types-grid [data-filament-type="PLA"]{background-position:0% 0%!important}
+.filament-types-grid [data-filament-type="PLA SILK"]{background-position:33.3333% 0%!important}
+.filament-types-grid [data-filament-type="PLA+"]{background-position:33.3333% 0%!important}
+.filament-types-grid [data-filament-type="HS-PLA"]{background-position:33.3333% 0%!important}
+.filament-types-grid [data-filament-type="ABS"]{background-position:66.6667% 0%!important}
+.filament-types-grid [data-filament-type="ASA"]{background-position:100% 0%!important}
+.filament-types-grid [data-filament-type="PETG"]{background-position:0% 50%!important}
+.filament-types-grid [data-filament-type="TPU"]{background-position:33.3333% 50%!important}
+.filament-types-grid [data-filament-type="Nylon (PA)"]{background-position:66.6667% 50%!important}
+.filament-types-grid [data-filament-type="PC"]{background-position:100% 50%!important}
+.filament-types-grid [data-filament-type="PLA CF"]{background-position:0% 100%!important}
+.filament-types-grid [data-filament-type="PETG CF"]{background-position:33.3333% 100%!important}
+.filament-types-grid [data-filament-type="PA CF"]{background-position:66.6667% 100%!important}
+.filament-types-grid [data-filament-type="ASA CF"]{background-position:100% 100%!important}
