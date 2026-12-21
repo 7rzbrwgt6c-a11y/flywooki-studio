@@ -1,46 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
 <defs>
- <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#161b1f"/><stop offset=".55" stop-color="#242528"/><stop offset="1" stop-color="#090d10"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#ff7d16" stop-opacity=".75"/><stop offset="1" stop-color="#ff7d16" stop-opacity="0"/></radialGradient>
- <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8faf8"/><stop offset=".15" stop-color="#54616a"/><stop offset=".29" stop-color="#c5cdd0"/><stop offset=".44" stop-color="#343c42"/><stop offset=".62" stop-color="#edf0ed"/><stop offset=".8" stop-color="#67747a"/><stop offset="1" stop-color="#171d20"/></linearGradient>
- <linearGradient id="handle" x2="0" y2="1"><stop stop-color="#ffaf24"/><stop offset=".36" stop-color="#e66b06"/><stop offset=".52" stop-color="#6f2a08"/><stop offset=".7" stop-color="#f58a11"/><stop offset="1" stop-color="#7c310b"/></linearGradient>
- <linearGradient id="table" x2="0" y2="1"><stop stop-color="#363332"/><stop offset=".2" stop-color="#191a1b"/><stop offset="1" stop-color="#0a0c0d"/></linearGradient>
- <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
- <filter id="shadow" x="-.4" y="-.4" width="1.8" height="2"><feGaussianBlur stdDeviation="12"/></filter>
- <pattern id="grain" width="70" height="70" patternUnits="userSpaceOnUse"><path d="M2 14h18m25 11h20M12 53h29M50 4h12" stroke="#d7a170" stroke-opacity=".08" stroke-width="2"/></pattern>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#292d30"/><stop offset=".58" stop-color="#1b2024"/><stop offset="1" stop-color="#090e12"/></linearGradient>
+ <radialGradient id="warm"><stop stop-color="#e86b17" stop-opacity=".72"/><stop offset="1" stop-color="#ed7818" stop-opacity="0"/></radialGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef2f1"/><stop offset=".22" stop-color="#68757b"/><stop offset=".48" stop-color="#d8dfe0"/><stop offset=".7" stop-color="#424b50"/><stop offset="1" stop-color="#d1d8da"/></linearGradient>
+ <linearGradient id="grip" x2="0" y2="1"><stop stop-color="#ffb02b"/><stop offset=".5" stop-color="#e36b09"/><stop offset="1" stop-color="#8b390a"/></linearGradient>
+ <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#32302e"/><stop offset="1" stop-color="#0b0e10"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="30"/></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
 </defs>
-<rect width="1600" height="650" fill="url(#bg)"/>
-<ellipse cx="1130" cy="210" rx="480" ry="260" fill="url(#glow)" opacity=".55" filter="url(#blur)"/>
-<rect y="445" width="1600" height="205" fill="url(#table)"/><rect y="445" width="1600" height="205" fill="url(#grain)" opacity=".8"/>
-<path d="M0 448Q420 425 820 450T1600 435" fill="none" stroke="#a46337" stroke-opacity=".4" stroke-width="4"/>
-<!-- diagonal cutters, orange grips -->
-<ellipse cx="250" cy="500" rx="245" ry="40" fill="#000" opacity=".7" filter="url(#shadow)"/>
-<path d="M196 371L92 585Q73 623 108 638Q136 650 153 614L262 399Z" fill="url(#handle)" stroke="#ffb02c" stroke-width="8"/>
-<path d="M286 370L393 580Q411 618 378 635Q350 650 332 614L219 396Z" fill="url(#handle)" stroke="#ffb02c" stroke-width="8"/>
-<path d="M190 384L136 258Q118 215 145 185L245 292L300 185Q329 210 310 256L264 384Z" fill="url(#metal)" stroke="#8d999e" stroke-width="8"/>
-<circle cx="230" cy="357" r="30" fill="#171c20" stroke="#d3d9db" stroke-width="12"/><circle cx="230" cy="357" r="9" fill="#f49a17"/>
-<!-- nozzle set on display -->
-<ellipse cx="662" cy="519" rx="210" ry="28" fill="#000" opacity=".7" filter="url(#shadow)"/>
-<g stroke="#cdd4d6" stroke-width="5">
- <path d="M500 240h52l-8 180h-36z" fill="url(#metal)"/><path d="M508 420h36l-9 40h-18z" fill="#b9c1c3"/><path d="M517 460h18l-3 22h-12z" fill="#f08a0a"/>
- <path d="M584 185h58l-9 235h-41z" fill="url(#metal)"/><path d="M594 420h38l-8 44h-22z" fill="#b9c1c3"/><path d="M604 464h18l-3 20h-12z" fill="#f08a0a"/>
- <path d="M676 225h52l-8 195h-36z" fill="url(#metal)"/><path d="M684 420h36l-8 40h-19z" fill="#b9c1c3"/><path d="M693 460h18l-3 23h-12z" fill="#f08a0a"/>
- <path d="M755 280h48l-8 140h-33z" fill="url(#metal)"/><path d="M762 420h34l-7 38h-20z" fill="#b9c1c3"/><path d="M771 458h17l-3 22h-11z" fill="#f08a0a"/>
+<rect width="1000" height="620" fill="url(#bg)"/><ellipse cx="550" cy="235" rx="480" ry="260" fill="url(#warm)" filter="url(#soft)"/>
+<!-- workshop light and soft printer silhouette -->
+<path d="M650 0h350v230H650z" fill="#12171a" opacity=".58"/><path d="M704 0v180m226-180v200M670 185h330" stroke="#f77d14" stroke-opacity=".38" stroke-width="8"/>
+<path d="M0 400Q250 365 520 405T1000 385V620H0Z" fill="url(#desk)"/><path d="M0 414Q300 385 610 414T1000 398" fill="none" stroke="#b26332" stroke-opacity=".35" stroke-width="3"/>
+<ellipse cx="495" cy="490" rx="400" ry="48" fill="#000" opacity=".68" filter="url(#shadow)"/>
+<!-- cutters: distinctive open handles and jaws -->
+<g transform="rotate(-12 355 320)">
+ <path d="M320 310L215 510Q198 544 228 557Q253 568 269 536L377 337Z" fill="url(#grip)" stroke="#ffae32" stroke-width="7"/>
+ <path d="M378 307L465 516Q480 551 450 562Q423 572 409 540L322 335Z" fill="url(#grip)" stroke="#ffae32" stroke-width="7"/>
+ <path d="M321 311L258 191Q242 160 266 130L354 238L425 135Q450 161 433 193L378 310Z" fill="url(#steel)" stroke="#c5ced0" stroke-width="7"/>
+ <circle cx="350" cy="304" r="26" fill="#20272b" stroke="#d7ddde" stroke-width="10"/><circle cx="350" cy="304" r="8" fill="#ff9b19"/>
 </g>
-<g fill="none" stroke="#f1f3f1" stroke-opacity=".65" stroke-width="4"><path d="M508 245h38M592 190h41M683 230h38M762 285h34"/></g>
-<!-- steel files and cleaning needles -->
-<ellipse cx="1095" cy="522" rx="270" ry="34" fill="#000" opacity=".65" filter="url(#shadow)"/>
-<path d="M964 178L1000 185L923 500L889 490Z" fill="url(#metal)" stroke="#aab4b8" stroke-width="5"/>
-<path d="M889 490L923 500L895 554L863 544Z" fill="url(#handle)" stroke="#ff9d20" stroke-width="5"/>
-<path d="M1046 131L1072 137L1008 494L980 488Z" fill="url(#metal)" stroke="#b9c2c5" stroke-width="4"/>
-<path d="M980 488L1008 494L985 548L958 542Z" fill="url(#handle)" stroke="#ff9d20" stroke-width="5"/>
-<path d="M1142 165L1160 170L1097 498L1079 494Z" fill="url(#metal)" stroke="#cbd1d3" stroke-width="3"/>
-<path d="M1245 199L1257 202L1194 500L1181 497Z" fill="url(#metal)" stroke="#cbd1d3" stroke-width="3"/>
-<path d="M1320 242L1328 244L1267 506L1258 504Z" fill="url(#metal)" stroke="#cbd1d3" stroke-width="3"/>
-<!-- needle handles -->
-<path d="M1092 498l17 4-10 48-17-4zM1180 497l14 3-10 49-14-4zM1258 504l12 2-10 48-12-3z" fill="#e9870b"/>
-<path d="M150 76h1300" stroke="#ff8a12" stroke-opacity=".22" stroke-width="2"/>
-<text x="74" y="95" fill="#f5a02b" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="7">NARZĘDZIA DO DRUKU 3D</text>
-<text x="74" y="145" fill="#f4f4f2" font-family="Arial,sans-serif" font-size="44" font-weight="800" letter-spacing="1">CZĘŚCI I AKCESORIA</text>
-<rect x="0" y="0" width="1600" height="650" fill="url(#grain)" opacity=".35"/>
+<!-- brass printer nozzles -->
+<g stroke="#d9dfe0" stroke-width="5">
+ <path d="M510 235h67l-10 190h-48z" fill="url(#steel)"/><path d="M521 425h46l-10 34h-27z" fill="#c6ced0"/><path d="M531 459h26l-6 28h-15z" fill="#e98710"/>
+ <path d="M608 185h66l-10 240h-47z" fill="url(#steel)"/><path d="M619 425h45l-10 36h-27z" fill="#c6ced0"/><path d="M629 461h25l-6 28h-14z" fill="#e98710"/>
+ <path d="M706 254h58l-9 171h-41z" fill="url(#steel)"/><path d="M715 425h39l-9 34h-24z" fill="#c6ced0"/><path d="M724 459h22l-5 28h-13z" fill="#e98710"/>
+</g>
+<path d="M514 240h60M612 190h58M710 259h50" stroke="#f8fbfa" stroke-opacity=".7" stroke-width="4"/>
+<!-- file and unclog needles to the right, clearly separate silhouettes -->
+<path d="M815 214l26 7-53 205-27-7z" fill="url(#steel)" stroke="#bfc9cb" stroke-width="4"/><path d="M761 419l27 7-15 44-27-7z" fill="url(#grip)"/>
+<path d="M880 182l18 5-57 232-18-5z" fill="url(#steel)" stroke="#cbd2d4" stroke-width="3"/>
+<path d="M928 236l13 3-46 192-13-3z" fill="url(#steel)" stroke="#cbd2d4" stroke-width="3"/>
+<path d="M840 419l24 6-13 43-24-6zM882 428l17 4-10 37-17-4z" fill="#e98710"/>
+<text x="52" y="72" fill="#f3a12b" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="4">AKCESORIA DO DRUKU 3D</text>
+<rect x="0" y="0" width="1000" height="620" fill="none" stroke="#ff9b24" stroke-opacity=".11" stroke-width="2"/>
 </svg>
