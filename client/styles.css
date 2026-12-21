@@ -1224,3 +1224,8 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .filament-types-grid [data-filament-type="HS-PLA"] .type-copy strong{display:block;font-size:clamp(16px,1.8vw,22px);line-height:1.08;margin:1px 0 4px}
 .filament-types-grid [data-filament-type="PLA SILK"] .type-copy em,
 .filament-types-grid [data-filament-type="HS-PLA"] .type-copy em{display:block!important;font-style:normal;font-size:clamp(8px,.78vw,11px);font-weight:600;line-height:1.35;color:#eef1f3}
+
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em span,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em span{display:flex;align-items:center;gap:5px}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em b,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em b{display:inline-grid;place-items:center;flex:none;width:12px;color:#ffad24;font-size:12px;font-style:normal;font-weight:900;text-shadow:0 0 8px #ff920088}
