@@ -86,3 +86,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Deployment source includes the current fsm-client/stage-1-storefront revision.
+
+# Republish latest storefront category tiles.
