@@ -445,7 +445,7 @@ html{scroll-padding-top:96px}
  background-size:cover!important;
  background-repeat:no-repeat!important;
 }
-.hero-banner:before,.hero-tech-grid,.hero-copy,.hero-overlay-link,.hero-scene,.hero-corner{display:none!important}
+.hero-tech-grid,.hero-copy,.hero-overlay-link,.hero-scene,.hero-corner{display:none!important}
 
 .categories-section{padding:10px 44px 18px}
 .category-cards-six{grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
