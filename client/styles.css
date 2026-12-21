@@ -1229,3 +1229,19 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .filament-types-grid [data-filament-type="HS-PLA"] .type-copy em span{display:flex;align-items:center;gap:5px}
 .filament-types-grid [data-filament-type="PLA SILK"] .type-copy em b,
 .filament-types-grid [data-filament-type="HS-PLA"] .type-copy em b{display:inline-grid;place-items:center;flex:none;width:12px;color:#ffad24;font-size:12px;font-style:normal;font-weight:900;text-shadow:0 0 8px #ff920088}
+
+/* Match specialty tile text placement and scale to the neighboring filament artwork. */
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy{display:contents!important}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy small,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy small{display:block!important;position:absolute;z-index:4;right:13px;top:11px;left:auto;bottom:auto;color:#fff!important;font-size:clamp(10px,1vw,14px);line-height:1;font-weight:600;letter-spacing:.1px;text-shadow:0 2px 5px #000}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy strong,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy strong{display:block!important;position:absolute;z-index:4;right:13px;top:26px;left:auto;bottom:auto;text-align:right;font-size:clamp(20px,2.1vw,30px);line-height:1;font-weight:900;text-shadow:0 2px 6px #000}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em{display:flex!important;position:absolute;z-index:4;left:11px;right:8px;bottom:9px;flex-direction:column;gap:2px;padding:7px 4px 2px;background:linear-gradient(0deg,#070b10ed 0%,#070b10bd 74%,transparent 100%);font-style:normal;font-size:clamp(9px,.9vw,13px);line-height:1.28;font-weight:700;color:#f5f6f7;text-shadow:0 1px 3px #000}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em span,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em span{display:flex;align-items:center;gap:6px;min-height:17px}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em b,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em b{display:inline-grid;place-items:center;flex:none;width:18px;color:#ffad24;font-size:18px;line-height:1;font-style:normal;font-weight:900;text-shadow:0 0 7px #ff920066}
+.filament-types-grid [data-filament-type="PLA SILK"] .type-copy em span:first-child b,
+.filament-types-grid [data-filament-type="HS-PLA"] .type-copy em span:first-child b{display:none}
