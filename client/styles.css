@@ -1182,7 +1182,7 @@ a.trusted-brand-tile:hover,a.trusted-brand-tile:focus-visible{
 .category-card.cat-accessories .category-art{background:linear-gradient(90deg,#0b1118 0%,#0b111855 55%,#07101610 100%),url("./assets/category-accessories.svg?v=2") center/cover no-repeat!important}.category-card.cat-accessories .category-art:after{content:none}
 
 /* Final category tile artwork and label cleanup */
-.category-cards-six .category-card.cat-accessories .category-art{background-image:linear-gradient(90deg,#0b1118 0%,#0b111855 55%,#07101610 100%),url("./assets/category-accessories.svg?v=3")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.category-cards-six .category-card.cat-accessories .category-art{background-image:linear-gradient(90deg,#0b1118 0%,#0b111855 55%,#07101610 100%),url("./assets/category-accessories.jpg?v=5")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .category-cards-six .category-card.cat-accessories .category-art:after{display:none!important;content:none!important}
 .category-cards-six .category-label b{display:none!important}
 .category-cards-six .category-label{gap:0!important}
