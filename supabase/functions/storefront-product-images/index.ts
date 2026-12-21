@@ -18,24 +18,26 @@ Deno.serve(async(request:Request)=>{
   if(!catalogResponse.ok){console.error("Could not read published storefront IDs:",catalogResponse.status,await catalogResponse.text());return json({error:"Could not read storefront catalogue"},502);}
   const catalogRows=await catalogResponse.json() as Array<{product_id:string;catalog_category_id:string|null;catalog_subcategory_id:string|null;tile_image_path:string|null}>;
   const publishedIds=[...new Set(catalogRows.map(row=>row.product_id).filter(Boolean))];
-  if(!publishedIds.length)return json({products:[],categories:[]});
-  const query=new URLSearchParams({select:"product_id,storage_path,file_name,created_at",product_id:`in.(${publishedIds.join(",")})`,order:"created_at.asc"});
-  const imagesResponse=await fetch(`${SUPABASE_URL}/rest/v1/product_images?${query}`,{headers:{...serviceHeaders,"Accept-Profile":"fsm"}});
-  if(!imagesResponse.ok){console.error("Could not read storefront product images:",imagesResponse.status,await imagesResponse.text());return json({error:"Could not read product images"},502);}
-  const rows=await imagesResponse.json() as Array<{product_id:string;storage_path:string;file_name:string|null}>;
+  let rows:Array<{product_id:string;storage_path:string;file_name:string|null}>=[];
+  if(publishedIds.length){
+   const query=new URLSearchParams({select:"product_id,storage_path,file_name,created_at",product_id:`in.(${publishedIds.join(",")})`,order:"created_at.asc"});
+   const imagesResponse=await fetch(`${SUPABASE_URL}/rest/v1/product_images?${query}`,{headers:{...serviceHeaders,"Accept-Profile":"fsm"}});
+   if(!imagesResponse.ok){console.error("Could not read storefront product images:",imagesResponse.status,await imagesResponse.text());return json({error:"Could not read product images"},502);}
+   rows=await imagesResponse.json() as Array<{product_id:string;storage_path:string;file_name:string|null}>;
+  }
   const chosen=new Map<string,typeof rows[number]>();for(const row of rows){const old=chosen.get(row.product_id);if(!old||row.file_name?.toLowerCase()==="main.jpg")chosen.set(row.product_id,row);}
   const productMap=new Map(catalogRows.map(row=>[row.product_id,row]));
   const products=await Promise.all([...publishedIds].map(async id=>{const main=chosen.get(id),tile=productMap.get(id)?.tile_image_path||null;const [image_url,tile_image_url]=await Promise.all([main?sign(main.storage_path):Promise.resolve(null),tile?sign(tile):Promise.resolve(null)]);return{product_id:id,image_url,tile_image_url};}));
-  const categoryIds=[...new Set(catalogRows.flatMap(row=>[row.catalog_category_id,row.catalog_subcategory_id]).filter((id):id is string=>!!id))];
-  const categories: Array<{category_id:string;image_url:string}>=[];
-  if(categoryIds.length){
-   const categoryQuery=new URLSearchParams({select:"id,image_path",id:`in.(${categoryIds.join(",")})`,enabled:"eq.true"});
-   const categoryResponse=await fetch(`${SUPABASE_URL}/rest/v1/catalog_categories?${categoryQuery}`,{headers:{...serviceHeaders,"Accept-Profile":"fsm"}});
-   if(!categoryResponse.ok){console.error("Could not read published storefront category art:",categoryResponse.status,await categoryResponse.text());return json({error:"Could not read category images"},502);}
-   const categoryRows=await categoryResponse.json() as Array<{id:string;image_path:string|null}>;
-   const signedCategories=await Promise.all(categoryRows.filter(row=>row.image_path).map(async row=>({category_id:row.id,image_url:await sign(row.image_path!)})));
-   categories.push(...signedCategories.filter((row):row is {category_id:string;image_url:string}=>!!row.image_url));
+  const categories: Array<{category_id:string;category_name:string;image_url:string}>=[];
+  const categoryQuery=new URLSearchParams({select:"id,name,image_path",scope:"eq.filament",enabled:"eq.true",order:"sort_order.asc"});
+  const categoryResponse=await fetch(`${SUPABASE_URL}/rest/v1/catalog_categories?${categoryQuery}`,{headers:{...serviceHeaders,"Accept-Profile":"fsm"}});
+  if(!categoryResponse.ok){
+   console.error("Could not read enabled storefront category art:",categoryResponse.status,await categoryResponse.text());
+   return json({products,categories:[]});
   }
+  const categoryRows=await categoryResponse.json() as Array<{id:string;name:string;image_path:string|null}>;
+  const signedCategories=await Promise.all(categoryRows.filter(row=>row.image_path).map(async row=>({category_id:row.id,category_name:row.name,image_url:await sign(row.image_path!)})));
+  categories.push(...signedCategories.filter((row):row is {category_id:string;category_name:string;image_url:string}=>!!row.image_url));
   return json({products,categories});
  }catch(error){console.error("Storefront product image request failed:",error);return json({error:"Could not load storefront images"},500);}
 });
