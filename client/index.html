@@ -25,7 +25,7 @@
       <a href="#about">O NAS</a><a href="#informacje">INFORMACJE</a>
     </nav>
     <div class="header-actions">
-      <label class="header-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Szukaj produktu..." aria-label="Szukaj produktu"></label>
+      <div class="search-anchor"><label class="header-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Szukaj produktu..." aria-label="Szukaj produktu"></label><div id="searchSuggestions" class="search-suggestions" hidden></div></div><button class="favorite-filter-button" id="favoritesButton" type="button" aria-pressed="false">♡ <span>ULUBIONE</span></button>
       <button class="cart-button" id="openCart" type="button" aria-label="Otwórz koszyk">
         <span class="cart-icon" aria-hidden="true">▱</span><span class="cart-label">KOSZYK</span><span class="cart-count" id="cartCount">0</span>
       </button>
@@ -53,21 +53,27 @@
         <p class="section-note">Znajdź materiał, gotowy produkt lub usługę<br>dopasowaną do Twojego projektu.</p>
       </div>
       <div class="category-grid" id="categoryGrid">
-        <button class="category-tile selected" data-category="all"><span class="category-index">00</span><span class="category-symbol">⌘</span><b>WSZYSTKIE</b><small>PEŁNA OFERTA</small></button>
-        <button class="category-tile" data-category="filament"><span class="category-index">01</span><span class="category-symbol">◉</span><b>FILAMENTY</b><small>PLA • PETG • ASA</small></button>
-        <button class="category-tile" data-category="product"><span class="category-index">02</span><span class="category-symbol">⬡</span><b>PRODUKTY 3D</b><small>GOTOWE ROZWIĄZANIA</small></button>
-        <button class="category-tile" data-category="accessory"><span class="category-index">03</span><span class="category-symbol">⌁</span><b>AKCESORIA</b><small>DO DRUKU I WARSZTATU</small></button>
-        <button class="category-tile" data-category="service"><span class="category-index">04</span><span class="category-symbol">⚙</span><b>USŁUGI DRUKU 3D</b><small>DRUK NA ZAMÓWIENIE</small></button>
-        <button class="category-tile" data-category="custom"><span class="category-index">05</span><span class="category-symbol">✧</span><b>NA ZAMÓWIENIE</b><small>PROJEKTY I PERSONALIZACJA</small></button>
+        <button class="category-tile selected" data-category="all"><span class="category-index">00</span><b>WSZYSTKIE PRODUKTY</b><small>PEŁNA OFERTA</small></button>
+        <button class="category-tile" data-category="filament"><span class="category-index">01</span><b>FILAMENTY</b><small>WSZYSTKIE MATERIAŁY</small></button>
+        <button class="category-tile" data-category="service"><span class="category-index">02</span><b>ZAMÓW WYDRUK</b><small>USŁUGI DRUKU 3D</small></button>
+        <button class="category-tile" data-category="keychains"><span class="category-index">03</span><b>BRELOKI</b><small>GOTOWE WYDRUKI</small></button>
+        <button class="category-tile" data-category="figures"><span class="category-index">04</span><b>FIGURKI</b><small>MODELE 3D</small></button>
+        <button class="category-tile" data-category="promotion"><span class="category-index">05</span><b>PROMOCJE</b><small>OFERTY SPECJALNE</small></button>
+        <button class="category-tile" data-category="accessories"><span class="category-index">06</span><b>CZĘŚCI I AKCESORIA</b><small>DO DRUKU 3D</small></button>
+        <button class="category-tile" data-category="mystery"><span class="category-index">07</span><b>MYSTERY BOX</b><small>LOSOWE WYDRUKI</small></button>
       </div>
+    </section>
+    <section class="filament-types-section" id="rodzaje-filamentow">
+      <div class="section-heading"><div><p class="eyebrow">01A / MATERIAŁY</p><h2>RODZAJE <em>FILAMENTÓW</em></h2></div><p class="section-note">Wybierz rodzaj materiału,<br>aby zobaczyć przypisane produkty.</p></div>
+      <div class="filament-type-grid" id="filamentTypeGrid" aria-live="polite"></div>
     </section>
     <section class="products-section" id="sklep">
       <div class="section-heading products-heading">
-        <div><p class="eyebrow">02 / KATALOG</p><h2>WYBRANE <em>PRODUKTY</em></h2></div>
-        <div class="catalog-tools"><span id="resultCount">0 produktów</span><select id="sortSelect" aria-label="Sortowanie produktów"><option value="featured">Polecane</option><option value="price-asc">Cena: rosnąco</option><option value="price-desc">Cena: malejąco</option><option value="name">Nazwa A–Z</option></select></div>
+        <div><p class="eyebrow">02 / OFERTA</p><h2 id="productHeading">WSZYSTKIE <em>PRODUKTY</em></h2></div>
+        <div class="catalog-tools"><span id="toolbarResultCount">0 produktów</span><select id="sortSelect" aria-label="Sortowanie produktów"><option value="featured">Polecane</option><option value="price-asc">Cena: rosnąco</option><option value="price-desc">Cena: malejąco</option><option value="name">Nazwa A–Z</option></select></div>
       </div>
-      <div class="demo-notice"><span>i</span><div><b>WERSJA PREZENTACYJNA</b><small>Widoczne produkty i ceny są przykładowe. Po podłączeniu bezpiecznego katalogu Supabase zostaną zastąpione rzeczywistą ofertą FSM.</small></div></div>
-      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <div class="storefront-status" id="catalogStatus" role="status">Łączenie z aktualnym katalogiem FSM…</div><div class="featured-products-wrap"><div class="split"><div><h3>POLECANE NOWOŚCI</h3><small>Produkty oznaczone w FSM jako nowość lub bestseller.</small></div></div><div class="product-grid featured-product-grid" id="featuredGrid"></div></div>
+      <div class="split product-results-title"><h3 id="resultsHeading">Katalog produktów</h3><span id="resultCount">0 produktów</span></div><div class="product-grid" id="productGrid" aria-live="polite"></div>
       <div class="empty-state" id="emptyState" hidden>Nie znaleziono produktów. Zmień kryteria wyszukiwania.</div>
     </section>
     <section class="info-section" id="informacje">
@@ -86,6 +92,8 @@
       <p>Materiały i rozwiązania dla ludzi, którzy projektują, testują i tworzą. Sklep jest częścią ekosystemu FSM.</p>
     </section>
   </main>
+  <div class="storefront-modal-backdrop" id="productModal" hidden><div class="storefront-modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle"><button class="modal-close" type="button" data-close-modal aria-label="Zamknij">×</button><div id="productModalContent"></div></div></div>
+  <div class="storefront-modal-backdrop" id="checkoutModal" hidden><div class="storefront-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="modal-close" type="button" data-close-modal aria-label="Zamknij">×</button><div id="checkoutContent"></div></div></div>
   <footer class="site-footer"><span>© <span id="year"></span> FLYWOOKI STUDIO</span><a href="#informacje">INFORMACJE I DOKUMENTY</a><span>POWERED BY FSM</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">DO GÓRY ↑</a></footer>
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Koszyk" aria-hidden="true">

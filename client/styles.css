@@ -26,3 +26,62 @@
 @media(max-width:900px){.info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.info-section{padding:45px 17px}.info-grid{gap:9px}.info-card{padding:13px;min-height:170px}.info-card h3{font-size:18px}}
 @media(max-width:390px){.info-grid{grid-template-columns:1fr}}
+
+
+/* Live FSM catalog, filament reference cards and customer search */
+.search-anchor{position:relative;z-index:45;min-width:min(340px,34vw)}
+.header-search{width:100%}
+.search-suggestions{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:90;max-height:min(65vh,560px);overflow:auto;padding:7px;background:#0d1418;border:1px solid #536a73;border-radius:12px;box-shadow:0 22px 65px #000b}
+.search-suggestions[hidden]{display:none}
+.search-result{display:grid;width:100%;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px;border:0;border-bottom:1px solid #24333a;background:transparent;color:#f5f7f8;text-align:left;cursor:pointer}
+.search-result:last-of-type{border-bottom:0}
+.search-result:hover,.search-result:focus-visible{background:#1b282e;outline:1px solid var(--gold)}
+.search-result img{width:52px;height:52px;object-fit:cover;border-radius:6px;background:#20282c}
+.search-result span{min-width:0;display:grid;gap:3px}
+.search-result b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.search-result small{color:#92a3a9;font-size:10px}
+.search-result strong{color:var(--gold);font-size:13px}
+.search-empty{margin:0;padding:14px;color:#a8b4b8;font-size:12px}
+.filament-type-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.filament-type-card{position:relative;display:block;min-width:0;padding:0;overflow:hidden;border:1px solid #53636a;border-radius:13px;background:#0b0f12;box-shadow:0 8px 26px #0004;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
+.filament-type-card:hover,.filament-type-card:focus-visible,.filament-type-card.selected{border-color:#ff9e00;box-shadow:0 0 0 1px #ff9e00,0 12px 30px #ff9e0024;transform:translateY(-2px);outline:0}
+.filament-type-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#101519}
+.filament-type-count{position:absolute;right:8px;bottom:8px;padding:4px 7px;border:1px solid #65767e;border-radius:999px;background:#080b0de8;color:#fff;font-size:9px}
+.storefront-status{margin:16px 0;padding:10px 13px;border-left:2px solid #ff9e00;background:#12191d;color:#9daeb4;font-size:11px}
+.featured-products-wrap.no-featured{display:none}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.product-card{min-width:0}
+.product-open{width:100%;min-width:0;text-align:left}
+.product-visual{position:relative}
+.product-main-image{display:block;width:100%;height:100%;object-fit:cover}
+.product-buy{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.favorite-toggle{z-index:2}
+.add-button:disabled{opacity:.52;cursor:not-allowed}
+.availability.unavailable{color:#e78677}
+.availability.unavailable i{background:#e78677}
+.product-modal-backdrop,.storefront-modal-backdrop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:#000b;backdrop-filter:blur(8px)}
+.storefront-modal-backdrop[hidden]{display:none}
+.storefront-modal{width:min(980px,100%);max-height:min(90vh,900px);overflow:auto;border:1px solid #46565e;border-radius:16px;background:#10171b;box-shadow:0 30px 100px #000b}
+.storefront-modal-close{position:sticky;top:10px;float:right;z-index:4;margin:10px;padding:8px 12px;border:1px solid #52636a;border-radius:8px;background:#141d21;color:#fff;cursor:pointer}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1fr);gap:24px;padding:28px}
+.detail-image{overflow:hidden;border:1px solid #405057;border-radius:12px;background:#0b0f12}
+.detail-image img{display:block;width:100%;height:100%;max-height:590px;object-fit:contain}
+.detail-copy h2{margin:8px 0 6px;font-size:clamp(24px,3vw,38px)}
+.detail-meta,.detail-delivery{color:#aab8bc}
+.detail-price{display:flex;align-items:center;justify-content:space-between;margin:20px 0;color:var(--gold);font-size:24px;font-weight:800}
+.spec-list>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #28363b}
+.spec-list dt{color:#92a3a9}.spec-list dd{margin:0;text-align:right}
+.related-products-client{display:grid;gap:7px}
+.related-products-client button{padding:10px;border:1px solid #35464d;border-radius:8px;background:#141d21;color:#fff;text-align:left;cursor:pointer}
+#checkoutContent{padding:28px}
+#checkoutContent form{display:grid;gap:12px;margin-top:18px}
+#checkoutContent label{display:grid;gap:5px;color:#cad3d6;font-size:12px}
+#checkoutContent input,#checkoutContent select,#checkoutContent textarea{width:100%;padding:11px;border:1px solid #3b4c53;border-radius:7px;background:#0c1215;color:#fff}
+#checkoutContent .shipping-address-fields>div{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+#checkoutContent small{color:#93a1a6}
+.cart-line{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center}
+.cart-thumb{width:54px;height:54px;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#20292d}
+.cart-thumb img{width:100%;height:100%;object-fit:cover}
+@media(max-width:1250px){.filament-type-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.search-anchor{min-width:0;flex:1}.filament-type-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-layout{grid-template-columns:1fr}.detail-image img{max-height:360px}}
+@media(max-width:560px){.search-anchor{position:static}.header-actions{position:relative}.search-suggestions{left:10px;right:10px;top:calc(100% + 8px)}.filament-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.filament-type-card{border-radius:9px}.product-grid{gap:10px}.storefront-modal-backdrop{padding:8px}.detail-layout,#checkoutContent{padding:18px}.search-result{grid-template-columns:44px minmax(0,1fr) auto}.search-result img{width:44px;height:44px}}
